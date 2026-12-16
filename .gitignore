@@ -20,6 +20,9 @@ next-env.d.ts
 # next dev her açılışta yeniden üretir
 AGENTS.md
 
+# sunucuya yüklenen paket
+sites/*.zip
+
 # yerel
 *.log
 .DS_Store
