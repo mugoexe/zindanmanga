@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { redis } from "@/lib/redis";
 import { hashPassword } from "@/lib/security/password";
 import { getPublicProfile } from "@/server/profile";
+import { resetDatabase } from "./reset";
 
 const PASSWORD = "uzun-bir-sifre";
 const current = vi.hoisted(() => ({ user: null as { id: string } | null }));
@@ -55,7 +56,7 @@ const json = JSON.stringify({ password: PASSWORD });
 const openAccounts = () => db.user.count({ where: { deletedAt: null } });
 
 beforeEach(async () => {
-  await db.user.deleteMany();
+  await resetDatabase();
   await redis.flushdb();
   current.user = null;
 });

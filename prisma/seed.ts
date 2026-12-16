@@ -1,7 +1,9 @@
+import { sampleWorks, toWorkData } from "./sample-works";
 import { Role } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { assertLocalDatabase } from "@/lib/security/local-database";
 import { hashPassword } from "@/lib/security/password";
+import { slugify } from "@/lib/slug";
 
 // example.com gerçek kişilere ait olamayacak, örneklere ayrılmış bir alan adıdır.
 const users = [
@@ -35,6 +37,38 @@ async function main(): Promise<void> {
     });
   }
   console.log(`${users.length} örnek kullanıcı hazır.`);
+
+  await seedWorks();
+  console.log(`${sampleWorks.length} örnek eser hazır.`);
+}
+
+async function seedWorks(): Promise<void> {
+  const [author, reader] = await Promise.all(
+    ["deniz_yazar", "okur_bir"].map((username) =>
+      db.user.findUniqueOrThrow({ where: { username } }),
+    ),
+  );
+  if (!author || !reader) return;
+
+  const now = new Date();
+  for (const sample of sampleWorks) {
+    // Yalnızca bu yazarın aynı adresli örneği silinip baştan kurulur.
+    await db.work.deleteMany({
+      where: { slug: slugify(sample.title), authorId: author.id },
+    });
+    const work = await db.work.create({
+      data: toWorkData(author.id, sample, now),
+      include: { chapters: { orderBy: { number: "asc" } } },
+    });
+    const chapter = work.chapters[0];
+    if (!sample.published || !chapter) continue;
+
+    const key = { userId: reader.id, workId: work.id };
+    await db.libraryItem.create({ data: key });
+    await db.readingProgress.create({
+      data: { ...key, chapterId: chapter.id, position: 400 },
+    });
+  }
 }
 
 try {

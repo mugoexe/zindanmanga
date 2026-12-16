@@ -1,8 +1,10 @@
 // Her faz yalnızca kendi tablolarını ekler (docs/ARCHITECTURE.md, bölüm 6).
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  // Silinmemiş kayıtlar arasında tekillik için (Chapter).
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -45,14 +47,17 @@ model User {
   profile  Profile?
   accounts Account[]
   sessions Session[]
+  works    Work[]
+  library  LibraryItem[]
+  progress ReadingProgress[]
 }
 
 model Profile {
-  userId      String   @id @db.Uuid
-  bio         String?  @db.VarChar(500)
+  userId    String   @id @db.Uuid
+  bio       String?  @db.VarChar(500)
   // Yalnızca https adresleri.
-  links String[] @default([])
-  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  links     String[] @default([])
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -107,4 +112,191 @@ model Verification {
   updatedAt  DateTime @updatedAt @db.Timestamptz(3)
 
   @@index([identifier])
+}
+
+// Eserler. Şimdilik yalnızca NOVEL açılır, görsel türler Faz 5-6'da.
+
+enum WorkType {
+  NOVEL
+  WEBTOON
+  MANHUA
+  MANGA
+}
+
+enum WorkStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum AgeRating {
+  GENERAL
+  AGE_13
+  AGE_16
+  AGE_18
+}
+
+enum ContentWarning {
+  VIOLENCE
+  GORE
+  SEXUAL_CONTENT
+  STRONG_LANGUAGE
+  SUBSTANCE_USE
+  SELF_HARM
+  ABUSE
+}
+
+// Liste migrasyonla gelir (canlıda da aynı olsun diye seed'de değil).
+model Genre {
+  slug  String @id @db.VarChar(40)
+  name  String @unique @db.VarChar(40)
+  order Int    @db.SmallInt
+
+  works Work[]
+}
+
+model Tag {
+  id   String @id @default(uuid(7)) @db.Uuid
+  // Tekillik slug üzerinden: "Kış" ve "kis" aynı etikettir.
+  slug String @unique @db.VarChar(40)
+  name String @db.VarChar(30)
+
+  works WorkTag[]
+}
+
+model Work {
+  id                  String           @id @default(uuid(7)) @db.Uuid
+  authorId            String           @db.Uuid
+  type                WorkType         @default(NOVEL)
+  title               String           @db.VarChar(120)
+  slug                String           @unique @db.VarChar(140)
+  synopsis            String           @db.VarChar(2000)
+  genreSlug           String           @db.VarChar(40)
+  // Depodaki dosya anahtarı, adres değil.
+  coverKey            String?
+  ageRating           AgeRating
+  warnings            ContentWarning[] @default([])
+  status              WorkStatus       @default(DRAFT)
+  language            String           @default("tr") @db.VarChar(10)
+  // Yazarın "bu eser özgün" onayının zamanı. Onsuz yayınlanamaz.
+  originalConfirmedAt DateTime?        @db.Timestamptz(3)
+  publishedAt         DateTime?        @db.Timestamptz(3)
+  createdAt           DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime         @updatedAt @db.Timestamptz(3)
+  deletedAt           DateTime?        @db.Timestamptz(3)
+
+  // Restrict: eseri olan kullanıcı satırı kazara silinip okurların kütüphanesini
+  // boşaltmasın. Hesap silmede eserlere ne olacağı Faz 4'te açıkça yazılır.
+  author   User              @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  genre    Genre             @relation(fields: [genreSlug], references: [slug], onDelete: Restrict)
+  tags     WorkTag[]
+  chapters Chapter[]
+  library  LibraryItem[]
+  progress ReadingProgress[]
+
+  @@index([authorId, updatedAt])
+  @@index([status, publishedAt])
+  @@index([genreSlug, status, publishedAt])
+}
+
+model WorkTag {
+  workId   String @db.Uuid
+  tagId    String @db.Uuid
+  // Yazarın verdiği sıra, 0-9. Eser başına en fazla 10 etiketi bu sağlar.
+  position Int    @db.SmallInt
+
+  work Work @relation(fields: [workId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([workId, tagId])
+  @@unique([workId, position])
+  @@index([tagId])
+}
+
+enum ChapterStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+}
+
+// Metin burada durmaz: bölüm listeleri metni hiç okumasın.
+model Chapter {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  workId      String        @db.Uuid
+  number      Int
+  title       String        @db.VarChar(150)
+  status      ChapterStatus @default(DRAFT)
+  // Yalnızca SCHEDULED iken dolu.
+  publishAt   DateTime?     @db.Timestamptz(3)
+  publishedAt DateTime?     @db.Timestamptz(3)
+  wordCount   Int           @default(0)
+  authorNote  String?       @db.VarChar(1000)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+  deletedAt   DateTime?     @db.Timestamptz(3)
+
+  work     Work              @relation(fields: [workId], references: [id], onDelete: Cascade)
+  text     ChapterText?
+  versions ChapterVersion[]
+  progress ReadingProgress[]
+
+  // Silinen bölümün numarası yeniden kullanılabilir.
+  @@unique([workId, number], where: { deletedAt: null })
+  // ReadingProgress'in, bölümün o esere ait olduğunu denetlemesi için.
+  @@unique([id, workId])
+  @@index([status, publishAt])
+}
+
+model ChapterText {
+  chapterId String   @id @db.Uuid
+  // Editörün belge ağacı (TipTap JSON), HTML değil.
+  content   Json
+  // Her kayıtta artar. İki sekmeden yazılınca eskisi yenisini ezmesin diye.
+  revision  Int      @default(1)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+}
+
+model ChapterVersion {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  chapterId String   @db.Uuid
+  content   Json
+  wordCount Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId, createdAt])
+}
+
+model LibraryItem {
+  userId    String   @db.Uuid
+  workId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  work Work @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workId])
+  @@index([userId, createdAt])
+  @@index([workId])
+}
+
+// Kişi ve eser başına tek satır: en son okunan yer.
+model ReadingProgress {
+  userId    String   @db.Uuid
+  workId    String   @db.Uuid
+  chapterId String   @db.Uuid
+  // Bölümün binde kaçı okundu (0-1000). Yazı boyutu değişince de geçerli kalır.
+  position  Int      @default(0) @db.SmallInt
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  work    Work    @relation(fields: [workId], references: [id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapterId, workId], references: [id, workId], onDelete: Cascade)
+
+  @@id([userId, workId])
+  @@index([userId, updatedAt])
+  @@index([chapterId, workId])
+  @@index([workId])
 }

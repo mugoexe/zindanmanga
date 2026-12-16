@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { redis } from "@/lib/redis";
+import { resetDatabase } from "./reset";
 
 const mails = vi.hoisted(
   () => [] as { to: string; subject: string; text: string }[],
@@ -66,7 +67,7 @@ async function lastLink(): Promise<string> {
 }
 
 beforeEach(async () => {
-  await db.user.deleteMany();
+  await resetDatabase();
   await db.verification.deleteMany();
   await redis.flushdb();
   mails.length = 0;

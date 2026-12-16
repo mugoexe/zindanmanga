@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 2. Sıradaki blok: A (novel veri modeli)
+Aktif faz: 2. Sıradaki blok: B (eser oluşturma, stüdyo)
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -11,6 +11,7 @@ Aktif faz: 2. Sıradaki blok: A (novel veri modeli)
 - Faz 1 Blok D: Better Auth ile kayıt, giriş, çıkış, e-posta doğrulama, şifre sıfırlama, Google (anahtar girilince görünür), Redis deneme sınırı, kayıtta Turnstile.
 - Faz 1 Blok E: herkese açık profil (/yazar/<ad>), hesap ayarları, profil görseli, şifre değiştirme, açık cihazlar, yetki yardımcıları, /admin iskeleti, girişten sonra gelinen sayfaya dönüş.
 - Faz 1 Blok F: güvenlik başlıkları ve CSP, JSON kayıt, Türkçe 404 ve hata sayfaları, Sentry (DSN girilince açılır), API kalıbı, hesap kapatma ucu. Lighthouse: ana sayfa, keşfet, giriş ve kayıtta 96-100.
+- Faz 2 Blok A: eser, tür, etiket, bölüm, metin, sürüm, kütüphane ve okuma ilerlemesi tabloları, 14 tür, iki özgün örnek eser.
 
 ## Alınan kararlar
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
@@ -45,6 +46,10 @@ Aktif faz: 2. Sıradaki blok: A (novel veri modeli)
 - JSON API uçları `userRoute` (src/server/api.ts) ile yazılır, örnek: /api/account/delete. Formlar sunucu işlemi kullanır.
 - Hesap kapatma yalnızca `deletedAt` yazar ve oturumları siler. Ekranı, bekleme süresi ve kalıcı silme Faz 4’te.
 - `SENTRY_DSN` derleme sırasında da tanımlı olmalı (tarayıcı kodu ve CSP’ye yazılır).
+- Eserin tek türü (`Genre`, migrasyonla gelir) ve sıralı en fazla 10 etiketi var (`WorkTag.position` 0-9). Etiket tekilliği slug ile, adres parçası `slugify` (src/lib/slug.ts) ile üretilir.
+- Yayın kuralları veritabanında da denetlenir: özgünlük onayı olmadan eser, tarihi olmadan zamanlı bölüm olmaz. Bölüm numarası silinmemişler arasında tekildir (Prisma `partialIndexes` önizleme özelliği).
+- Bölüm metni TipTap JSON olarak `ChapterText` içinde, listelerde okunmaz. `revision`, iki sekmeden yazmada çakışmayı yakalamak için.
+- Okuma konumu bölümün binde kaçı olduğudur (0-1000). Eseri olan kullanıcı satırı silinemez, hesap silmede ne olacağı Faz 4’te.
 
 ## Açık sorunlar
 - Admin için 2FA ve IP kısıtı yok (Faz 4 Blok B). O zamana kadar /admin’e gerçek araç eklenmemeli.
