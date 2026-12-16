@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { AuthLink } from "@/components/auth/auth-link";
-import { FormError, FormField } from "@/components/auth/form-field";
+import { FormError, FormField } from "@/components/forms/form-field";
 import { Turnstile } from "@/components/auth/turnstile";
-import { useAuthForm } from "@/components/auth/use-auth-form";
+import { useForm } from "@/components/forms/use-form";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { signUpSchema } from "@/lib/validators/auth";
@@ -24,7 +24,7 @@ export function SignUpForm({
   const [token, setToken] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  const { errors, formError, pending, onSubmit } = useAuthForm(
+  const { errors, formError, pending, onSubmit } = useForm(
     signUpSchema,
     async (values) => {
       const result = await authClient.signUp.email(

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { FormError } from "@/components/auth/form-field";
-import { authErrorMessage } from "@/components/auth/auth-error";
+import { FormError } from "@/components/forms/form-field";
+import { formErrorMessage } from "@/components/forms/form-error";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { nextPathFromLocation } from "@/lib/next-path";
 import tr from "@/messages/tr.json";
 
 export function GoogleButton() {
@@ -13,10 +14,10 @@ export function GoogleButton() {
   async function signIn() {
     const result = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/",
+      callbackURL: nextPathFromLocation(),
       errorCallbackURL: "/giris",
     });
-    if (result.error) setError(authErrorMessage(result.error));
+    if (result.error) setError(formErrorMessage(result.error));
   }
 
   return (

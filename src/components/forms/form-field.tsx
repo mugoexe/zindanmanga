@@ -5,13 +5,52 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import tr from "@/messages/tr.json";
 
-interface FormFieldProps extends React.ComponentProps<typeof Input> {
+interface FieldProps {
   name: string;
   label: string;
   hint?: string;
   error?: string;
+}
+
+function FieldMessage({ name, hint, error }: Omit<FieldProps, "label">) {
+  const message = error ?? hint;
+  return (
+    message && (
+      <p
+        id={`${name}-aciklama`}
+        className={
+          error ? "text-sm text-destructive" : "text-sm text-muted-foreground"
+        }
+      >
+        {message}
+      </p>
+    )
+  );
+}
+
+export function TextareaField({
+  name,
+  label,
+  hint,
+  error,
+  ...props
+}: FieldProps & React.ComponentProps<typeof Textarea>) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={name}>{label}</Label>
+      <Textarea
+        id={name}
+        name={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={(error ?? hint) ? `${name}-aciklama` : undefined}
+        {...props}
+      />
+      <FieldMessage name={name} hint={hint} error={error} />
+    </div>
+  );
 }
 
 export function FormField({
@@ -21,10 +60,9 @@ export function FormField({
   error,
   type,
   ...props
-}: FormFieldProps) {
+}: FieldProps & React.ComponentProps<typeof Input>) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";
-  const message = error ?? hint;
 
   return (
     <div className="grid gap-2">
@@ -35,7 +73,7 @@ export function FormField({
           name={name}
           type={isPassword && visible ? "text" : type}
           aria-invalid={error ? true : undefined}
-          aria-describedby={message ? `${name}-aciklama` : undefined}
+          aria-describedby={(error ?? hint) ? `${name}-aciklama` : undefined}
           className={isPassword ? "pr-11" : undefined}
           {...props}
         />
@@ -52,16 +90,7 @@ export function FormField({
           </Button>
         )}
       </div>
-      {message && (
-        <p
-          id={`${name}-aciklama`}
-          className={
-            error ? "text-sm text-destructive" : "text-sm text-muted-foreground"
-          }
-        >
-          {message}
-        </p>
-      )}
+      <FieldMessage name={name} hint={hint} error={error} />
     </div>
   );
 }

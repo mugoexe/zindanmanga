@@ -1,0 +1,68 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { profileSchema, usernameSchema } from "@/lib/validators/account";
+import { removeAvatar, setAvatar } from "@/server/avatar";
+import { requireUser } from "@/server/guards";
+import { chooseUsername, updateProfile } from "@/server/profile";
+import { failure, success, type ActionResult } from "@/server/result";
+import { revokeOtherSessions, revokeSession } from "@/server/sessions";
+
+// Hangi kullanıcının değişeceği istemciden alınmaz, hep oturumdan gelir.
+
+const INVALID = failure(400, "INVALID_INPUT");
+
+export async function updateProfileAction(
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await requireUser("/hesap");
+  const parsed = profileSchema.safeParse(input);
+  if (!parsed.success) return INVALID;
+  const result = await updateProfile(user.id, parsed.data);
+  revalidatePath("/", "layout");
+  return result;
+}
+
+export async function chooseUsernameAction(
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await requireUser("/hesap");
+  const parsed = usernameSchema.safeParse(input);
+  if (!parsed.success) return INVALID;
+  const result = await chooseUsername(user.id, parsed.data.username);
+  revalidatePath("/", "layout");
+  return result;
+}
+
+export async function setAvatarAction(data: FormData): Promise<ActionResult> {
+  const user = await requireUser("/hesap");
+  const parsed = z.instanceof(File).safeParse(data.get("file"));
+  if (!parsed.success) return INVALID;
+  const result = await setAvatar(user.id, parsed.data);
+  revalidatePath("/", "layout");
+  return result;
+}
+
+export async function removeAvatarAction(): Promise<ActionResult> {
+  const user = await requireUser("/hesap");
+  const result = await removeAvatar(user.id);
+  revalidatePath("/", "layout");
+  return result;
+}
+
+export async function revokeSessionAction(id: unknown): Promise<ActionResult> {
+  const user = await requireUser("/hesap/guvenlik");
+  const parsed = z.uuid().safeParse(id);
+  if (!parsed.success) return INVALID;
+  await revokeSession(user.id, parsed.data);
+  revalidatePath("/hesap/guvenlik");
+  return success;
+}
+
+export async function revokeOtherSessionsAction(): Promise<ActionResult> {
+  const user = await requireUser("/hesap/guvenlik");
+  await revokeOtherSessions(user.id, user.sessionId);
+  revalidatePath("/hesap/guvenlik");
+  return success;
+}

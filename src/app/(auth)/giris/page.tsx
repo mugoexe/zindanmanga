@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { AuthLink } from "@/components/auth/auth-link";
-import { FormError } from "@/components/auth/form-field";
+import { FormError } from "@/components/forms/form-field";
 import { GoogleButton } from "@/components/auth/google-button";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { isGoogleEnabled } from "@/lib/auth";

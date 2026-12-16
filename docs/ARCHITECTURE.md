@@ -113,7 +113,7 @@ zindanmanga/
 ```
 User(id, email, username, name, image, role, adultConfirmedAt, status, createdAt, deletedAt)
 Account(userId, providerId, accountId, password)   Session(userId, token, expiresAt, ipAddress, userAgent)
-Profile(userId, bio, socialLinks)
+Profile(userId, bio, links)
 Work(id, authorId, type[NOVEL|WEBTOON|MANHUA|MANGA], title, slug, synopsis,
      coverUrl, ageRating, status, language, isOriginalConfirmed, publishedAt)
 WorkCoAuthor(workId, userId, role)

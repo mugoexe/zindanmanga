@@ -4,6 +4,9 @@ import { testEnv } from "./tests/test-env";
 const baseURL = "http://localhost:3100";
 export const SMTP_PORT = 3125;
 
+// Test dosyaları da aynı veritabanı ve depoya bağlanır.
+export const appEnv = testEnv(baseURL, SMTP_PORT);
+
 export default defineConfig({
   testDir: "./tests/e2e",
   forbidOnly: !!process.env.CI,
@@ -13,7 +16,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "pnpm db:deploy && pnpm build && pnpm start --port 3100",
-    env: testEnv(baseURL, SMTP_PORT),
+    env: appEnv,
     url: baseURL,
     timeout: 180_000,
     reuseExistingServer: false,

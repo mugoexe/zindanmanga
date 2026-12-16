@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 1. Sıradaki blok: E (profil ve yetki)
+Aktif faz: 1. Sıradaki blok: F (güvenlik iskeleti)
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -9,6 +9,7 @@ Aktif faz: 1. Sıradaki blok: E (profil ve yetki)
 - Faz 1 Blok B: renk ve yazı tipi tokenları (açık/koyu), temel bileşenler, header, footer, mobil menü, “yakında” sayfaları, /bilesenler örnek sayfası (yalnızca geliştirmede).
 - Faz 1 Blok C: Prisma 7, kullanıcı/profil/rol ve Auth.js tabloları, ilk migrasyon, örnek kullanıcılar, `src/lib/db.ts`, argon2 yardımcıları, veritabanı testleri (CI’da PostgreSQL ile).
 - Faz 1 Blok D: Better Auth ile kayıt, giriş, çıkış, e-posta doğrulama, şifre sıfırlama, Google (anahtar girilince görünür), Redis deneme sınırı, kayıtta Turnstile.
+- Faz 1 Blok E: herkese açık profil (/yazar/<ad>), hesap ayarları, profil görseli, şifre değiştirme, açık cihazlar, yetki yardımcıları, /admin iskeleti, girişten sonra gelinen sayfaya dönüş.
 
 ## Alınan kararlar
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
@@ -29,10 +30,15 @@ Aktif faz: 1. Sıradaki blok: E (profil ve yetki)
 - Prisma 7.10.1’e sabit: npm’de `prisma` paketinin “latest” etiketi 8’in aday sürümünü gösteriyor. İstemci src/generated/prisma içine üretilir, commit edilmez.
 - Her kullanıcının tek rolü var. E-posta ve kullanıcı adı citext (harf büyüklüğü ayrılmaz). Kullanıcı adı 3-20 karakter, yalnızca İngilizce harf, rakam ve alt çizgi.
 - Doğum tarihi tutulmaz, yalnızca 18 yaş onayının zamanı (`adultConfirmedAt`).
-- Auth.js yerine Better Auth (kullanıcı onayı): Auth.js bakım modunda ve şifreli girişte veritabanı oturumunu desteklemiyor. Yapılandırma src/lib/auth.ts, sunucuda oturum `getSession()` (src/lib/session.ts).
-- Görünen ad ve görsel User’da (`name`, `image`). `/update-user` ucu kapalı, hesap ayarları Blok E’de kendi doğrulamasıyla gelecek.
-- Oturum yalnızca ACTIVE ve silinmemiş kullanıcıya açılır. Hesap askıya alınınca var olan oturumlar da silinmeli (Blok E / moderasyon).
+- Auth.js yerine Better Auth (kullanıcı onayı): Auth.js bakım modunda ve şifreli girişte veritabanı oturumunu desteklemiyor. Yapılandırma src/lib/auth.ts, sunucuda kullanıcı `getCurrentUser()` (src/lib/session.ts).
+- Görünen ad ve görsel User’da (`name`, `image`). `/update-user` ucu kapalı, değişiklik src/server/profile.ts üzerinden yapılır.
+- Oturum yalnızca ACTIVE ve silinmemiş kullanıcıya açılır. Durum her istekte okunur, askıya alınan hesap hemen dışarıda kalır.
 - E-postalar geliştirmede `pnpm dev` konsoluna yazılır. `NODE_ENV=production` iken (pnpm build dahil) EMAIL_SMTP_URL ve EMAIL_FROM zorunlu.
+- Yetki: her korunan sayfanın ve sunucu işleminin ilk satırı `requireUser` / `requireRole` / `requireOwner` (src/server/guards.ts). Yalnızca layout’ta çağırmak yetmez. Kullanıcı kimliği istemciden alınmaz.
+- Sunucu işlemi kalıbı: `actions.ts` yetki ve Zod denetimi yapar, iş src/server içindeki işlevde. Sonuç `ActionResult`, form tarafı `useForm` (src/components/forms).
+- Kullanıcı adı bir kez seçilir. Bağlantılar yalnızca https, en fazla 5. Google’ın profil görseli alınmaz.
+- Profil görselleri depoda kapalı durur, `/api/avatars/<uuid>.webp` üzerinden sunulur.
+- `cacheComponents` yüzünden istek anındaki `notFound()` 200 durum koduyla, noindex etiketiyle döner.
 
 ## Açık sorunlar
 - Yayına çıkarken: ters vekil `x-forwarded-for` başlığını gerçek istemci IP’siyle ezmeli, yoksa IP bazlı deneme sınırı aşılabilir. Turnstile, Google ve SMTP için gerçek anahtarlar gerekir (şu an Cloudflare test anahtarları).

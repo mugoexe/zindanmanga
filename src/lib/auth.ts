@@ -163,6 +163,7 @@ export const auth = betterAuth({
       "/sign-up/*": { window: HOUR, max: 20 },
       "/request-password-reset": { window: 60, max: 5 },
       "/reset-password": { window: 60, max: 10 },
+      "/change-password": { window: 60, max: 10 },
       "/send-verification-email": { window: 60, max: 5 },
     },
   },
@@ -191,9 +192,10 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Google'dan gelen ad sütundan uzun olabilir.
+        // Google'dan gelen ad sütundan uzun olabilir. Görseli alınmaz: sayfayı
+        // açan herkesin tarayıcısı Google'a istek atardı.
         before: async (user) => ({
-          data: { name: user.name.trim().slice(0, 50) || "Okur" },
+          data: { name: user.name.trim().slice(0, 50) || "Okur", image: null },
         }),
       },
     },

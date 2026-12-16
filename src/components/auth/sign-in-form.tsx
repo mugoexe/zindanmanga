@@ -1,22 +1,22 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { AuthLink } from "@/components/auth/auth-link";
-import { FormError, FormField } from "@/components/auth/form-field";
-import { useAuthForm } from "@/components/auth/use-auth-form";
+import { FormError, FormField } from "@/components/forms/form-field";
+import { useForm } from "@/components/forms/use-form";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { nextPathFromLocation } from "@/lib/next-path";
 import { signInSchema } from "@/lib/validators/auth";
 import tr from "@/messages/tr.json";
 
 export function SignInForm() {
-  const router = useRouter();
-  const { errors, formError, pending, onSubmit } = useAuthForm(
+  const { errors, formError, pending, onSubmit } = useForm(
     signInSchema,
     (values) => authClient.signIn.email(values),
     () => {
-      router.push("/");
-      router.refresh();
+      // Tam sayfa geçişi: yönlendirici, girişten önceki "girişe git" yanıtını
+      // önbellekten kullanabiliyor.
+      location.assign(nextPathFromLocation());
     },
   );
 

@@ -1,0 +1,32 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import tr from "@/messages/tr.json";
+
+const items = [
+  { href: "/hesap", label: tr.account.profileTab },
+  { href: "/hesap/guvenlik", label: tr.account.securityTab },
+] as const;
+
+export function SettingsNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label={tr.account.nav} className="mt-6 border-b border-border">
+      <ul className="flex gap-6">
+        {items.map(({ href, label }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className="-mb-px flex h-11 items-center border-b-2 border-transparent font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary aria-[current=page]:text-foreground"
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
