@@ -17,12 +17,12 @@ export function FollowButton({
   target: FollowTarget;
   isFollowing: boolean;
 }) {
-  const { pending, run } = useAction();
+  const { disabled, run } = useAction();
   return (
     <Button
       variant="outline"
       size="lg"
-      disabled={pending}
+      disabled={disabled}
       onClick={() =>
         run(
           () => setFollowAction(target, !isFollowing),

@@ -11,11 +11,11 @@ import tr from "@/messages/tr.json";
 const t = tr.notifications;
 
 export function MarkAllRead() {
-  const { pending, run } = useAction();
+  const { disabled, run } = useAction();
   return (
     <Button
       variant="outline"
-      disabled={pending}
+      disabled={disabled}
       onClick={() => run(() => markReadAction())}
     >
       {t.markAll}

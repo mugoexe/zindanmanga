@@ -33,7 +33,7 @@ export function ConfirmDelete({
   onDeleted: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const { pending, run } = useAction();
+  const { pending, disabled, run } = useAction();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -51,7 +51,7 @@ export function ConfirmDelete({
           </DialogClose>
           <Button
             variant="destructive"
-            disabled={pending}
+            disabled={disabled}
             onClick={() =>
               run(action, () => {
                 setOpen(false);

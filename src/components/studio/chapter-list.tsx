@@ -35,7 +35,7 @@ export function NewChapter({ workId }: { workId: string }) {
   const input = useRef<HTMLInputElement>(null);
   const create = useAction();
   const upload = useAction();
-  const pending = create.pending || upload.pending;
+  const disabled = create.disabled || upload.disabled;
   const open = ({ chapterId }: { chapterId?: string }) =>
     router.push(`/studyo/${workId}/bolum/${chapterId}`);
 
@@ -58,7 +58,7 @@ export function NewChapter({ workId }: { workId: string }) {
     <div>
       <div className="flex flex-wrap gap-2">
         <Button
-          disabled={pending}
+          disabled={disabled}
           onClick={() => create.run(() => createChapterAction(workId), open)}
         >
           {create.pending ? tr.auth.working : t.new}
@@ -73,7 +73,7 @@ export function NewChapter({ workId }: { workId: string }) {
         />
         <Button
           variant="outline"
-          disabled={pending}
+          disabled={disabled}
           aria-describedby="import-hint"
           onClick={() => input.current?.click()}
         >
@@ -94,7 +94,7 @@ export function ChapterList({
   workId: string;
   chapters: ChapterRow[];
 }) {
-  const { pending, run } = useAction();
+  const { disabled, run } = useAction();
 
   return (
     <ol className="divide-y divide-border border-y border-border">
@@ -136,7 +136,7 @@ export function ChapterList({
               <Button
                 variant="ghost"
                 size="icon"
-                disabled={pending}
+                disabled={disabled}
                 aria-label={label(t.moveUp)}
                 onClick={() => run(() => moveChapterAction(id, "up"))}
               >
@@ -145,7 +145,7 @@ export function ChapterList({
               <Button
                 variant="ghost"
                 size="icon"
-                disabled={pending}
+                disabled={disabled}
                 aria-label={label(t.moveDown)}
                 onClick={() => run(() => moveChapterAction(id, "down"))}
               >

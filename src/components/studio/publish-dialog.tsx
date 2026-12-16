@@ -38,7 +38,7 @@ export function PublishDialog({
   const dateId = useId();
   const [open, setOpen] = useState(false);
   const [dateError, setDateError] = useState<string | null>(null);
-  const { pending, run } = useAction();
+  const { pending, disabled, run } = useAction();
 
   function change(input: { status: ChapterStatus; publishAt?: string }) {
     const messages = {
@@ -74,7 +74,7 @@ export function PublishDialog({
     return (
       <Button
         variant="outline"
-        disabled={pending}
+        disabled={disabled}
         onClick={() => change({ status: "DRAFT" })}
       >
         {pending ? tr.auth.working : t.unpublish}
@@ -93,7 +93,7 @@ export function PublishDialog({
           <DialogDescription>{t.lead}</DialogDescription>
         </DialogHeader>
         <Button
-          disabled={pending}
+          disabled={disabled}
           onClick={() => change({ status: "PUBLISHED" })}
         >
           {t.now}
@@ -113,7 +113,7 @@ export function PublishDialog({
               aria-invalid={dateError ? true : undefined}
               className="flex-1 basis-52"
             />
-            <Button type="submit" variant="outline" disabled={pending}>
+            <Button type="submit" variant="outline" disabled={disabled}>
               {t.schedule}
             </Button>
           </div>
@@ -122,7 +122,7 @@ export function PublishDialog({
         {status === "SCHEDULED" && (
           <Button
             variant="ghost"
-            disabled={pending}
+            disabled={disabled}
             onClick={() => change({ status: "DRAFT" })}
           >
             {t.unschedule}

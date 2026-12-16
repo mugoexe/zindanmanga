@@ -1,12 +1,12 @@
 import { cn } from "cn";
-import { StarIcon, XIcon } from "lucide-react";
+import { XIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FilterForm } from "@/components/explore/filter-form";
-import { formatAverage } from "@/components/rating/rating-summary";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
-import { WorkCard, WorkGrid } from "@/components/work/work-grid";
+import { ListedWork } from "@/components/work/listed-work";
+import { WorkGrid } from "@/components/work/work-grid";
 import { getCurrentUser } from "@/lib/session";
 import { explorePath, exploreSchema, SORTS } from "@/lib/validators/explore";
 import tr from "@/messages/tr.json";
@@ -100,37 +100,7 @@ export default async function ExplorePage({
         <div className="mt-8">
           <WorkGrid>
             {items.map((item) => (
-              <WorkCard
-                key={item.id}
-                href={`/eser/${item.slug}`}
-                title={item.title}
-                coverKey={item.coverKey}
-                genre={item.genre}
-                chapterCount={item.chapterCount}
-              >
-                {(item.ratingAverage !== null || item.stage !== "ONGOING") && (
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
-                    {item.ratingAverage !== null && (
-                      <span className="inline-flex items-center gap-1">
-                        <StarIcon
-                          aria-hidden
-                          className="size-4 fill-current text-primary"
-                        />
-                        <span className="sr-only">
-                          {t.rating.replace(
-                            "{average}",
-                            formatAverage(item.ratingAverage),
-                          )}
-                        </span>
-                        <span aria-hidden>
-                          {formatAverage(item.ratingAverage)}
-                        </span>
-                      </span>
-                    )}
-                    {item.stage !== "ONGOING" && tr.work.stage[item.stage]}
-                  </p>
-                )}
-              </WorkCard>
+              <ListedWork key={item.id} work={item} />
             ))}
           </WorkGrid>
         </div>
