@@ -1,11 +1,12 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 1. Sıradaki blok: B (tasarım sistemi)
+Aktif faz: 1. Sıradaki blok: C (veritabanı)
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
 - Faz 0 Blok C: pnpm, docker-compose (PostgreSQL, Redis, SeaweedFS) çalışıyor, CI dosyası ve README hazır. CI GitHub’da yeşil.
 - Faz 1 Blok A: Next.js 16, Tailwind 4, shadcn/ui, ESLint, Prettier, Vitest, Playwright, CI’da gerçek kontroller.
+- Faz 1 Blok B: renk ve yazı tipi tokenları (açık/koyu), temel bileşenler, header, footer, mobil menü, “yakında” sayfaları, /bilesenler örnek sayfası (yalnızca geliştirmede).
 
 ## Alınan kararlar
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
@@ -21,6 +22,8 @@ Aktif faz: 1. Sıradaki blok: B (tasarım sistemi)
 - Next.js `cacheComponents` açık (şablon varsayılanı): isteğe özel veri okuyan kısımlar Suspense içinde olmalı.
 - shvazar.com: şirket sitesi. zindan.shvazar.com: şimdilik “yakında” sayfası. İkisi de statik, cPanel paylaşımlı hosting’de yayında, kaynak sites/shvazar. Dosyalar elle yüklenir (public_html).
 - Zindan uygulaması o hosting’e kurulmayacak, betaya yakın VPS alınıp zindan alt alan adı oraya yönlendirilecek.
+- Tasarım: shvazar.com ile ortak dil (gece laciverti, mor-mavi vurgu, katmanlı kule). Arayüz yazı tipi Bricolage Grotesque, okuma yazı tipi Literata (`font-reading`). Tema ilk açılışta cihaz ayarını izler.
+- Renk değişince tests/unit/theme-contrast.test.ts kontrastı denetler. Düğme görünümlü bağlantı için `ButtonLink` kullanılır.
 
 ## Açık sorunlar
 - shvazar.com’da iletişim bilgisi yok, http’den https’e otomatik yönlendirme kapalı.
