@@ -19,6 +19,9 @@ Aktif faz: 1. Sıradaki blok: B (tasarım sistemi)
 - pnpm 10 serisi: pnpm 12, Node 22.14 ile gelen Corepack’te açılmıyor.
 - shadcn/ui, varsayılan Base UI temeliyle kuruldu (stil: base-nova).
 - Next.js `cacheComponents` açık (şablon varsayılanı): isteğe özel veri okuyan kısımlar Suspense içinde olmalı.
+- shvazar.com: şirket sitesi. zindan.shvazar.com: şimdilik “yakında” sayfası. İkisi de statik, cPanel paylaşımlı hosting’de yayında, kaynak sites/shvazar. Dosyalar elle yüklenir (public_html).
+- Zindan uygulaması o hosting’e kurulmayacak, betaya yakın VPS alınıp zindan alt alan adı oraya yönlendirilecek.
 
 ## Açık sorunlar
+- shvazar.com’da iletişim bilgisi yok, http’den https’e otomatik yönlendirme kapalı.
 - Faz 0 Blok A (alan adı, marka sorgusu, politikalar) ve Blok D (wireframe) bekliyor.
