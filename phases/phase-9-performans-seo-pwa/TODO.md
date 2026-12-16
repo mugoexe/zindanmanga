@@ -1,0 +1,50 @@
+# Faz 9: Performans, SEO, PWA, sertleştirme (2-3 hafta)
+
+**Hedef:** Büyümeye hazır, hızlı, bulunabilir ve dayanıklı platform.
+**Önkoşul:** Faz 8 bitti (ya da Faz 6 sonrası, ihtiyaca göre öne çekilebilir).
+
+## Blok A: Performans
+- [ ] k6 yük testi: okuma, keşfet, arama, ödeme akışı
+- [ ] Yavaş sorgular için `EXPLAIN`, eksik indeksler
+- [ ] Cache stratejisi gözden geçirme (ISR süreleri, Redis raflar, CDN kuralları)
+- [ ] Gerekirse Meilisearch’e arama geçişi
+
+## Blok B: PWA ve çevrimdışı
+- [ ] Web uygulaması manifestosu ve kurulabilirlik
+- [ ] İndirilen novel bölümlerini çevrimdışı okuma
+- [ ] Web push bildirimleri (yeni bölüm)
+
+## Blok C: SEO
+- [ ] Sitemap, robots, kanonik bağlantılar
+- [ ] JSON-LD (kitap/eser şeması), Open Graph ve Twitter kartları
+- [ ] Sayfa başlıkları ve açıklamaları, 404/yönlendirme temizliği
+
+## Blok D: Erişilebilirlik
+- [ ] WCAG AA denetimi (kontrast, odak, ekran okuyucu etiketleri)
+- [ ] Klavye ile tam kullanım, hareket azaltma tercihi
+
+## Blok E: Güvenlik turu 2
+- [ ] Sızma testi kontrol listesi, bağımlılık güncellemeleri
+- [ ] Gizli anahtar döndürme prosedürü
+- [ ] Yönetici ve ödeme uçlarında ek denetim
+
+## Blok F: Operasyon
+- [ ] İzleme alarmları (hata oranı, gecikme, disk, kuyruk uzunluğu)
+- [ ] Yedek tatbikatı tekrarı, olay müdahale notu
+- [ ] Maliyet izleme (depolama, bant genişliği)
+
+## Kabul kriterleri
+- [ ] Yük testi hedefi karşılandı (ARCHITECTURE.md bölüm 9)
+- [ ] Lighthouse >= 90 (mobil), WCAG AA denetimi temiz
+- [ ] Alarmlar çalışıyor, yedekten geri dönüş tekrar denendi
+
+## Başlangıç promptu
+```
+Plan modunda başla. CLAUDE.md ve docs/PROGRESS.md’yi oku.
+phases/phase-9-performans-seo-pwa/TODO.md içinde Blok <X> için 5-8 maddelik plan çıkar,
+onayımı bekle. Onaydan sonra uygula, çalıştır/test et, PROGRESS.md’yi güncelle,
+commit mesajı öner. Başka bloğa geçme.
+```
+
+## Bitiriş
+PROGRESS.md güncelle, commit at, `/clear`. **v2 hedefi.**

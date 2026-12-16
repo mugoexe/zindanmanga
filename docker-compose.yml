@@ -1,0 +1,48 @@
+# Yerel geliştirme servisleri. Portlar yalnızca bu bilgisayara açıktır (127.0.0.1).
+name: zindan
+
+services:
+  postgres:
+    image: docker.io/library/postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3 uyumlu yerel depolama. Canlıda R2/S3 kullanılır.
+  storage:
+    image: docker.io/chrislusf/seaweedfs:4.58
+    command: mini -dir=/data -bucket=${STORAGE_BUCKET} -admin.ui=false -webdav=false -mq.broker=false
+    environment:
+      AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY}
+    ports:
+      - "127.0.0.1:9000:8333"
+    volumes:
+      - storage-data:/data
+
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:

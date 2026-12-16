@@ -1,0 +1,25 @@
+# bağımlılık
+node_modules/
+.pnpm-store/
+
+# derleme ve test çıktısı
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# sırlar
+.env
+.env.*
+!.env.example
+
+# yerel
+*.log
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json

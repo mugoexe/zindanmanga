@@ -1,0 +1,59 @@
+# Faz 7: Mağaza (4-6 hafta)
+
+**Hedef:** Özgün eser ürünlerinin (figür, çıkartma, anahtarlık, poster vb.) satışı.
+**Önkoşul:** Faz 6 bitti. İşletme/şahıs şirketi, vergi ve fatura konularını mali müşavirle netleştir.
+**Kırmızı çizgi:** Telifli anime/manga/webtoon karakterlerinin izinsiz ürünü satılmaz. Ürün yalnızca platformdaki özgün eserler (yazarın yazılı onayıyla) veya kendi özgün tasarımların içindir.
+**Önerilen başlangıç:** Kendi üretimin (3D baskı gibi) birkaç özgün ürünle küçük pilot, siparişleri başta elle yönetmek.
+
+## Blok A: Veri modeli
+- [ ] Prisma: `Product`, `ProductVariant`, `ProductImage`, `Cart`, `CartItem`, `Order`, `OrderItem`, `Shipment`, `Coupon`, `Address`, `ProductReview`, `Wishlist`
+- [ ] Sipariş durumları: Beklemede, Ödendi, Hazırlanıyor, Kargolandı, Teslim edildi, İptal, İade
+
+## Blok B: Katalog
+- [ ] Kategori listesi, ürün sayfası (galeri, varyant, stok, fiyat)
+- [ ] Eser sayfasında “bu eserin ürünleri”, ürün sayfasında eser bağlantısı
+- [ ] Admin: ürün ekle/düzenle, görsel yükleme, stok girişi
+
+## Blok C: Sepet ve adres
+- [ ] Sepet (misafir için tarayıcı, girişli kullanıcı için DB), stok kontrolü
+- [ ] Adres defteri, kupon kodu
+- [ ] Kargo ücreti hesabı (basit kural)
+
+## Blok D: Ödeme
+- [ ] Sağlayıcı seçimi (iyzico veya PayTR), önce sandbox/test anahtarlarıyla
+- [ ] Barındırılan ödeme formu, 3D Secure
+- [ ] Tutarı sunucuda yeniden hesapla (istemciye güvenme)
+- [ ] Webhook imza doğrulama ve tekrarlı istek (idempotency) koruması
+- [ ] Stok düşümü veritabanı transaction’ı ile (yarış durumu yok)
+
+## Blok E: Sipariş yönetimi
+- [ ] Siparişlerim sayfası, durum takibi, kargo takip numarası
+- [ ] E-posta bildirimleri (sipariş alındı, kargolandı)
+- [ ] Admin: sipariş listesi, durum değiştirme, kargo bilgisi girme
+
+## Blok F: İade, fatura, hukuk
+- [ ] İade/iptal talebi akışı
+- [ ] Fatura/e-arşiv akışı (başta manuel olabilir, entegratör kararı)
+- [ ] Mesafeli satış sözleşmesi ve ön bilgilendirme formu taslağı (**hukukçu onaylar**)
+- [ ] İşletme ve vergi kaydı, ETBİS gibi yükümlülükleri mali müşavirle doğrula
+
+## Blok G: Testler
+- [ ] Çifte ödeme, webhook tekrarı, stok yarışı, eksik/yanlış tutar testleri
+- [ ] Gerçek ödeme küçük tutarla bir kez denenir
+
+## Kabul kriterleri
+- [ ] Test ortamında uçtan uca sipariş (sepet, ödeme, durum, e-posta)
+- [ ] Yarış ve tekrar testleri geçti
+- [ ] Kart verisi hiçbir yerde sunucuya/loga düşmüyor
+- [ ] Hukuki metinler onaylı
+
+## Başlangıç promptu
+```
+Plan modunda başla. CLAUDE.md ve docs/PROGRESS.md’yi oku.
+phases/phase-7-magaza/TODO.md içinde Blok <X> için 5-8 maddelik plan çıkar,
+onayımı bekle. Onaydan sonra uygula, çalıştır/test et, PROGRESS.md’yi güncelle,
+commit mesajı öner. Başka bloğa geçme.
+```
+
+## Bitiriş
+PROGRESS.md güncelle, commit at, `/clear`. **v1.5 hedefi.**

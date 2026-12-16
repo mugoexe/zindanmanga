@@ -1,0 +1,57 @@
+# Faz 1: Temel altyapı (2-3 hafta)
+
+**Hedef:** Güvenli bir iskelet: kayıt/giriş, tasarım sistemi, rol/yetki, güvenlik başlıkları.
+**Önkoşul:** Faz 0 bitti.
+**Tasarruf notu:** Her blok ayrı oturum. Blok bitince `/clear`.
+
+## Blok A: Proje kurulumu
+- [ ] Next.js (App Router) + TypeScript strict + Tailwind + shadcn/ui
+- [ ] ESLint, Prettier, Vitest, Playwright iskeleti
+- [ ] `src/` klasör yapısını ARCHITECTURE.md bölüm 3’e göre aç
+- [ ] CLAUDE.md’deki “Komutlar” bölümünü gerçek komutlarla doldur
+
+## Blok B: Tasarım sistemi
+- [ ] Renk ve tipografi tokenları (açık/koyu tema, referans: reference/evren-mvp.html)
+- [ ] Button, Input, Textarea, Select, Card, Modal, Toast, Chip, Skeleton
+- [ ] Layout: header, gezinme, footer, mobil menü
+- [ ] messages/tr.json ile metinleri tek yerde topla
+
+## Blok C: Veritabanı
+- [ ] Prisma kurulumu, `User`, `Profile`, rol enum’u, Auth.js tabloları
+- [ ] İlk migrasyon ve `seed.ts` (admin + birkaç örnek kullanıcı)
+- [ ] `lib/db.ts` tekil istemci
+
+## Blok D: Kimlik doğrulama
+- [ ] Kayıt, giriş, çıkış (e-posta + şifre, argon2)
+- [ ] E-posta doğrulama ve şifre sıfırlama (geliştirmede e-posta konsola yazılabilir)
+- [ ] Google ile giriş
+- [ ] Redis tabanlı rate limit (giriş ve kayıt)
+- [ ] Turnstile (bot koruması) kayıt formunda
+
+## Blok E: Profil ve yetki
+- [ ] Profil sayfası ve hesap ayarları (ad, bio, avatar)
+- [ ] `requireUser`, `requireRole`, `requireOwner` yardımcıları
+- [ ] Ana sayfa ve gezinme iskeleti (içerik sonra)
+
+## Blok F: Güvenlik iskeleti
+- [ ] Güvenlik header’ları ve CSP, SameSite çerez
+- [ ] Zod doğrulama kalıbı (API ve form için tek örnek, sonra çoğaltılır)
+- [ ] Sentry, 404/500 sayfaları, yapılandırılmış log
+- [ ] Hesap silme için uç nokta iskeleti (tam akış Faz 4’te)
+
+## Kabul kriterleri
+- [ ] Kayıt, giriş, çıkış, profil akışı uçtan uca çalışıyor (1 Playwright testi)
+- [ ] Yetkisiz kullanıcı admin ve başkasının profil ayarına erişemiyor
+- [ ] ARCHITECTURE.md bölüm 8’deki ilk beş madde karşılandı
+- [ ] Boş sayfalarda Lighthouse >= 90
+
+## Bitiriş
+PROGRESS.md güncelle, commit at, `/clear`.
+
+## Başlangıç promptu
+```
+Plan modunda başla. CLAUDE.md ve docs/PROGRESS.md’yi oku.
+phases/phase-1-temel/TODO.md içinde Blok <X> için 5-8 maddelik plan çıkar,
+onayımı bekle. Onaydan sonra uygula, çalıştır/test et, PROGRESS.md’yi güncelle,
+commit mesajı öner. Başka bloğa geçme.
+```

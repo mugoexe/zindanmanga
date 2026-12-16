@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evren: novel oku, yaz, paylaş</title>
+<meta name="claude:search" content="Novel okuma ve yazma platformu prototipi, Wattpad benzeri. Hikâye keşfeder, bölüm okur, yazı boyutu ve temayı değiştirir, kütüphane yapar, oy verir ve yorum yazarsın. Stüdyoda kendi eserini bölüm bölüm yazıp yayınlarsın. Açık ve koyu tema destekler, veriler tarayıcıda saklanır.">
+<style>
+:root{--bg:#f4f6fa;--fg:#151a2e;--mu:#5f6785;--cd:#fff;--ln:#dde2ee;--ac:#3b3fd8;--af:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1120;--fg:#e8ebf7;--mu:#9aa3c4;--cd:#171b30;--ln:#262c4a;--ac:#9097ff;--af:#0e1120;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1120;--fg:#e8ebf7;--mu:#9aa3c4;--cd:#171b30;--ln:#262c4a;--ac:#9097ff;--af:#0e1120;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--ln)}
+.hd,.wrap{max-width:920px;margin:0 auto;padding:12px 16px}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo,h1,h2,h3,.tx,textarea,.cv{font-family:"Iowan Old Style",Palatino,Georgia,serif}
+.logo{font-size:23px;font-weight:700;line-height:1}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+h1{font-size:28px;margin:.6em 0 .2em;line-height:1.2}h2{font-size:21px;margin:1.4em 0 .5em}h3{font-size:15px;margin:.5em 0 .1em;line-height:1.25}
+p{margin:.3em 0}.mu{color:var(--mu);font-size:14px}
+.b{border:1px solid var(--ln);background:var(--cd);color:var(--fg);padding:7px 13px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+.b:hover{border-color:var(--ac)}.b.on{border-color:var(--ac);color:var(--ac);font-weight:600}.b.p{background:var(--ac);color:var(--af);border-color:var(--ac)}.b:disabled{opacity:.4;cursor:default}
+.b:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.cd:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,textarea,select{width:100%;padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--cd);color:var(--fg);font:inherit}
+textarea{resize:vertical;line-height:1.7}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row input,.row select{flex:1 1 150px;width:auto}.sp{justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.chip{font-size:13px;color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:1px 9px}
+.note{font-size:14px;color:var(--mu);border-left:3px solid var(--ac);padding:2px 10px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;margin-top:8px}
+.cd{cursor:pointer;min-width:0}
+.cv{aspect-ratio:2/3;border-radius:6px;background:linear-gradient(165deg,hsl(var(--h) 55% 42%),hsl(calc(var(--h) + 45) 60% 18%));display:flex;align-items:flex-end;padding:10px;color:#fff;font-size:16px;font-weight:700;line-height:1.2;overflow:hidden;overflow-wrap:anywhere}
+.cv.big{width:150px;flex:none}
+.wk{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}.wk>div:last-child{flex:1 1 260px}
+.box{border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--cd)}
+.ch{padding:0;margin:0;list-style:none}.ch li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.lk{all:unset;cursor:pointer;color:var(--ac);font-weight:600}.lk:focus-visible{outline:2px solid var(--ac)}
+.cmt{border-top:1px solid var(--ln);padding:8px 0}
+#rd{margin:12px -16px 0;padding:28px 20px 56px}
+.rt-light{background:#fff;color:#1a1c26}.rt-sepia{background:#f1e7d0;color:#3a2f20}.rt-dark{background:#0a0b12;color:#d9dcea}
+#rd .tx{max-width:640px;margin:0 auto;line-height:1.85}#rd .tx p{margin:0 0 1.1em}
+#pb{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:3px;background:var(--ac);width:0;z-index:12}
+.nv{display:flex;justify-content:space-between;align-items:center;margin-top:32px}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<header><div class="hd"><span class="logo">Evren</span><nav>
+<button class="b" data-act="tab" data-v="kesfet">Keşfet</button>
+<button class="b" data-act="tab" data-v="kutuphane">Kütüphane</button>
+<button class="b" data-act="tab" data-v="studyo">Stüdyo</button>
+</nav></div></header>
+<main class="wrap" id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="evren-proto-1",tabs=["kesfet","kutuphane","studyo"];
+const G=["Fantastik","Bilim Kurgu","Romantik","Dram","Gizem","Macera","Korku","Diğer"];
+const mk=(id,title,author,genre,synopsis,tags,votes,ts,ch)=>({id,title,author,genre,synopsis,tags,votes,ts,own:0,comments:[],chapters:ch.map((c,i)=>({id:id+"c"+i,title:c[0],text:c[1],pub:1}))});
+const SEED=()=>[
+mk("w1","Gece Yarısı Kütüphanesi","Deniz A.","Fantastik","Şehrin eski kütüphanesi her gece yarısı başka bir dünyaya açılıyor. Kapıyı ilk bulan kişi Elif.",["büyü","gizem"],128,1,[
+["Kapı","Elif o gece kütüphanede unutulduğunu sandı. Işıklar sönmüş, raflar sessizliğe gömülmüştü.\n\nSaat on ikiyi vurduğunda en dipteki rafın arkasında, daha önce hiç görmediği bir kapı belirdi. Kapının altından turuncu bir ışık sızıyordu."],
+["Eşik","Elif kapıyı ittiğinde kitapların fısıldadığını duydu. Her cilt başka bir dilde, başka bir hikâyeyi anlatıyordu.\n\nTam o sırada arkasından bir ses geldi: “Geç kaldın. Seni yüz yıldır bekliyoruz.”"]]),
+mk("w2","Son Sinyal","Kaan T.","Bilim Kurgu","Mars istasyonuyla bağlantı koptuktan on yıl sonra Dünya’ya tek bir cümle ulaşır.",["uzay","gerilim"],86,2,[
+["Parazit","Kontrol odasında herkes ekrana baktı. On yıldır susan alıcı tek bir cümle yakalamıştı.\n\nMühendis Ada cümleyi üç kez okudu. Mesaj, istasyonun kapanış kayıtlarında olmayan bir sesle kaydedilmişti."],
+["Çözümleme","Ada gece boyunca kaydı yavaşlatıp dinledi. Arkada bir şey vardı: insan sesine hiç benzemeyen, ritmik bir nefes.\n\nSabaha karşı fark etti: sinyal Mars’tan gelmiyordu. Mars’ın ardından geliyordu."]]),
+mk("w3","Kıyıdaki Fırın","Selin Y.","Dram","Küçük bir sahil kasabasında fırın açan Nehir, babasının adını taşıyan eski bir zarfla karşılaşır.",["kasaba","sır"],241,3,[
+["İlk Ekmek","Nehir sabah beşte fırını yaktı. Mayanın kokusu kasabanın uyanmamış sokaklarına yayıldı.\n\nİlk ekmek çıktığında kapıda biri duruyordu. Elinde yırtık bir zarf vardı ve Nehir’in babasının adını söylüyordu."],
+["Zarf","Zarfın içinden bir tarif ve bir harita çıktı. Tarif, bu fırının on yıl önce kapanmasına neden olan sırrı anlatıyordu.\n\nNehir haritayı katladı. Bugün ekmek satmayacaktı."]])
+];
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.works)S={user:"",works:SEED(),lib:[],prog:{},votes:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let view="kesfet",cur=null,cch=0,edC=null,q="",gf="Tümü",sort="pop",rt="light",fs=19,del=null,msg="",tm=0;
+const W=id=>S.works.find(w=>w.id===id);
+const pub=w=>w.chapters.filter(c=>c.pub);
+const hue=t=>[...t].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
+const cover=(w,big)=>`<div class="cv${big?" big":""}" style="--h:${hue(w.title)}"><span>${esc(w.title)}</span></div>`;
+const wc=t=>(t.trim().match(/\S+/g)||[]).length;
+const paras=t=>t.split(/\n+/).filter(x=>x.trim()).map(p=>`<p>${esc(p)}</p>`).join("");
+
+const gridHTML=()=>{
+ let L=S.works.filter(w=>pub(w).length);
+ if(gf!=="Tümü")L=L.filter(w=>w.genre===gf);
+ const k=q.trim().toLowerCase();
+ if(k)L=L.filter(w=>(w.title+" "+w.author+" "+w.tags.join(" ")).toLowerCase().includes(k));
+ L.sort((a,b)=>sort==="pop"?b.votes-a.votes:b.ts-a.ts);
+ return L.length?`<div class="grid">${L.map(w=>`<article class="cd" tabindex="0" data-act="open" data-id="${w.id}">${cover(w)}<h3>${esc(w.title)}</h3><p class="mu">${esc(w.author)}</p><p class="mu">${esc(w.genre)}, ${w.votes} oy, ${pub(w).length} bölüm</p></article>`).join("")}</div>`:`<p class="mu">Eşleşen eser yok. Aramayı ya da türü değiştir, istersen Stüdyo’da ilk eserini yaz.</p>`;
+};
+const vKesfet=()=>`<p class="note">Bu bir prototip: veriler yalnızca bu tarayıcıda saklanır, hesap ve sunucu henüz yok.</p>
+<input id="q" placeholder="Eser, yazar ya da etiket ara" value="${esc(q)}">
+<div class="chips">${["Tümü",...G].map(g=>`<button class="b${g===gf?" on":""}" data-act="gf" data-v="${g}">${g}</button>`).join("")}
+<select id="so" style="width:auto"><option value="pop"${sort==="pop"?" selected":""}>Popüler</option><option value="new"${sort==="new"?" selected":""}>Yeni</option></select></div>
+<div id="grid">${gridHTML()}</div>`;
+
+const vWork=()=>{const w=W(cur);if(!w){view="kesfet";return vKesfet()}
+ const P=pub(w),p=S.prog[w.id],inL=S.lib.includes(w.id),voted=S.votes[w.id];
+ return `<button class="b" data-act="tab" data-v="kesfet">Keşfet’e dön</button>
+ <div class="wk"><div>${cover(w,1)}</div><div><h1>${esc(w.title)}</h1><p class="mu">${esc(w.author)}</p>
+ <p>${esc(w.synopsis)}</p><div class="chips"><span class="chip">${esc(w.genre)}</span>${w.tags.map(t=>`<span class="chip">#${esc(t)}</span>`).join("")}</div>
+ <div class="row"><button class="b p" data-act="read" data-i="${p!=null&&P[p]?p:0}">${p!=null?"Okumaya devam et":"Okumaya başla"}</button>
+ <button class="b${inL?" on":""}" data-act="lib">${inL?"Kütüphaneden çıkar":"Kütüphaneye ekle"}</button>
+ <button class="b${voted?" on":""}" data-act="vote">♥ ${w.votes}</button></div></div></div>
+ <h2>Bölümler (${P.length})</h2><ol class="ch">${P.map((c,i)=>`<li><button class="lk" data-act="read" data-i="${i}">${esc(c.title)}${p!=null&&i<=p?" ✓":""}</button><span class="mu">${wc(c.text)} kelime</span></li>`).join("")}</ol>
+ <h2>Yorumlar (${w.comments.length})</h2>
+ <textarea id="cm" rows="2" placeholder="Bu eser hakkında ne düşünüyorsun?"></textarea><div class="row"><button class="b p" data-act="cmt">Yorum gönder</button></div>
+ ${w.comments.slice().reverse().map(c=>`<div class="cmt"><b>${esc(c.u)}</b><p>${esc(c.t)}</p></div>`).join("")}`;
+};
+
+const vRead=()=>{const w=W(cur),P=w?pub(w):[],c=P[cch];if(!c){view="work";return vWork()}
+ const L={light:"Açık",sepia:"Sepya",dark:"Koyu"};
+ return `<div class="row sp"><button class="b" data-act="work">Eser sayfasına dön</button><span class="row"><button class="b" data-act="fs" data-v="-1">A−</button><button class="b" data-act="fs" data-v="1">A+</button>
+ ${Object.keys(L).map(t=>`<button class="b${rt===t?" on":""}" data-act="rt" data-v="${t}">${L[t]}</button>`).join("")}</span></div>
+ <div id="rd" class="rt-${rt}"><div class="tx" style="font-size:${fs}px"><h2>${esc(c.title)}</h2>${paras(c.text)}
+ <div class="nv"><button class="b" data-act="read" data-i="${cch-1}"${cch<1?" disabled":""}>Önceki bölüm</button><span class="mu">${cch+1} / ${P.length}</span><button class="b p" data-act="read" data-i="${cch+1}"${cch>=P.length-1?" disabled":""}>Sonraki bölüm</button></div></div></div>`;
+};
+
+const vLib=()=>{const L=S.lib.map(W).filter(Boolean);
+ return `<h1>Kütüphanem</h1>`+(L.length?`<div class="grid">${L.map(w=>{const p=S.prog[w.id];return `<article class="cd" tabindex="0" data-act="open" data-id="${w.id}">${cover(w)}<h3>${esc(w.title)}</h3><p class="mu">${p!=null?(p+1)+". bölümde kaldın":"Henüz başlamadın"}</p></article>`}).join("")}</div>`:`<p class="mu">Kütüphanen boş. Keşfet’ten bir eser seçip “Kütüphaneye ekle”ye bas.</p>`);
+};
+
+const vStudio=()=>{const mine=S.works.filter(w=>w.own);
+ return `<h1>Yazarlık Stüdyosu</h1>
+ <div class="box"><b>Yazar adın</b><div class="row"><input id="un" value="${esc(S.user)}" placeholder="Örn. Deniz"><button class="b" data-act="un">Adı kaydet</button></div>${msg?`<p class="mu">${esc(msg)}</p>`:""}</div>
+ <h2>Yeni eser</h2><div class="box"><input id="nt" placeholder="Eser adı">
+ <div class="row"><select id="ng">${G.map(g=>`<option>${g}</option>`).join("")}</select><input id="ngs" placeholder="Etiketler (virgülle ayır)"></div>
+ <textarea id="ns" rows="3" placeholder="Kısa özet"></textarea><div class="row"><button class="b p" data-act="new">Eseri oluştur</button></div></div>
+ <h2>Eserlerim (${mine.length})</h2>
+ ${mine.length?mine.map(w=>`<div class="box row sp"><div><b>${esc(w.title)}</b><p class="mu">${pub(w).length} / ${w.chapters.length} bölüm yayında</p></div><div class="row"><button class="b" data-act="edit" data-id="${w.id}">Düzenle</button>${del===w.id?`<button class="b p" data-act="delok" data-id="${w.id}">Evet, sil</button><button class="b" data-act="delno">Vazgeç</button>`:`<button class="b" data-act="del" data-id="${w.id}">Sil</button>`}</div></div>`).join(""):`<p class="mu">Henüz eserin yok. Yukarıdan ilk eserini oluştur.</p>`}`;
+};
+
+const vEdit=()=>{const w=W(cur);if(!w){view="studyo";return vStudio()}
+ const c=w.chapters.find(x=>x.id===edC);
+ return `<button class="b" data-act="tab" data-v="studyo">Stüdyo’ya dön</button><h1>${esc(w.title)}</h1>
+ <div class="chips">${w.chapters.map((x,i)=>`<button class="b${x.id===edC?" on":""}" data-act="ech" data-id="${x.id}">${i+1}. ${esc(x.title||"Adsız")}${x.pub?"":" (taslak)"}</button>`).join("")}<button class="b p" data-act="nch">Yeni bölüm ekle</button></div>
+ ${c?`<input id="ct" value="${esc(c.title)}" placeholder="Bölüm başlığı"><textarea id="cx" rows="16" placeholder="Hikâyeni buraya yaz. Paragrafları boş satırla ayır.">${esc(c.text)}</textarea>
+ <div class="row sp"><span class="mu"><span id="wc">${wc(c.text)}</span> kelime, <span id="sv">Kaydedildi</span></span>
+ <div class="row"><span class="chip">${c.pub?"Yayında":"Taslak"}</span><button class="b${c.pub?"":" p"}" data-act="pubt">${c.pub?"Taslağa al":"Yayınla"}</button>${del===c.id?`<button class="b p" data-act="cdok">Evet, sil</button><button class="b" data-act="delno">Vazgeç</button>`:`<button class="b" data-act="cdel">Bölümü sil</button>`}</div></div>`:`<p class="mu">Düzenlemek için bir bölüm seç ya da yeni bölüm ekle.</p>`}`;
+};
+
+function render(){
+ $("#app").innerHTML=({kesfet:vKesfet,work:vWork,read:vRead,kutuphane:vLib,studyo:vStudio,edit:vEdit})[view]();
+ const on=view==="work"||view==="read"?"kesfet":view==="edit"?"studyo":view;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===on));
+ $("#pb").style.width="0";
+}
+function go(v){view=v;del=null;msg="";render();scrollTo(0,0)}
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-act]");if(!t)return;
+ const a=t.dataset.act,d=t.dataset,w=cur&&W(cur),c=w&&w.chapters.find(x=>x.id===edC);
+ if(a==="tab"){location.hash=d.v;go(d.v)}
+ else if(a==="open"){cur=d.id;go("work")}
+ else if(a==="work")go("work")
+ else if(a==="read"){cch=+d.i;S.prog[cur]=cch;save();go("read")}
+ else if(a==="lib"){S.lib=S.lib.includes(cur)?S.lib.filter(x=>x!==cur):[...S.lib,cur];save();render()}
+ else if(a==="vote"){if(S.votes[cur]){delete S.votes[cur];w.votes--}else{S.votes[cur]=1;w.votes++}save();render()}
+ else if(a==="cmt"){const x=$("#cm").value.trim();if(x){w.comments.push({u:S.user||"Misafir",t:x});save();render()}}
+ else if(a==="gf"){gf=d.v;render()}
+ else if(a==="fs"){fs=Math.max(14,Math.min(30,fs+(+d.v)*2));render()}
+ else if(a==="rt"){rt=d.v;render()}
+ else if(a==="un"){S.user=$("#un").value.trim().slice(0,30);msg=S.user?"Adın kaydedildi.":"Yazar adı boş olamaz.";save();render()}
+ else if(a==="new"){
+  const title=$("#nt").value.trim();
+  if(!S.user){msg="Önce yukarıdan yazar adını kaydet.";render();return}
+  if(!title){msg="Eser adı gerekli.";render();return}
+  const nw={id:"w"+Date.now(),title,author:S.user,genre:$("#ng").value,synopsis:$("#ns").value.trim()||"Özet henüz yok.",tags:$("#ngs").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,10),votes:0,ts:Date.now(),own:1,chapters:[],comments:[]};
+  S.works.push(nw);save();cur=nw.id;edC=null;go("edit");
+ }
+ else if(a==="edit"){cur=d.id;edC=(W(cur).chapters[0]||{}).id;go("edit")}
+ else if(a==="del"){del=d.id;render()}
+ else if(a==="delok"){S.works=S.works.filter(x=>x.id!==d.id);S.lib=S.lib.filter(x=>x!==d.id);del=null;save();render()}
+ else if(a==="delno"){del=null;render()}
+ else if(a==="ech"){edC=d.id;del=null;render()}
+ else if(a==="nch"){const n={id:"c"+Date.now(),title:"Bölüm "+(w.chapters.length+1),text:"",pub:false};w.chapters.push(n);edC=n.id;save();render()}
+ else if(a==="pubt"){if(!c.pub&&!c.text.trim()){$("#sv").textContent="Boş bölüm yayınlanamaz, önce metni yaz.";return}c.pub=!c.pub;save();render()}
+ else if(a==="cdel"){del=edC;render()}
+ else if(a==="cdok"){w.chapters=w.chapters.filter(x=>x.id!==edC);edC=(w.chapters[0]||{}).id;del=null;save();render()}
+});
+document.addEventListener("input",e=>{
+ const id=e.target.id;
+ if(id==="q"){q=e.target.value;$("#grid").innerHTML=gridHTML()}
+ else if(id==="ct"||id==="cx"){
+  const w=W(cur),c=w&&w.chapters.find(x=>x.id===edC);if(!c)return;
+  if(id==="ct")c.title=e.target.value;else{c.text=e.target.value;$("#wc").textContent=wc(c.text)}
+  $("#sv").textContent="Kaydediliyor…";clearTimeout(tm);tm=setTimeout(()=>{save();const s=$("#sv");if(s)s.textContent="Kaydedildi"},500);
+ }
+});
+document.addEventListener("change",e=>{if(e.target.id==="so"){sort=e.target.value;$("#grid").innerHTML=gridHTML()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("cd"))e.target.click()});
+addEventListener("scroll",()=>{const h=document.documentElement,m=h.scrollHeight-innerHeight;$("#pb").style.width=(view==="read"&&m>0?scrollY/m*100:0)+"%"});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(tabs.includes(h)&&view!==h){view=h;del=null;render();scrollTo(0,0)}});
+const h0=location.hash.slice(1);if(tabs.includes(h0))view=h0;
+render();
+</script>
+</body>
+</html>

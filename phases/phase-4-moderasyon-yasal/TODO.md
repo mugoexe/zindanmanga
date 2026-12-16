@@ -1,0 +1,63 @@
+# Faz 4: Moderasyon, admin, yasal (2-3 hafta) → BETA LANSMANI
+
+**Hedef:** Platform dışarıya açılabilecek güvenlikte ve hukuki hazırlıkta olsun.
+**Önkoşul:** Faz 3 bitti.
+**Not:** Yasal metinleri Claude taslak olarak yazar, **yayına almadan önce hukukçu onaylamalı**. Metin taslaklarını normal sohbette yazdırmak limiti korur.
+
+## Blok A: Rapor ve moderasyon
+- [ ] Prisma: `Report`, `ModerationAction`
+- [ ] “Rapor et” butonu (eser, bölüm, yorum, kullanıcı) ve neden listesi
+- [ ] Moderatör kuyruğu: karar (kaldır, uyar, reddet), not
+- [ ] Uyarı → susturma → ban kademeleri, itiraz formu
+
+## Blok B: Admin paneli
+- [ ] Dashboard: kayıt, aktif kullanıcı, açık rapor sayısı
+- [ ] Kullanıcı ve rol yönetimi, eser yönetimi
+- [ ] Tür/etiket yönetimi, duyurular, öne çıkarma
+- [ ] `AuditLog` ile hassas işlemlerin kaydı
+- [ ] Admin için 2FA ve IP kısıtı
+
+## Blok C: Otomatik koruma
+- [ ] Yasaklı kelime ve basit spam filtresi (yorum ve eser metadatası)
+- [ ] Yeni yazarın ilk bölümü için onay modu (ayarlanabilir)
+- [ ] Reşit olmayan kişi içeren cinsel içeriğe karşı kurallar ve anında kaldırma akışı
+
+## Blok D: Telif akışı
+- [ ] Telif bildirim formu (`CopyrightClaim`), kanıt alanı
+- [ ] Hızlı kaldırma ve yazara bildirim akışı
+- [ ] Tekrarlayan ihlalde hesap kapatma politikası
+
+## Blok E: Yasal sayfalar ve KVKK
+- [ ] Aydınlatma metni, gizlilik politikası, çerez bildirimi ve bandı
+- [ ] Kullanım şartları ve içerik kuralları
+- [ ] Hesap silme tam akışı ve veri dışa aktarma
+- [ ] Saklama ve imha politikası
+- [ ] VERBİS eşiğini KVKK sitesinden kontrol et (karar: kayıt gerekli mi)
+
+## Blok F: Güvenlik ve dayanıklılık
+- [ ] ARCHITECTURE.md bölüm 8 kontrol listesinin tamamı
+- [ ] Bağımlılık taraması, rate limit testi
+- [ ] Günlük DB yedeği ve **geri yükleme tatbikatı**
+- [ ] k6 ile novel okuma yük testi
+
+## Blok G: Beta hazırlığı
+- [ ] Onboarding sayfası, SSS, e-posta şablonları
+- [ ] Staging ve production ortamı, alan adı, SSL, Cloudflare
+- [ ] 20-30 yazarla birebir görüşme listesi, 3-5 özgün başlangıç eseri hazır
+
+## Kabul kriterleri
+- [ ] Rapor → karar → kaldırma akışı uçtan uca çalışıyor
+- [ ] Yasal sayfalar yayında ve hukukçu onaylı
+- [ ] Yedekten geri dönüş denendi ve belgelendi
+- [ ] Güvenlik kontrol listesi tamam, yük testi hedefi karşılandı
+
+## Bitiriş
+PROGRESS.md güncelle, commit at, `/clear`. **v0.5 beta duyurusu.**
+
+## Başlangıç promptu
+```
+Plan modunda başla. CLAUDE.md ve docs/PROGRESS.md’yi oku.
+phases/phase-4-moderasyon-yasal/TODO.md içinde Blok <X> için 5-8 maddelik plan çıkar,
+onayımı bekle. Onaydan sonra uygula, çalıştır/test et, PROGRESS.md’yi güncelle,
+commit mesajı öner. Başka bloğa geçme.
+```

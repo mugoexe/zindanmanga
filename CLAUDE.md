@@ -1,0 +1,41 @@
+# Zindan: proje kuralları
+
+## Proje
+Novel, webtoon, manhua ve manga okuma + yazarlık stüdyosu + mağaza platformu. Türkçe öncelikli.
+Mimari: docs/ARCHITECTURE.md (yalnızca gerekirse oku). Fazlar: phases/*/TODO.md. İlerleme: docs/PROGRESS.md.
+
+## Çalışma kuralları (token dostu)
+- Oturum başında yalnızca bu dosyayı ve docs/PROGRESS.md’yi oku. Başka dosyayı gerekmedikçe okuma.
+- Bir seferde TODO.md içindeki tek bir bloğu yap, sonra dur ve 3-5 satır özet ver.
+- Kod yazmadan önce 5-8 maddelik plan sun ve onay bekle.
+- Dosyayı baştan yazma, hedefli ve küçük değişiklik yap.
+- Test ve log çıktısında yalnızca hata satırlarını göster.
+- Her blok sonunda: çalıştır veya test et, docs/PROGRESS.md’yi güncelle, commit mesajı öner.
+- En fazla bir soru sor. Yoksa makul varsayım yap ve varsayımı açıkça yaz.
+- Yıkıcı komutlardan önce (rm -rf, veritabanı sıfırlama, force push) bana sor.
+
+## Teknoloji (değiştirmeden önce sor)
+Next.js (App Router) + TypeScript (strict), Tailwind + shadcn/ui, PostgreSQL + Prisma, Redis + BullMQ,
+Auth.js + argon2, Zod, Vitest + Playwright, R2/S3 uyumlu depolama, iyzico veya PayTR (ödeme).
+
+## Kod kuralları
+- TypeScript strict, `any` yok. Her girdi (API ve form) Zod ile doğrulanır.
+- Ham SQL yok, Prisma kullan. Her yazma işleminde sahiplik ve yetki kontrolü yap (IDOR).
+- Kullanıcı içeriği asla ham HTML basılmaz. Editör çıktısı sunucuda temizlenir.
+- Sırlar yalnızca .env içinde. .env commit edilmez, .env.example güncel tutulur.
+- Dosya adı kebab-case, bileşen PascalCase. Klasör yapısı docs/ARCHITECTURE.md’de.
+- Arayüz metinleri messages/tr.json içinde, kodda sabit metin yok (ileride çoklu dil için).
+- Erişilebilirlik: form etiketleri, klavye ile kullanım, yeterli kontrast.
+- Performans: liste sorgularında cursor sayfalama, N+1 yok, görseller WebP/AVIF ve lazy-load.
+
+## Kırmızı çizgiler
+- Kart verisi sunucuya gelmez (barındırılan ödeme formu).
+- Yalnızca özgün veya izinli içerik. Korsan ya da telifli içerik özelliği yazma.
+- Reşit olmayanlara +18 içerik gösterme. Rapor ve kaldırma akışı zorunlu.
+- Telifli karakter ürünü satan özellik yazma. Mağaza özgün eser ürünleri içindir.
+
+## Komutlar
+Faz 1’de proje kurulunca Claude bu bölümü gerçek komutlarla doldurur (dev, build, test, lint, db migrate).
+
+## Compact talimatı
+/compact yaparken şunları koru: aktif faz ve blok, biten ve kalan TODO maddeleri, açık hatalar, alınan kararlar.
