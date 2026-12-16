@@ -13,6 +13,13 @@ const dateFormatter = new Intl.DateTimeFormat("tr-TR", {
   timeZone: TIME_ZONE,
 });
 
+const dayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
+
+/** Türkiye takvimindeki gün: "2026-12-16". */
+export function turkeyDate(date: Date): string {
+  return dayFormatter.format(date);
+}
+
 export function formatDate(date: Date): string {
   return dateFormatter.format(date);
 }

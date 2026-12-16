@@ -29,3 +29,5 @@ export const mergeSchema = z.object({
 });
 
 export type MergeInput = z.output<typeof mergeSchema>;
+
+export const viewSchema = progressSchema.pick({ chapterId: true });

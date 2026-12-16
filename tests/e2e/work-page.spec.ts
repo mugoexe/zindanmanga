@@ -51,6 +51,7 @@ test("taslak gizlidir, yayımlanınca ve değişince sayfa hemen yenilenir", asy
   const author = await createUser({});
   const work = await createWork(author.id, false);
   const guest = await (await browser.newContext()).newPage();
+  await guest.goto(`/yazar/${author.username}`);
   const heading = guest.getByRole("heading", { level: 1 });
 
   // "Yok" cevabı önbelleğe girer, yayımlanınca yine de görünmeli.
@@ -70,6 +71,13 @@ test("taslak gizlidir, yayımlanınca ve değişince sayfa hemen yenilenir", asy
 
   await guest.reload();
   await expect(heading).toHaveText("Işık Kulesi");
+  // Yazar sayfasındaki liste de aynı anda yenilenir.
+  const profile = await guest.context().newPage();
+  const listed = profile
+    .getByRole("main")
+    .getByRole("link", { name: "Işık Kulesi" });
+  await profile.goto(`/yazar/${author.username}`);
+  await expect(listed).toBeVisible();
   await expect(guest.getByText("Şiddet")).toBeVisible();
   const chapters = guest.getByRole("region", { name: "Bölümler" });
   await expect(chapters.getByRole("listitem")).toHaveCount(1);
@@ -93,6 +101,9 @@ test("taslak gizlidir, yayımlanınca ve değişince sayfa hemen yenilenir", asy
   await expect(page.getByText("Bölüm taslağa alındı")).toBeVisible();
   await guest.reload();
   await expect(heading).toHaveText("Sayfa bulunamadı");
+  await profile.reload();
+  await expect(profile.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(listed).toHaveCount(0);
 });
 
 test("veri önbellekten gelir, worker isteğiyle tazelenir", async ({

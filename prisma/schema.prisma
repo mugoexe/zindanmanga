@@ -194,6 +194,7 @@ model Work {
   chapters Chapter[]
   library  LibraryItem[]
   progress ReadingProgress[]
+  views    ChapterView[]
 
   @@index([authorId, updatedAt])
   @@index([status, publishedAt])
@@ -240,6 +241,7 @@ model Chapter {
   text     ChapterText?
   versions ChapterVersion[]
   progress ReadingProgress[]
+  views    ChapterView?
 
   // Silinen bölümün numarası yeniden kullanılabilir.
   @@unique([workId, number], where: { deletedAt: null })
@@ -300,5 +302,19 @@ model ReadingProgress {
   @@id([userId, workId])
   @@index([userId, updatedAt])
   @@index([chapterId, workId])
+  @@index([workId])
+}
+
+/// Bölümün toplam görüntülenmesi. Kimin okuduğu tutulmaz. Bölümle aynı satırda
+/// değildir: sayım, bölümün updatedAt alanını değiştirmesin.
+model ChapterView {
+  chapterId String @id @db.Uuid
+  workId    String @db.Uuid
+  count     Int    @default(0)
+
+  chapter Chapter @relation(fields: [chapterId, workId], references: [id, workId], onDelete: Cascade)
+  work    Work    @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@unique([chapterId, workId])
   @@index([workId])
 }

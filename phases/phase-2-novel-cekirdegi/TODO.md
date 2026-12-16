@@ -40,11 +40,11 @@
 - [x] İlerleme senkronu: Redis’e yaz, DB’ye toplu aktar
 
 ## Blok G: Yazar sayfası
-- [ ] `/yazar/[kullanici]`: profil, eserler
-- [ ] Stüdyo özet paneli (eser sayısı, görüntülenme)
+- [x] `/yazar/[kullanici]`: profil, eserler
+- [x] Stüdyo özet paneli (eser sayısı, görüntülenme)
 
 ## Kabul kriterleri
-- [ ] Uçtan uca senaryo: kayıt, eser oluştur, bölüm yaz, yayınla, başka hesapla oku, kaldığın yerden devam et (Playwright)
+- [x] Uçtan uca senaryo: kayıt, eser oluştur, bölüm yaz, yayınla, başka hesapla oku, kaldığın yerden devam et (Playwright)
 - [x] Zamanlı yayın çalışıyor
 - [x] Editör çıktısında script/HTML enjeksiyonu denemesi etkisiz
 - [x] Başkasının eserini düzenleme denemesi reddediliyor

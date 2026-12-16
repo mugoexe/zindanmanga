@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { ReaderSettingsMenu } from "@/components/reader/reader-settings-menu";
 import { useReaderSettings } from "@/components/reader/use-reader-settings";
@@ -82,6 +82,16 @@ export function Reader({
       });
     },
   });
+
+  // Tarayıcıdan sayılır: önden yüklenen ama açılmayan bölüm sayılmasın.
+  useEffect(() => {
+    fetch("/api/views", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chapterId: chapter.id }),
+      keepalive: true,
+    }).catch(() => undefined);
+  }, [chapter.id]);
 
   return (
     <div

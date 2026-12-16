@@ -7,12 +7,13 @@ import {
 } from "@/generated/prisma/enums";
 import { cleanDocument, emptyDocument } from "@/lib/chapter-document";
 import { db } from "@/lib/db";
-import { authorTag, workTag } from "@/server/work-cache";
+import { authorTag, authorWorksTag, workTag } from "@/server/work-cache";
 
 // Okurların gördüğü veriler. Taslak, silinmiş ve hesabı kapalı yazarın eseri
 // buradan hiç çıkmaz. Sonuçlar önbellektedir, değişince work-cache.ts tazeler.
 
 const PAGE_SIZE = 50;
+const AUTHOR_PAGE_SIZE = 24;
 // Tazeleme isteği ulaşmazsa bile eski veri birkaç dakikadan uzun yaşamasın.
 const LIFE = { stale: 60, revalidate: 300, expire: 3600 };
 
@@ -169,5 +170,40 @@ export async function getPublicChapter(
     content: cleanDocument(text?.content) ?? emptyDocument(),
     previous,
     next,
+  };
+}
+
+/** Yazar sayfası: yayındaki eserleri, en yeni yayımlanan üstte. */
+export async function listAuthorWorks(
+  authorId: string,
+  canSeeAdult: boolean,
+  cursor?: string,
+) {
+  "use cache";
+  cacheLife(LIFE);
+  cacheTag(authorWorksTag(authorId));
+
+  const works = await db.work.findMany({
+    where: {
+      ...publicWorkFilter,
+      authorId,
+      ...(!canSeeAdult && { ageRating: { not: AgeRating.AGE_18 } }),
+    },
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+    take: AUTHOR_PAGE_SIZE + 1,
+    ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      coverKey: true,
+      genre: { select: { name: true } },
+      _count: { select: { chapters: { where: publicChapter } } },
+    },
+  });
+  const items = works.slice(0, AUTHOR_PAGE_SIZE);
+  return {
+    items,
+    nextCursor: works.length > AUTHOR_PAGE_SIZE ? items.at(-1)?.id : undefined,
   };
 }
