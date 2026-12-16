@@ -11,10 +11,10 @@
 - [x] CLAUDE.md’deki “Komutlar” bölümünü gerçek komutlarla doldur
 
 ## Blok B: Tasarım sistemi
-- [ ] Renk ve tipografi tokenları (açık/koyu tema, referans: reference/evren-mvp.html)
-- [ ] Button, Input, Textarea, Select, Card, Modal, Toast, Chip, Skeleton
-- [ ] Layout: header, gezinme, footer, mobil menü
-- [ ] messages/tr.json ile metinleri tek yerde topla
+- [x] Renk ve tipografi tokenları (açık/koyu tema, referans: reference/evren-mvp.html)
+- [x] Button, Input, Textarea, Select, Card, Modal, Toast, Chip, Skeleton
+- [x] Layout: header, gezinme, footer, mobil menü
+- [x] messages/tr.json ile metinleri tek yerde topla
 
 ## Blok C: Veritabanı
 - [ ] Prisma kurulumu, `User`, `Profile`, rol enum’u, Auth.js tabloları

@@ -1,30 +1,48 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Literata } from "next/font/google";
+import { ThemeProvider } from "@/components/layout/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import tr from "@/messages/tr.json";
+import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin", "latin-ext"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Yalnızca okuma ekranlarında kullanılır, bu yüzden önceden yüklenmez.
+const literata = Literata({
+  variable: "--font-literata",
   subsets: ["latin", "latin-ext"],
+  style: ["normal", "italic"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
-  title: tr.site.name,
+  title: { default: tr.site.name, template: `%s | ${tr.site.name}` },
   description: tr.site.description,
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e9ecf3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1120" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${literata.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <ThemeProvider>
+          {children}
+          <Toaster containerAriaLabel={tr.common.notifications} />
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

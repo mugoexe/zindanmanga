@@ -3,7 +3,75 @@
     "name": "Zindan",
     "description": "Novel, webtoon, manhua ve manga oku, kendi hikâyeni yaz."
   },
+  "common": {
+    "close": "Kapat",
+    "comingSoon": "Yakında",
+    "notifications": "Bildirimler"
+  },
+  "layout": {
+    "skipToContent": "İçeriğe geç",
+    "mainNav": "Ana menü",
+    "openMenu": "Menüyü aç",
+    "menu": "Menü",
+    "toggleTheme": "Açık veya koyu temaya geç",
+    "company": "Bir Shvazar projesi"
+  },
+  "nav": {
+    "explore": "Keşfet",
+    "library": "Kütüphane",
+    "studio": "Stüdyo",
+    "shop": "Mağaza"
+  },
   "home": {
-    "status": "Yapım aşamasında"
+    "title": "Kapının ardında hikâyeler var.",
+    "lead": "Novel, webtoon, manhua ve manga oku. Kendi novelini yaz, bölüm bölüm yayımla.",
+    "explore": "Keşfetmeye başla",
+    "write": "Yazmaya başla"
+  },
+  "soon": {
+    "back": "Ana sayfaya dön",
+    "explore": "Türe, etikete ve duruma göre arayıp yeni hikâyeler bulacağın yer.",
+    "library": "Okuduğun, takip ettiğin ve sonraya bıraktığın eserler burada duracak. Kaldığın bölüm de unutulmayacak.",
+    "studio": "Eserini açacağın, bölümlerini yazacağın ve yayımlayacağın çalışma masası.",
+    "shop": "Özgün karakterlerden 3D parçalar ve hediyelik eşyalar."
+  },
+  "devComponents": {
+    "title": "Bileşenler",
+    "lead": "Yalnızca geliştirme ortamında açılır.",
+    "buttons": "Düğmeler",
+    "primary": "Bölümü yayımla",
+    "secondary": "Taslağı kaydet",
+    "outline": "Önizle",
+    "ghost": "Vazgeç",
+    "destructive": "Bölümü sil",
+    "disabled": "Kaydediliyor",
+    "chips": "Etiketler",
+    "chipGenre": "Fantastik",
+    "chipStatus": "Devam ediyor",
+    "chipNew": "Yeni bölüm",
+    "form": "Form alanları",
+    "workTitle": "Eser adı",
+    "workTitlePlaceholder": "Örneğin: Kuledeki Son Işık",
+    "workTitleError": "Eser adı boş olamaz.",
+    "synopsis": "Özet",
+    "type": "Tür",
+    "typePlaceholder": "Tür seç",
+    "typeNovel": "Novel",
+    "typeWebtoon": "Webtoon",
+    "typeManhua": "Manhua",
+    "typeManga": "Manga",
+    "cards": "Kart ve yükleniyor görünümü",
+    "cardTitle": "Kuledeki Son Işık",
+    "cardDescription": "Örnek eser",
+    "cardBody": "Fener bekçisi, yıllardır sönmeyen ışığın aslında kendisini beklediğini öğrenir.",
+    "loading": "Yükleniyor",
+    "overlays": "Pencere ve bildirim",
+    "openDialog": "Silme penceresini aç",
+    "dialogTitle": "Bu bölüm silinsin mi?",
+    "dialogDescription": "Bölüm ve yorumları kaldırılır. Bu işlem geri alınamaz.",
+    "showToast": "Bildirim göster",
+    "toast": "Taslak kaydedildi",
+    "reading": "Okuma yazı tipi",
+    "readingSample": "Işık, kulenin en üst katında titredi. Aşağıda deniz, yüzyıllardır aynı şarkıyı söylüyordu; ama bu gece, ilk kez, biri ona karşılık verdi."
   }
 }
