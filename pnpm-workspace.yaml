@@ -1,3 +1,9 @@
 allowBuilds:
+  # Önceden derlenmiş dosyaları paketle geliyor, betik gerekmiyor.
+  argon2: false
+  esbuild: false
+  prisma: false
   sharp: false
   unrs-resolver: false
+  # Migrasyon motorunu indirir.
+  "@prisma/engines": true

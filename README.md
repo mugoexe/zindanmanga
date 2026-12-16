@@ -12,6 +12,8 @@ corepack enable pnpm
 pnpm install
 cp .env.example .env
 pnpm services:up
+pnpm db:deploy
+pnpm db:seed
 pnpm dev
 ```
 
