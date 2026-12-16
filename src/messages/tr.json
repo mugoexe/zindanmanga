@@ -142,7 +142,11 @@
       "tooMany": "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.",
       "unavailable": "Bu hesap şu an kullanılamıyor.",
       "captcha": "Robot doğrulaması başarısız oldu. Tekrar dene.",
-      "google": "Google ile giriş tamamlanamadı. Bu e-postayla şifreli bir hesabın varsa şifrenle giriş yap."
+      "google": "Google ile giriş tamamlanamadı. Bu e-postayla şifreli bir hesabın varsa şifrenle giriş yap.",
+      "currentPassword": "Mevcut şifren hatalı.",
+      "usernameSet": "Kullanıcı adın zaten seçilmiş.",
+      "image": "Bu dosya okunamadı. JPEG, PNG veya WebP bir görsel seç.",
+      "imageSize": "Görsel en fazla 5 MB olabilir."
     }
   },
   "mail": {
@@ -158,5 +162,76 @@
       "subject": "Zindan'da zaten hesabın var",
       "text": "Merhaba,\n\nBu e-postayla yeni bir hesap açılmak istendi, ama zaten bir hesabın var. Şifreni unuttuysan buradan sıfırlayabilirsin:\n{url}\n\nBunu sen yapmadıysan bu e-postayı yok say.\n\nZindan"
     }
+  },
+  "account": {
+    "title": "Hesap ayarları",
+    "nav": "Ayarlar menüsü",
+    "profileTab": "Profil",
+    "securityTab": "Güvenlik",
+    "viewProfile": "Profilim",
+    "settings": "Hesap ayarları",
+    "admin": "Yönetim",
+    "save": "Kaydet",
+    "saved": "Kaydedildi",
+    "avatar": {
+      "title": "Profil görseli",
+      "hint": "JPEG, PNG veya WebP, en fazla 5 MB.",
+      "choose": "Görsel seç",
+      "remove": "Görseli kaldır",
+      "uploading": "Yükleniyor…",
+      "saved": "Görselin güncellendi",
+      "removed": "Görselin kaldırıldı"
+    },
+    "profile": {
+      "title": "Profil bilgileri",
+      "name": "Görünen ad",
+      "bio": "Biyografi",
+      "bioHint": "En fazla 500 karakter.",
+      "links": "Bağlantılar",
+      "linksHint": "Her satıra bir adres, en fazla 5. https:// ile başlamalı."
+    },
+    "username": {
+      "title": "Kullanıcı adını seç",
+      "lead": "Profil sayfanın adresi olacak. Sonradan değiştiremezsin.",
+      "submit": "Kullanıcı adını kaydet"
+    },
+    "password": {
+      "title": "Şifreni değiştir",
+      "lead": "Değiştirince diğer cihazlardaki oturumların kapanır.",
+      "current": "Mevcut şifre",
+      "submit": "Şifreyi değiştir",
+      "saved": "Şifren değişti",
+      "none": "Google ile giriş yapıyorsun, şifren yok. İstersen bir şifre belirleyebilirsin.",
+      "set": "Şifre belirle"
+    },
+    "sessions": {
+      "title": "Açık cihazlarım",
+      "lead": "Tanımadığın bir cihaz görürsen oturumunu kapat ve şifreni değiştir.",
+      "current": "Bu cihaz",
+      "lastSeen": "Son görülme: {date}",
+      "revoke": "Oturumu kapat",
+      "revokeLabel": "{device} oturumunu kapat",
+      "revokeOthers": "Diğer tüm oturumları kapat",
+      "revoked": "Oturum kapatıldı",
+      "revokedOthers": "Diğer oturumlar kapatıldı",
+      "unknown": "Bilinmeyen cihaz"
+    },
+    "validation": {
+      "name": "1-50 karakter olmalı.",
+      "nameChars": "Görünmeyen karakterler kullanılamaz.",
+      "bio": "En fazla 500 karakter olabilir.",
+      "link": "Her satır https:// ile başlayan geçerli bir adres olmalı.",
+      "linkCount": "En fazla 5 bağlantı ekleyebilirsin."
+    }
+  },
+  "profile": {
+    "joined": "{date} tarihinde katıldı",
+    "noBio": "Henüz bir biyografi yazmamış.",
+    "links": "Bağlantılar",
+    "edit": "Profili düzenle"
+  },
+  "admin": {
+    "title": "Yönetim",
+    "lead": "Yönetim araçları ileriki fazlarda burada olacak."
   }
 }

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { z } from "zod";
-import { authErrorMessage } from "@/components/auth/auth-error";
+import { formErrorMessage } from "@/components/forms/form-error";
 import tr from "@/messages/tr.json";
 
 type Result = { error: { status: number; code?: string } | null };
 
 /** Alanları Zod ile doğrular, sunucu hatasını Türkçe gösterir. */
-export function useAuthForm<Schema extends z.ZodObject>(
+export function useForm<Schema extends z.ZodObject>(
   schema: Schema,
   send: (values: z.output<Schema>) => Promise<Result>,
   onSuccess: (values: z.output<Schema>) => void,
@@ -37,7 +37,7 @@ export function useAuthForm<Schema extends z.ZodObject>(
     setPending(true);
     try {
       const { error } = await send(parsed.data);
-      if (error) setFormError(authErrorMessage(error));
+      if (error) setFormError(formErrorMessage(error));
       else onSuccess(parsed.data);
     } catch {
       setFormError(tr.auth.errors.generic);

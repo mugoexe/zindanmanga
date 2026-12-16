@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
-import { FormError, FormField } from "@/components/auth/form-field";
-import { useAuthForm } from "@/components/auth/use-auth-form";
+import { FormError, FormField } from "@/components/forms/form-field";
+import { useForm } from "@/components/forms/use-form";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { emailSchema } from "@/lib/validators/auth";
@@ -13,7 +13,7 @@ const t = tr.auth.forgotPage;
 
 export function ForgotPasswordForm() {
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const { errors, formError, pending, onSubmit } = useAuthForm(
+  const { errors, formError, pending, onSubmit } = useForm(
     emailSchema,
     ({ email }) =>
       authClient.requestPasswordReset({ email, redirectTo: "/sifre-sifirla" }),

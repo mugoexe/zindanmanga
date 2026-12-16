@@ -54,6 +54,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Compose dosyasını doğrula
         run: docker compose --env-file .env.example config --quiet
+      # Test görselleri için. Service olarak açılamıyor, komut satırı gerekiyor.
+      - name: Depolamayı başlat
+        run: docker compose --env-file .env.example up -d storage
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck

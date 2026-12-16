@@ -29,9 +29,9 @@
 - [x] Turnstile (bot koruması) kayıt formunda
 
 ## Blok E: Profil ve yetki
-- [ ] Profil sayfası ve hesap ayarları (ad, bio, avatar)
-- [ ] `requireUser`, `requireRole`, `requireOwner` yardımcıları
-- [ ] Ana sayfa ve gezinme iskeleti (içerik sonra)
+- [x] Profil sayfası ve hesap ayarları (ad, bio, avatar)
+- [x] `requireUser`, `requireRole`, `requireOwner` yardımcıları
+- [x] Ana sayfa ve gezinme iskeleti (içerik sonra)
 
 ## Blok F: Güvenlik iskeleti
 - [ ] Güvenlik header’ları ve CSP, SameSite çerez
@@ -40,8 +40,8 @@
 - [ ] Hesap silme için uç nokta iskeleti (tam akış Faz 4’te)
 
 ## Kabul kriterleri
-- [ ] Kayıt, giriş, çıkış, profil akışı uçtan uca çalışıyor (1 Playwright testi)
-- [ ] Yetkisiz kullanıcı admin ve başkasının profil ayarına erişemiyor
+- [x] Kayıt, giriş, çıkış, profil akışı uçtan uca çalışıyor (1 Playwright testi)
+- [x] Yetkisiz kullanıcı admin ve başkasının profil ayarına erişemiyor
 - [ ] ARCHITECTURE.md bölüm 8’deki ilk beş madde karşılandı
 - [ ] Boş sayfalarda Lighthouse >= 90
 

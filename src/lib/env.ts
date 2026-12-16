@@ -15,6 +15,10 @@ const schema = z
     GOOGLE_CLIENT_SECRET: optional,
     EMAIL_SMTP_URL: optional,
     EMAIL_FROM: optional,
+    STORAGE_ENDPOINT: z.url(),
+    STORAGE_BUCKET: z.string().min(1),
+    STORAGE_ACCESS_KEY: z.string().min(1),
+    STORAGE_SECRET_KEY: z.string().min(1),
     TURNSTILE_SITE_KEY: z.string().min(1),
     TURNSTILE_SECRET_KEY: z.string().min(1),
   })

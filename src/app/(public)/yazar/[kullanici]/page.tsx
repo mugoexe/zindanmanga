@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
+import { Avatar } from "@/components/account/avatar";
+import { ButtonLink } from "@/components/ui/button-link";
+import { getCurrentUser } from "@/lib/session";
+import tr from "@/messages/tr.json";
+import { getPublicProfile } from "@/server/profile";
+
+type Props = PageProps<"/yazar/[kullanici]">;
+
+// Olmayan profilde "bulunamadı" sayfası noindex ile gelir. Durum kodu 200 kalır:
+// Cache Components yanıtı, sorgudan önce başlatır.
+export const instant = false;
+
+const joinedFormat = new Intl.DateTimeFormat("tr-TR", {
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Istanbul",
+});
+
+async function loadProfile({ params }: Props) {
+  const { kullanici } = await params;
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(kullanici)) notFound();
+  const username = kullanici.toLowerCase();
+  if (username !== kullanici) permanentRedirect(`/yazar/${username}`);
+  return (await getPublicProfile(username)) ?? notFound();
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const user = await loadProfile(props);
+  return {
+    title: `${user.name} (@${user.username})`,
+    description: user.profile?.bio?.slice(0, 160),
+  };
+}
+
+export default async function ProfilePage(props: Props) {
+  const user = await loadProfile(props);
+  const viewer = await getCurrentUser();
+  const links = user.profile?.links ?? [];
+
+  return (
+    <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
+      <header className="flex flex-wrap items-center gap-6">
+        <Avatar name={user.name} image={user.image} />
+        <div className="min-w-0 flex-1 basis-60">
+          <h1 className="text-4xl leading-tight font-bold tracking-tight break-words">
+            {user.name}
+          </h1>
+          <p className="mt-1 text-muted-foreground">
+            @{user.username} ·{" "}
+            {tr.profile.joined.replace("{date}", () =>
+              joinedFormat.format(user.createdAt),
+            )}
+          </p>
+        </div>
+        {viewer?.id === user.id && (
+          <ButtonLink href="/hesap" variant="outline">
+            {tr.profile.edit}
+          </ButtonLink>
+        )}
+      </header>
+      <p className="mt-8 max-w-prose text-lg break-words whitespace-pre-line">
+        {user.profile?.bio ?? (
+          <span className="text-muted-foreground">{tr.profile.noBio}</span>
+        )}
+      </p>
+      {links.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold">{tr.profile.links}</h2>
+          <ul className="mt-2 grid gap-1">
+            {links.map((link) => (
+              <li key={link} className="truncate">
+                <a
+                  href={link}
+                  rel="nofollow ugc noopener noreferrer"
+                  target="_blank"
+                  className="text-primary underline underline-offset-4"
+                >
+                  {link.replace(/^https:\/\/|\/$/g, "")}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </article>
+  );
+}

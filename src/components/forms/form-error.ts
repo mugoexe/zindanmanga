@@ -10,10 +10,14 @@ const messages: Record<string, string> = {
   VERIFICATION_FAILED: t.captcha,
   MISSING_RESPONSE: t.captcha,
   INVALID_TOKEN: tr.auth.resetPage.invalidText,
+  INVALID_PASSWORD: t.currentPassword,
+  USERNAME_ALREADY_SET: t.usernameSet,
+  INVALID_IMAGE: t.image,
+  IMAGE_TOO_LARGE: t.imageSize,
 };
 
 /** Sunucudan gelen İngilizce metin gösterilmez, yalnızca kodu çevrilir. */
-export function authErrorMessage(error: {
+export function formErrorMessage(error: {
   status: number;
   code?: string;
 }): string {

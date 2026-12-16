@@ -50,7 +50,8 @@ model User {
 model Profile {
   userId      String   @id @db.Uuid
   bio         String?  @db.VarChar(500)
-  socialLinks Json     @default("{}")
+  // Yalnızca https adresleri.
+  links String[] @default([])
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

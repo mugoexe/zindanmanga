@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOutIcon, UserIcon } from "lucide-react";
+import { LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,17 @@ import {
 import { authClient } from "@/lib/auth-client";
 import tr from "@/messages/tr.json";
 
-export function UserMenu({ name, email }: { name: string; email: string }) {
+export function UserMenu({
+  name,
+  email,
+  username,
+  isAdmin,
+}: {
+  name: string;
+  email: string;
+  username: string | null;
+  isAdmin: boolean;
+}) {
   const router = useRouter();
 
   async function signOut() {
@@ -45,6 +56,23 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
           <p className="truncate font-medium">{name}</p>
           <p className="truncate text-sm text-muted-foreground">{email}</p>
         </div>
+        <DropdownMenuSeparator />
+        {username && (
+          <DropdownMenuItem render={<Link href={`/yazar/${username}`} />}>
+            <UserIcon />
+            {tr.account.viewProfile}
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem render={<Link href="/hesap" />}>
+          <SettingsIcon />
+          {tr.account.settings}
+        </DropdownMenuItem>
+        {isAdmin && (
+          <DropdownMenuItem render={<Link href="/admin" />}>
+            <ShieldIcon />
+            {tr.account.admin}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={signOut}>
           <LogOutIcon />
