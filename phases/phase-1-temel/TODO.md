@@ -34,16 +34,16 @@
 - [x] Ana sayfa ve gezinme iskeleti (içerik sonra)
 
 ## Blok F: Güvenlik iskeleti
-- [ ] Güvenlik header’ları ve CSP, SameSite çerez
-- [ ] Zod doğrulama kalıbı (API ve form için tek örnek, sonra çoğaltılır)
-- [ ] Sentry, 404/500 sayfaları, yapılandırılmış log
-- [ ] Hesap silme için uç nokta iskeleti (tam akış Faz 4’te)
+- [x] Güvenlik header’ları ve CSP, SameSite çerez
+- [x] Zod doğrulama kalıbı (API ve form için tek örnek, sonra çoğaltılır)
+- [x] Sentry, 404/500 sayfaları, yapılandırılmış log
+- [x] Hesap silme için uç nokta iskeleti (tam akış Faz 4’te)
 
 ## Kabul kriterleri
 - [x] Kayıt, giriş, çıkış, profil akışı uçtan uca çalışıyor (1 Playwright testi)
 - [x] Yetkisiz kullanıcı admin ve başkasının profil ayarına erişemiyor
-- [ ] ARCHITECTURE.md bölüm 8’deki ilk beş madde karşılandı
-- [ ] Boş sayfalarda Lighthouse >= 90
+- [ ] ARCHITECTURE.md bölüm 8’deki ilk beş madde karşılandı (kalan: admin 2FA ve IP kısıtı Faz 4’te, editör temizliği Faz 2’de)
+- [x] Boş sayfalarda Lighthouse >= 90
 
 ## Bitiriş
 PROGRESS.md güncelle, commit at, `/clear`.

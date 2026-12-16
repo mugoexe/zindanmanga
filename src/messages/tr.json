@@ -233,5 +233,17 @@
   "admin": {
     "title": "Yönetim",
     "lead": "Yönetim araçları ileriki fazlarda burada olacak."
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "text": "Bu adreste bir şey yok. Taşınmış, kaldırılmış ya da adres yanlış yazılmış olabilir.",
+    "explore": "Keşfet"
+  },
+  "errorPage": {
+    "title": "Bir şeyler ters gitti",
+    "text": "Sorun bizde. Biraz sonra yeniden dene.",
+    "retry": "Yeniden dene",
+    "home": "Ana sayfaya dön",
+    "code": "Hata kodu: {code}"
   }
 }

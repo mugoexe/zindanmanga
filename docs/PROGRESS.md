@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 1. Sıradaki blok: F (güvenlik iskeleti)
+Aktif faz: 2. Sıradaki blok: A (novel veri modeli)
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -10,6 +10,7 @@ Aktif faz: 1. Sıradaki blok: F (güvenlik iskeleti)
 - Faz 1 Blok C: Prisma 7, kullanıcı/profil/rol ve Auth.js tabloları, ilk migrasyon, örnek kullanıcılar, `src/lib/db.ts`, argon2 yardımcıları, veritabanı testleri (CI’da PostgreSQL ile).
 - Faz 1 Blok D: Better Auth ile kayıt, giriş, çıkış, e-posta doğrulama, şifre sıfırlama, Google (anahtar girilince görünür), Redis deneme sınırı, kayıtta Turnstile.
 - Faz 1 Blok E: herkese açık profil (/yazar/<ad>), hesap ayarları, profil görseli, şifre değiştirme, açık cihazlar, yetki yardımcıları, /admin iskeleti, girişten sonra gelinen sayfaya dönüş.
+- Faz 1 Blok F: güvenlik başlıkları ve CSP, JSON kayıt, Türkçe 404 ve hata sayfaları, Sentry (DSN girilince açılır), API kalıbı, hesap kapatma ucu. Lighthouse: ana sayfa, keşfet, giriş ve kayıtta 96-100.
 
 ## Alınan kararlar
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
@@ -39,8 +40,15 @@ Aktif faz: 1. Sıradaki blok: F (güvenlik iskeleti)
 - Kullanıcı adı bir kez seçilir. Bağlantılar yalnızca https, en fazla 5. Google’ın profil görseli alınmaz.
 - Profil görselleri depoda kapalı durur, `/api/avatars/<uuid>.webp` üzerinden sunulur.
 - `cacheComponents` yüzünden istek anındaki `notFound()` 200 durum koduyla, noindex etiketiyle döner.
+- CSP (src/lib/security/headers.ts) `script-src 'unsafe-inline'` içerir: nonce, `cacheComponents` ile çalışmıyor. Bu yüzden ham HTML basmama kuralı esnetilemez. Yeni dış kaynak (CDN, ödeme formu) eklenince CSP de güncellenir.
+- Sunucuda `console` yerine `log` (src/lib/log.ts). E-posta, sır ve sorgu değerlerini siler. Canlıda `console.warn/error` da buradan geçer.
+- JSON API uçları `userRoute` (src/server/api.ts) ile yazılır, örnek: /api/account/delete. Formlar sunucu işlemi kullanır.
+- Hesap kapatma yalnızca `deletedAt` yazar ve oturumları siler. Ekranı, bekleme süresi ve kalıcı silme Faz 4’te.
+- `SENTRY_DSN` derleme sırasında da tanımlı olmalı (tarayıcı kodu ve CSP’ye yazılır).
 
 ## Açık sorunlar
+- Admin için 2FA ve IP kısıtı yok (Faz 4 Blok B). O zamana kadar /admin’e gerçek araç eklenmemeli.
+- Sentry gerçek hesapla denenmedi, kaynak haritası yüklenmiyor (canlı hatalarda kod adları kısaltılmış görünür).
 - Yayına çıkarken: ters vekil `x-forwarded-for` başlığını gerçek istemci IP’siyle ezmeli, yoksa IP bazlı deneme sınırı aşılabilir. Turnstile, Google ve SMTP için gerçek anahtarlar gerekir (şu an Cloudflare test anahtarları).
 - Kayıt formunda kullanım koşulları ve KVKK aydınlatma bağlantısı yok, metinler hazır olunca eklenecek (yayından önce zorunlu).
 - shvazar.com’da iletişim bilgisi yok, http’den https’e otomatik yönlendirme kapalı.

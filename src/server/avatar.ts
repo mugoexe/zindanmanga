@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { AVATAR_MAX_BYTES, toAvatar } from "@/lib/avatar-image";
 import { db } from "@/lib/db";
+import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { deleteObject, putObject } from "@/lib/storage";
 import { failure, success, type ActionResult } from "@/server/result";
@@ -25,7 +26,7 @@ async function replaceImage(
     // Eski dosya silinemezse kullanıcının işlemi yine de tamamdır.
     await deleteObject(
       avatarKey(previous.image.slice(URL_PREFIX.length)),
-    ).catch((error: unknown) => console.error("[avatar]", error));
+    ).catch((error: unknown) => log.error("avatar.delete_failed", { error }));
   }
 }
 

@@ -19,6 +19,7 @@ const schema = z
     STORAGE_BUCKET: z.string().min(1),
     STORAGE_ACCESS_KEY: z.string().min(1),
     STORAGE_SECRET_KEY: z.string().min(1),
+    SENTRY_DSN: optional.pipe(z.url().optional()),
     TURNSTILE_SITE_KEY: z.string().min(1),
     TURNSTILE_SECRET_KEY: z.string().min(1),
   })
@@ -27,6 +28,13 @@ const schema = z
     (env) =>
       env.NODE_ENV !== "production" || (env.EMAIL_SMTP_URL && env.EMAIL_FROM),
     { path: ["EMAIL_SMTP_URL"], error: "Canlıda EMAIL_FROM ile zorunlu" },
+  )
+  // Oturum çerezi yalnızca https adresinde Secure olur.
+  .refine(
+    ({ NODE_ENV, AUTH_URL }) =>
+      NODE_ENV !== "production" ||
+      /^https:|^http:\/\/localhost(:|\/|$)/.test(AUTH_URL),
+    { path: ["AUTH_URL"], error: "Canlıda https olmalı" },
   );
 
 const result = schema.safeParse(process.env);

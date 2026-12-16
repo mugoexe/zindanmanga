@@ -1,0 +1,55 @@
+import { z } from "zod";
+import { env } from "@/lib/env";
+import { log } from "@/lib/log";
+import { getCurrentUser, type CurrentUser } from "@/lib/session";
+import type { ActionResult } from "@/server/result";
+
+const MAX_BYTES = 100_000;
+const ORIGIN = new URL(env.AUTH_URL).origin;
+
+function fail(
+  status: number,
+  code: string,
+  fields?: Record<string, string[] | undefined>,
+): Response {
+  return Response.json({ error: { status, code, fields } }, { status });
+}
+
+/**
+ * Giriş isteyen, JSON alan API uçlarının ortak kalıbı. Sırasıyla kaynak site,
+ * oturum, boyut ve Zod denetimi yapar; iş `src/server` içindeki işlevdedir.
+ *
+ *   export const POST = userRoute(schema, (user, body) => islem(user.id, body));
+ */
+export function userRoute<Schema extends z.ZodObject>(
+  schema: Schema,
+  handler: (user: CurrentUser, body: z.output<Schema>) => Promise<ActionResult>,
+) {
+  return async (request: Request): Promise<Response> => {
+    try {
+      // SameSite çerezin üstüne ikinci CSRF önlemi.
+      if (request.headers.get("origin") !== ORIGIN) {
+        return fail(403, "INVALID_ORIGIN");
+      }
+      const user = await getCurrentUser();
+      if (!user) return fail(401, "UNAUTHORIZED");
+
+      const length = Number(request.headers.get("content-length") ?? NaN);
+      if (!(length <= MAX_BYTES)) return fail(413, "BODY_TOO_LARGE");
+      const json: unknown = await request.json().catch(() => null);
+      const parsed = schema.safeParse(json);
+      if (!parsed.success) {
+        const { fieldErrors } = z.flattenError(parsed.error);
+        return fail(400, "INVALID_INPUT", fieldErrors);
+      }
+
+      const { error } = await handler(user, parsed.data);
+      return error
+        ? fail(error.status, error.code ?? "FAILED")
+        : Response.json({ error: null });
+    } catch (error) {
+      log.error("api.failed", { path: new URL(request.url).pathname, error });
+      return fail(500, "INTERNAL");
+    }
+  };
+}
