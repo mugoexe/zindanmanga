@@ -28,11 +28,12 @@ model User {
   id               String     @id @default(uuid(7)) @db.Uuid
   // citext: büyük/küçük harf farkı tekilliği bozmaz.
   email            String     @unique @db.Citext
-  emailVerified    DateTime?  @db.Timestamptz(3)
+  emailVerified    Boolean    @default(false)
   // Google ile gelen kullanıcı adını sonradan seçer.
   username         String?    @unique @db.Citext
-  // Yalnızca argon2 özeti. Google ile gelenlerde boştur.
-  passwordHash     String?
+  // Görünen ad. Kayıtta kullanıcı adıyla aynıdır.
+  name             String     @db.VarChar(50)
+  image            String?
   role             Role       @default(READER)
   status           UserStatus @default(ACTIVE)
   // 18 yaş onayının zamanı. Boşsa +18 içerik gösterilmez. Doğum tarihi tutulmaz.
@@ -48,51 +49,61 @@ model User {
 
 model Profile {
   userId      String   @id @db.Uuid
-  displayName String   @db.VarChar(50)
   bio         String?  @db.VarChar(500)
-  avatarUrl   String?
   socialLinks Json     @default("{}")
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// Auth.js tabloları. Alan adları bağdaştırıcının beklediği gibidir.
+// Better Auth tabloları. Alan adları kütüphanenin beklediği gibidir.
 
 model Account {
-  userId            String  @db.Uuid
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String?
-  access_token      String?
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String?
-  session_state     String?
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  userId                String    @db.Uuid
+  // "credential" (şifre) veya "google"
+  providerId            String
+  accountId             String
+  // Yalnızca argon2 özeti, yalnızca "credential" hesabında dolu.
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@id([provider, providerAccountId])
+  @@unique([providerId, accountId])
   @@index([userId])
 }
 
 model Session {
-  sessionToken String   @id
-  userId       String   @db.Uuid
-  expires      DateTime @db.Timestamptz(3)
-  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  // Açık cihazlar listesi için.
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
 
-model VerificationToken {
+model Verification {
+  id         String   @id @default(uuid(7)) @db.Uuid
   identifier String
-  token      String
-  expires    DateTime @db.Timestamptz(3)
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
 
-  @@id([identifier, token])
+  @@index([identifier])
 }

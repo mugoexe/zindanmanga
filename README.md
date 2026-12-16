@@ -10,7 +10,7 @@ Gerekenler: Node 22+, Corepack (pnpm için) ve Podman + podman-compose. Docker k
 ```bash
 corepack enable pnpm
 pnpm install
-cp .env.example .env
+cp .env.example .env        # sonra AUTH_SECRET satırını doldur: openssl rand -base64 48
 pnpm services:up
 pnpm db:deploy
 pnpm db:seed

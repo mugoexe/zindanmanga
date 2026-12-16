@@ -11,7 +11,9 @@ afterAll(async () => {
 
 describe("kullanıcı", () => {
   it("okuyucu ve aktif olarak, yaş onayı olmadan açılır", async () => {
-    const user = await db.user.create({ data: { email: "a@example.com" } });
+    const user = await db.user.create({
+      data: { name: "A", email: "a@example.com" },
+    });
 
     expect(user).toMatchObject({
       role: "READER",
@@ -22,10 +24,10 @@ describe("kullanıcı", () => {
   });
 
   it("aynı e-posta, harf büyüklüğü farklı olsa da ikinci kez alınamaz", async () => {
-    await db.user.create({ data: { email: "okur@example.com" } });
+    await db.user.create({ data: { name: "A", email: "okur@example.com" } });
 
     await expect(
-      db.user.create({ data: { email: "Okur@Example.com" } }),
+      db.user.create({ data: { name: "B", email: "Okur@Example.com" } }),
     ).rejects.toMatchObject({ code: "P2002" });
     expect(
       await db.user.findUnique({ where: { email: "OKUR@example.com" } }),
@@ -34,17 +36,19 @@ describe("kullanıcı", () => {
 
   it("aynı kullanıcı adı, harf büyüklüğü farklı olsa da ikinci kez alınamaz", async () => {
     await db.user.create({
-      data: { email: "a@example.com", username: "kule" },
+      data: { name: "A", email: "a@example.com", username: "kule" },
     });
 
     await expect(
-      db.user.create({ data: { email: "b@example.com", username: "KULE" } }),
+      db.user.create({
+        data: { name: "B", email: "b@example.com", username: "KULE" },
+      }),
     ).rejects.toMatchObject({ code: "P2002" });
   });
 
   it("kullanıcı adı seçmemiş birden çok hesap olabilir", async () => {
-    await db.user.create({ data: { email: "a@example.com" } });
-    await db.user.create({ data: { email: "b@example.com" } });
+    await db.user.create({ data: { name: "A", email: "a@example.com" } });
+    await db.user.create({ data: { name: "B", email: "b@example.com" } });
 
     expect(await db.user.count()).toBe(2);
   });
@@ -53,7 +57,9 @@ describe("kullanıcı", () => {
     "geçersiz kullanıcı adını reddeder: %s",
     async (username) => {
       await expect(
-        db.user.create({ data: { email: "a@example.com", username } }),
+        db.user.create({
+          data: { name: "A", email: "a@example.com", username },
+        }),
       ).rejects.toThrow(/User_username_format/);
     },
   );
@@ -61,12 +67,13 @@ describe("kullanıcı", () => {
   it("silinince profil, hesap ve oturumları da silinir", async () => {
     const user = await db.user.create({
       data: {
+        name: "A",
         email: "a@example.com",
-        profile: { create: { displayName: "A" } },
+        profile: { create: { bio: "A" } },
         accounts: {
-          create: { type: "oidc", provider: "google", providerAccountId: "1" },
+          create: { providerId: "google", accountId: "1" },
         },
-        sessions: { create: { sessionToken: "s", expires: new Date() } },
+        sessions: { create: { token: "s", expiresAt: new Date() } },
       },
     });
     await db.user.delete({ where: { id: user.id } });

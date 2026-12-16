@@ -1,13 +1,6 @@
-import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-
-if (existsSync(".env")) process.loadEnvFile(".env");
-
-const url = process.env.TEST_DATABASE_URL;
-if (!url || !new URL(url).pathname.endsWith("_test")) {
-  throw new Error("TEST_DATABASE_URL, adı _test ile biten veritabanı olmalı.");
-}
+import { testEnv } from "./tests/test-env.ts";
 
 export default defineConfig({
   resolve: {
@@ -16,7 +9,7 @@ export default defineConfig({
   test: {
     include: ["tests/integration/**/*.test.ts"],
     globalSetup: "tests/integration/global-setup.ts",
-    env: { DATABASE_URL: url },
+    env: testEnv("http://localhost:3000", 3125),
     // Testler aynı veritabanını paylaşır.
     fileParallelism: false,
   },
