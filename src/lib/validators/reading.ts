@@ -20,3 +20,12 @@ export const progressSchema = z.object({
 });
 
 export type ProgressInput = z.output<typeof progressSchema>;
+
+export const mergeSchema = z.object({
+  places: z
+    .array(progressSchema.extend({ savedAt: z.int().min(0) }))
+    .min(1)
+    .max(100),
+});
+
+export type MergeInput = z.output<typeof mergeSchema>;

@@ -36,8 +36,8 @@
 - [x] Yaş kapısı (yaş sınıfı yüksek eserlerde)
 
 ## Blok F: Kütüphane ve ilerleme
-- [ ] Kütüphaneye ekle/çıkar, “devam ettiklerim” listesi
-- [ ] İlerleme senkronu: Redis’e yaz, DB’ye toplu aktar
+- [x] Kütüphaneye ekle/çıkar, “devam ettiklerim” listesi
+- [x] İlerleme senkronu: Redis’e yaz, DB’ye toplu aktar
 
 ## Blok G: Yazar sayfası
 - [ ] `/yazar/[kullanici]`: profil, eserler

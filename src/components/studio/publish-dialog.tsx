@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { setChapterStatusAction } from "@/app/studyo/chapter-actions";
 import { FormError } from "@/components/forms/form-field";
-import { useStudioAction } from "@/components/studio/use-studio-action";
+import { useAction } from "@/components/forms/use-action";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -38,7 +38,7 @@ export function PublishDialog({
   const dateId = useId();
   const [open, setOpen] = useState(false);
   const [dateError, setDateError] = useState<string | null>(null);
-  const { pending, run } = useStudioAction();
+  const { pending, run } = useAction();
 
   function change(input: { status: ChapterStatus; publishAt?: string }) {
     const messages = {

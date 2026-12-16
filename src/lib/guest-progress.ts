@@ -55,3 +55,23 @@ export function saveGuestProgress(
     // Yer kaydedilemese de okuma sürer.
   }
 }
+
+/** Hesaba taşınacak kayıtlar, sunucunun beklediği biçimde. */
+export function listGuestPlaces(raw: string | null) {
+  return Object.values(parseStore(raw)).map(
+    ({ chapter, position, savedAt }) => ({
+      chapterId: chapter.id,
+      position,
+      savedAt,
+    }),
+  );
+}
+
+/** Taşınırken yeni kayıt geldiyse silinmez, sonraki sefere kalır. */
+export function clearGuestStore(raw: string): void {
+  try {
+    if (localStorage.getItem(KEY) === raw) localStorage.removeItem(KEY);
+  } catch {
+    // Depoya ulaşılamıyorsa silinecek bir şey de yoktur.
+  }
+}

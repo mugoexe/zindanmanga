@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useStudioAction } from "@/components/studio/use-studio-action";
+import { useAction } from "@/components/forms/use-action";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -33,7 +33,7 @@ export function ConfirmDelete({
   onDeleted: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const { pending, run } = useStudioAction();
+  const { pending, run } = useAction();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

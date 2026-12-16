@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
+import { LibraryControl } from "@/components/library/library-control";
+import { Skeleton } from "@/components/ui/skeleton";
 import { AgeGate } from "@/components/work/age-gate";
 import { AuthorBox } from "@/components/work/author-box";
 import { GuestReadButtons } from "@/components/work/guest-read-buttons";
@@ -124,15 +126,24 @@ export default async function WorkPage(props: Props) {
             {tr.work.chapterCount.replace("{count}", String(work.chapterCount))}
             , {tr.work.ageRating[work.ageRating].toLocaleLowerCase("tr")}
           </p>
-          {first && latest && (
-            <Suspense
-              fallback={
-                <ReadButtons slug={work.slug} first={first} latest={latest} />
-              }
-            >
-              <ContinueButtons slug={work.slug} first={first} latest={latest} />
+          <div className="mt-6 flex flex-wrap gap-3">
+            {first && latest && (
+              <Suspense
+                fallback={
+                  <ReadButtons slug={work.slug} first={first} latest={latest} />
+                }
+              >
+                <ContinueButtons
+                  slug={work.slug}
+                  first={first}
+                  latest={latest}
+                />
+              </Suspense>
+            )}
+            <Suspense fallback={<Skeleton className="h-12 w-48" />}>
+              <LibraryControl workId={work.id} slug={work.slug} />
             </Suspense>
-          )}
+          </div>
           {work.synopsis && (
             <p className="mt-8 max-w-prose text-lg leading-relaxed wrap-break-word whitespace-pre-line">
               {work.synopsis}

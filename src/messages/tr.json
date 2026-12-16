@@ -31,7 +31,6 @@
   "soon": {
     "back": "Ana sayfaya dön",
     "explore": "Türe, etikete ve duruma göre arayıp yeni hikâyeler bulacağın yer.",
-    "library": "Okuduğun, takip ettiğin ve sonraya bıraktığın eserler burada duracak. Kaldığın bölüm de unutulmayacak.",
     "shop": "Özgün karakterlerden 3D parçalar ve hediyelik eşyalar."
   },
   "devComponents": {
@@ -490,5 +489,29 @@
     "note": "Yazar notu",
     "resumed": "Kaldığın yerden devam ediyorsun",
     "toTop": "Başa dön"
+  },
+  "library": {
+    "title": "Kütüphane",
+    "views": "Kütüphane listeleri",
+    "continue": "Devam ettiklerim",
+    "saved": "Kaydettiklerim",
+    "add": "Kütüphaneye ekle",
+    "remove": "Kütüphaneden çıkar",
+    "removeWork": "{title}: kütüphaneden çıkar",
+    "added": "Kütüphanene eklendi",
+    "removed": "Kütüphanenden çıkarıldı",
+    "place": "Bölüm {number}, %{percent}",
+    "notStarted": "Henüz başlamadın",
+    "upcoming": "{count} bölüm seni bekliyor",
+    "read": "Devam et",
+    "readWork": "{title}: devam et",
+    "unavailable": "Artık yayında değil",
+    "more": "Daha fazla göster",
+    "emptyContinue": "Henüz okumaya başlamadın.",
+    "emptyContinueLead": "Bir bölüm açtığında eser buraya gelir, kaldığın yerden devam edersin.",
+    "emptySaved": "Kütüphanen boş.",
+    "emptySavedLead": "Beğendiğin eserin sayfasında “Kütüphaneye ekle” düğmesine bas, burada dursun.",
+    "explore": "Eserlere göz at",
+    "lastChapter": "Son bölümdesin"
   }
 }

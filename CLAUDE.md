@@ -37,7 +37,7 @@ Better Auth + argon2, Zod, Vitest + Playwright, R2/S3 uyumlu depolama, iyzico ve
 ## Komutlar
 - `pnpm services:up` / `services:down`: PostgreSQL, Redis, depolama
 - `pnpm dev`: geliştirme sunucusu (localhost:3000). `pnpm build`, `pnpm start`: üretim
-- `pnpm worker:dev`: zamanlı yayın süreci (canlıda `pnpm worker`)
+- `pnpm worker:dev`: zamanlı yayın ve ilerleme aktarma süreci (canlıda `pnpm worker`)
 - `pnpm lint`, `pnpm typecheck`, `pnpm format` (denetim: `format:check`)
 - `pnpm test`: birim (tests/unit). `pnpm test:e2e`: Playwright (tests/e2e, derlemeyi de yapar)
 - Bileşen ekleme: `npx shadcn@latest add <ad>`

@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { log, routeConsoleToLog } from "@/lib/log";
 import { internalToken } from "@/lib/security/internal-token";
+import { redis } from "@/lib/redis";
 import { publishDueChapters } from "@/server/chapters";
+import { flushAllProgress } from "@/server/progress-buffer";
 
 // Web sunucusundan ayrı süreç: `pnpm worker` (geliştirmede `pnpm worker:dev`).
 // Zamanlanan yayınların kaynağı veritabanıdır. Kuyruk yalnızca "şimdi bak" der,
@@ -11,6 +13,7 @@ import { publishDueChapters } from "@/server/chapters";
 
 const QUEUE = "zindan";
 const PUBLISH_DUE = "publish-due";
+const FLUSH_PROGRESS = "flush-progress";
 const connection = { url: env.REDIS_URL, maxRetriesPerRequest: null };
 
 if (env.NODE_ENV === "production") routeConsoleToLog();
@@ -33,15 +36,30 @@ async function refreshPages(workIds: string[]): Promise<void> {
   }
 }
 
+async function publishDue(): Promise<void> {
+  const workIds = await publishDueChapters();
+  if (workIds.length === 0) return;
+  log.info("chapter.published_on_schedule", { count: workIds.length });
+  await refreshPages(workIds);
+}
+
+async function flushDue(): Promise<void> {
+  const count = await flushAllProgress();
+  if (count > 0) log.info("progress.flushed", { count });
+}
+
+const JOBS: Record<string, () => Promise<void>> = {
+  [PUBLISH_DUE]: publishDue,
+  [FLUSH_PROGRESS]: flushDue,
+};
+
 const queue = new Queue(QUEUE, { connection });
 const worker = new Worker(
   QUEUE,
   async ({ name }) => {
-    if (name !== PUBLISH_DUE) throw new Error(`Bilinmeyen iş: ${name}`);
-    const workIds = await publishDueChapters();
-    if (workIds.length === 0) return;
-    log.info("chapter.published_on_schedule", { count: workIds.length });
-    await refreshPages(workIds);
+    const job = JOBS[name];
+    if (!job) throw new Error(`Bilinmeyen iş: ${name}`);
+    await job();
   },
   { connection },
 );
@@ -52,17 +70,20 @@ worker.on("failed", (job, error) =>
   log.error("job.failed", { job: job?.name, error }),
 );
 
-await queue.upsertJobScheduler(
-  PUBLISH_DUE,
-  { every: 30_000 },
-  { name: PUBLISH_DUE, opts: { removeOnComplete: true, removeOnFail: 100 } },
-);
+for (const name of Object.keys(JOBS)) {
+  await queue.upsertJobScheduler(
+    name,
+    { every: 30_000 },
+    { name, opts: { removeOnComplete: true, removeOnFail: 100 } },
+  );
+}
 log.info("worker.started");
 
 async function stop(): Promise<void> {
   // Süren işin bitmesini bekler.
   await worker.close();
   await queue.close();
+  redis.disconnect();
   await db.$disconnect();
   process.exit(0);
 }

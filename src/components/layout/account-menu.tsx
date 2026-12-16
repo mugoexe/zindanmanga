@@ -1,3 +1,4 @@
+import { GuestProgressSync } from "@/components/library/guest-progress-sync";
 import { UserMenu } from "@/components/layout/user-menu";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Role } from "@/generated/prisma/enums";
@@ -15,11 +16,14 @@ export async function AccountMenu() {
     );
   }
   return (
-    <UserMenu
-      name={user.name}
-      email={user.email}
-      username={user.username}
-      isAdmin={user.role === Role.ADMIN}
-    />
+    <>
+      <GuestProgressSync />
+      <UserMenu
+        name={user.name}
+        email={user.email}
+        username={user.username}
+        isAdmin={user.role === Role.ADMIN}
+      />
+    </>
   );
 }
