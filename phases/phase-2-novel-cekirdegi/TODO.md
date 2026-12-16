@@ -5,8 +5,8 @@
 **Referans:** reference/evren-mvp.html (akış ve ekranlar).
 
 ## Blok A: Veri modeli
-- [ ] Prisma: `Work`, `Genre`, `Tag`, `WorkTag`, `Chapter`, `ChapterText`, `ChapterVersion`, `ReadingProgress`, `LibraryItem`
-- [ ] Migrasyon ve tür/etiket seed’i
+- [x] Prisma: `Work`, `Genre`, `Tag`, `WorkTag`, `Chapter`, `ChapterText`, `ChapterVersion`, `ReadingProgress`, `LibraryItem`
+- [x] Migrasyon ve tür/etiket seed’i
 
 ## Blok B: Eser oluşturma (stüdyo)
 - [ ] Depolama soyutlaması (`lib/storage.ts`): yerelde SeaweedFS, üretimde R2/S3

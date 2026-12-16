@@ -1,8 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
+import { resetDatabase } from "./reset";
 
 beforeEach(async () => {
-  await db.user.deleteMany();
+  await resetDatabase();
 });
 
 afterAll(async () => {

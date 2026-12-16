@@ -12,6 +12,7 @@ import {
 } from "@/server/guards";
 import { chooseUsername, getPublicProfile } from "@/server/profile";
 import { revokeOtherSessions, revokeSession } from "@/server/sessions";
+import { resetDatabase } from "./reset";
 
 const stored = vi.hoisted(() => new Set<string>());
 vi.mock("@/lib/storage", () => ({
@@ -40,7 +41,7 @@ const createSession = (userId: string, token: string) =>
   });
 
 beforeEach(async () => {
-  await db.user.deleteMany();
+  await resetDatabase();
   await redis.flushdb();
   stored.clear();
   current.user = null;

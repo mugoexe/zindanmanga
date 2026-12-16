@@ -114,17 +114,18 @@ zindanmanga/
 User(id, email, username, name, image, role, adultConfirmedAt, status, createdAt, deletedAt)
 Account(userId, providerId, accountId, password)   Session(userId, token, expiresAt, ipAddress, userAgent)
 Profile(userId, bio, links)
-Work(id, authorId, type[NOVEL|WEBTOON|MANHUA|MANGA], title, slug, synopsis,
-     coverUrl, ageRating, status, language, isOriginalConfirmed, publishedAt)
-WorkCoAuthor(workId, userId, role)
-Genre / Tag / WorkTag(workId, tagId) / ContentWarning
-Chapter(id, workId, number, title, status[DRAFT|SCHEDULED|PUBLISHED|REMOVED],
-        publishAt, isLocked, price, wordCount, authorNote)
-ChapterText(chapterId, contentJson, version)                 -- novel
-ChapterVersion(chapterId, contentJson, createdAt)
+Work(id, authorId, type[NOVEL|WEBTOON|MANHUA|MANGA], title, slug, synopsis, genreSlug,
+     coverKey, ageRating, warnings[], status[DRAFT|PUBLISHED], language,
+     originalConfirmedAt, publishedAt, deletedAt)
+WorkCoAuthor(workId, userId, role)                           -- sonra
+Genre(slug, name, order)   Tag(id, slug, name)   WorkTag(workId, tagId, position)
+Chapter(id, workId, number, title, status[DRAFT|SCHEDULED|PUBLISHED],
+        publishAt, publishedAt, wordCount, authorNote, deletedAt)  -- isLocked, price: Faz 8
+ChapterText(chapterId, content, revision)                    -- novel
+ChapterVersion(id, chapterId, content, wordCount, createdAt)
 ChapterPage(id, chapterId, order, imageKey, width, height, blurhash)  -- görsel türler
 Follow(userId, targetType, targetId)
-LibraryItem(userId, workId, listType)
+LibraryItem(userId, workId, createdAt)
 ReadingProgress(userId, workId, chapterId, position, updatedAt)
 Comment(id, userId, targetType[WORK|CHAPTER|PRODUCT], targetId, parentId, body, isSpoiler, status)
 Reaction(userId, targetType, targetId, kind)   Rating(userId, workId, score, review)
