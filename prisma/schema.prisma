@@ -54,6 +54,7 @@ model User {
   progress  ReadingProgress[]
   comments  Comment[]
   reactions Reaction[]
+  ratings   Rating[]
 }
 
 model Profile {
@@ -198,6 +199,7 @@ model Work {
   progress ReadingProgress[]
   views    ChapterView[]
   comments Comment[]
+  ratings  Rating[]
 
   @@index([authorId, updatedAt])
   @@index([status, publishedAt])
@@ -363,4 +365,24 @@ model Reaction {
 
   @@id([commentId, userId])
   @@index([userId])
+}
+
+/// Esere verilen puan ve isteğe bağlı inceleme. Kişi başına bir tane.
+model Rating {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  workId    String   @db.Uuid
+  // 1-5
+  score     Int      @db.SmallInt
+  // Düz metin. İnceleme yazılmadıysa null.
+  review    String?  @db.VarChar(4000)
+  isSpoiler Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  work Work @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workId])
+  @@index([workId, id])
 }

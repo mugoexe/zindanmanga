@@ -48,7 +48,9 @@ export function useForm<Schema extends z.ZodObject, Sent extends Result>(
         next[String(issue.path[0])] ??= issue.message;
       }
       setErrors(next);
-      const first = form.elements.namedItem(Object.keys(next)[0] ?? "");
+      const found = form.elements.namedItem(Object.keys(next)[0] ?? "");
+      // Aynı adlı seçenekler (yıldızlar gibi) liste olarak gelir.
+      const first = found instanceof RadioNodeList ? found[0] : found;
       if (first instanceof HTMLElement) first.focus();
       return;
     }

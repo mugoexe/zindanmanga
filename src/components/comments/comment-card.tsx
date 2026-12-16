@@ -12,6 +12,7 @@ import {
 } from "@/app/yorumlar/actions";
 import { Avatar } from "@/components/account/avatar";
 import { CommentForm } from "@/components/comments/comment-form";
+import { SpoilerText } from "@/components/comments/spoiler-text";
 import { ConfirmDelete } from "@/components/forms/confirm-delete";
 import { useAction } from "@/components/forms/use-action";
 import { Badge } from "@/components/ui/badge";
@@ -23,30 +24,6 @@ import type { CommentView } from "@/server/comments";
 const t = tr.comments;
 
 type LiveComment = Extract<CommentView, { isGone: false }>;
-
-function Body({ body, isSpoiler }: { body: string; isSpoiler: boolean }) {
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <>
-      {isSpoiler && (
-        <Button
-          variant="outline"
-          size="sm"
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen(!isOpen)}
-          className="mt-2"
-        >
-          {isOpen ? t.hideSpoiler : t.showSpoiler}
-        </Button>
-      )}
-      {(!isSpoiler || isOpen) && (
-        <p dir="auto" className="mt-2 wrap-anywhere whitespace-pre-line">
-          {body}
-        </p>
-      )}
-    </>
-  );
-}
 
 function LikeButton({
   comment,
@@ -149,7 +126,7 @@ export function CommentCard({
             />
           </div>
         ) : (
-          <Body body={body} isSpoiler={isSpoiler} />
+          <SpoilerText body={body} isSpoiler={isSpoiler} />
         )}
         <div className="mt-1 -ml-2.5 flex flex-wrap items-center">
           <LikeButton comment={comment} signIn={signIn} />

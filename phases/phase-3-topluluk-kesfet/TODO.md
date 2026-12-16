@@ -10,8 +10,8 @@
 - [x] Rate limit ve basit spam kontrolü
 
 ## Blok B: Puan ve inceleme
-- [ ] `Rating`: 1-5 puan, isteğe bağlı inceleme, kullanıcı başına bir puan
-- [ ] Ortalama puanı eser sayfasında göster (cache’li)
+- [x] `Rating`: 1-5 puan, isteğe bağlı inceleme, kullanıcı başına bir puan
+- [x] Ortalama puanı eser sayfasında göster (cache’li)
 
 ## Blok C: Takip ve bildirimler
 - [ ] `Follow` (yazar ve eser), `Notification`
@@ -38,7 +38,7 @@
 ## Kabul kriterleri
 - [ ] Yeni bölüm yayınlanınca takipçiye bildirim gidiyor
 - [ ] Filtre + arama + sıralama 1000 eserlik test verisinde hızlı (liste sorgusu p95 < 300 ms)
-- [ ] Yorum ve puanlarda kullanıcı başına kuralları ihlal etmek mümkün değil
+- [x] Yorum ve puanlarda kullanıcı başına kuralları ihlal etmek mümkün değil
 - [ ] N+1 sorgu yok (Prisma log ile kontrol)
 
 ## Bitiriş
