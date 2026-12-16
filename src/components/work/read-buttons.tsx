@@ -23,7 +23,7 @@ export function ReadButtons({
 }: ReadButtonsProps & { current?: ChapterRef | null }) {
   const main = current ?? first;
   return (
-    <div className="mt-6 flex flex-wrap gap-3">
+    <>
       <ButtonLink href={`/oku/${slug}/${main.id}`} size="lg">
         {current
           ? t.continue.replace("{number}", String(current.number))
@@ -47,6 +47,6 @@ export function ReadButtons({
           {t.latest}
         </ButtonLink>
       )}
-    </div>
+    </>
   );
 }

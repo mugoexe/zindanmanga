@@ -7,7 +7,7 @@ import tr from "@/messages/tr.json";
 import type { ActionResult } from "@/server/result";
 
 /** Formsuz düğmeler için: işlemi yürütür, hatayı bildirim olarak gösterir. */
-export function useStudioAction() {
+export function useAction() {
   const [pending, startTransition] = useTransition();
 
   function run<T extends ActionResult>(

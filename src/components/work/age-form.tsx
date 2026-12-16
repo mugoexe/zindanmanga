@@ -12,7 +12,7 @@ const t = tr.ageGate;
 
 export function AgeForm({ slug }: { slug: string }) {
   const router = useRouter();
-  const { errors, formError, pending, disabled, onSubmit } = useForm(
+  const { errors, formError, disabled, onSubmit } = useForm(
     birthDateSchema,
     (values) => answerAgeAction(slug, values),
     () => router.refresh(),

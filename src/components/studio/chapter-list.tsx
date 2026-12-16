@@ -12,7 +12,7 @@ import {
   moveChapterAction,
 } from "@/app/studyo/chapter-actions";
 import { ConfirmDelete } from "@/components/studio/confirm-delete";
-import { useStudioAction } from "@/components/studio/use-studio-action";
+import { useAction } from "@/components/forms/use-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ChapterStatus } from "@/generated/prisma/enums";
@@ -33,8 +33,8 @@ interface ChapterRow {
 export function NewChapter({ workId }: { workId: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
-  const create = useStudioAction();
-  const upload = useStudioAction();
+  const create = useAction();
+  const upload = useAction();
   const pending = create.pending || upload.pending;
   const open = ({ chapterId }: { chapterId?: string }) =>
     router.push(`/studyo/${workId}/bolum/${chapterId}`);
@@ -94,7 +94,7 @@ export function ChapterList({
   workId: string;
   chapters: ChapterRow[];
 }) {
-  const { pending, run } = useStudioAction();
+  const { pending, run } = useAction();
 
   return (
     <ol className="divide-y divide-border border-y border-border">

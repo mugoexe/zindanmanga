@@ -141,14 +141,14 @@ test("üyenin yeri hesabında durur, başka cihazda oradan sürer", async ({
   await expect(page).toHaveURL("/");
 
   await page.goto(work.first);
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/progress") &&
+      (response.request().postDataJSON() as { position: number }).position >
+        350,
+  );
   await scrollTo(page, 30);
-  await expect
-    .poll(
-      async () =>
-        (await db.readingProgress.findFirst({ where: { userId: user.id } }))
-          ?.position ?? 0,
-    )
-    .toBeGreaterThan(350);
+  expect((await saved).status()).toBe(200);
 
   const other = await (
     await browser.newContext({ viewport: { width: 375, height: 700 } })

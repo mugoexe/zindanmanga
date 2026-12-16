@@ -1,7 +1,7 @@
 "use client";
 
 import { restoreVersionAction } from "@/app/studyo/chapter-actions";
-import { useStudioAction } from "@/components/studio/use-studio-action";
+import { useAction } from "@/components/forms/use-action";
 import { Button } from "@/components/ui/button";
 import tr from "@/messages/tr.json";
 
@@ -14,7 +14,7 @@ export function RestoreVersion({
   versionId: string;
   editorPath: string;
 }) {
-  const { pending, run } = useStudioAction();
+  const { pending, run } = useAction();
 
   return (
     <Button

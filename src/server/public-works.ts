@@ -50,6 +50,7 @@ export async function getPublicWork(slug: string, canSeeAdult = false) {
   const work = await db.work.findFirst({
     where: publicWork(slug),
     select: {
+      id: true,
       title: true,
       slug: true,
       synopsis: true,
