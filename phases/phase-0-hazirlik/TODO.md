@@ -12,7 +12,7 @@
 - [ ] Yaş politikası kararı (kayıt için minimum yaş, +18 kilidi) ve hukukçuya soru listesi
 
 ## Blok B: Repo
-- [ ] GitHub’da repo oluştur (herkese açık), `main` + `feature/*` dal kuralı
+- [x] GitHub’da repo oluştur (herkese açık), `main` + `feature/*` dal kuralı
 - [x] `.gitignore` (node_modules, .env, .next, dist) ve boş `.env.example`
 - [x] Bu paketin dosyalarını repoya koy, ilk commit
 - [x] `docs/PROGRESS.md` ilk güncelleme
@@ -20,7 +20,7 @@
 ## Blok C: Yerel ortam ve CI
 - [x] Node LTS ve pnpm kurulumu doğrula
 - [x] `docker-compose.yml`: PostgreSQL + Redis (ve yerel depolama için SeaweedFS)
-- [ ] GitHub Actions: lint, tip kontrolü, test (dosya hazır, push sonrası yeşil olduğu görülecek)
+- [x] GitHub Actions: lint, tip kontrolü, test (gerçek kontroller Faz 1 Blok A ile dolacak)
 - [x] README’ye “nasıl çalıştırılır” bölümü
 
 ## Blok D: Wireframe (sohbette veya kağıtta)
@@ -29,7 +29,7 @@
 - [ ] Prototipte beğenmediğin yerlerin listesi
 
 ## Kabul kriterleri
-- [ ] Repo çalışır, CI yeşil
+- [x] Repo çalışır, CI yeşil
 - [x] Docker ile PostgreSQL ve Redis ayağa kalkıyor
 - [ ] Wireframe ve politika taslağı onaylı
 
