@@ -58,7 +58,7 @@ test("eser açılır, kapak yüklenir, düzenlenir ve silinir", async ({
   })
     .jpeg()
     .toBuffer();
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('input[accept*="image"]').setInputFiles({
     name: "kapak.jpg",
     mimeType: "image/jpeg",
     buffer: cover,

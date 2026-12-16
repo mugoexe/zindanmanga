@@ -16,6 +16,11 @@ const messages: Record<string, string> = {
   IMAGE_TOO_LARGE: t.imageSize,
   USERNAME_REQUIRED: t.usernameRequired,
   NOT_FOUND: t.notFound,
+  CHAPTER_EMPTY: t.chapterEmpty,
+  ALREADY_PUBLISHED: t.alreadyPublished,
+  NOT_SAVED: t.notSaved,
+  INVALID_FILE: t.file,
+  FILE_TOO_LARGE: t.fileSize,
 };
 
 /** Sunucudan gelen İngilizce metin gösterilmez, yalnızca kodu çevrilir. */

@@ -16,13 +16,13 @@
 - [x] Eserlerim listesi, düzenleme, silme (yumuşak)
 
 ## Blok C: Bölüm editörü
-- [ ] TipTap editör: temel biçimlendirme, bölüm ayracı
-- [ ] Otomatik kayıt (800 ms debounce) ve kayıt durumu göstergesi
-- [ ] Sürüm geçmişi (`ChapterVersion`) ve geri yükleme
-- [ ] Kelime sayısı
-- [ ] .txt ve .docx içe aktarma (sunucu tarafında)
-- [ ] Taslak / yayınla / zamanlı yayın (BullMQ ile zamanlı iş)
-- [ ] Sunucuda HTML temizleme (izin listesi)
+- [x] TipTap editör: temel biçimlendirme, bölüm ayracı
+- [x] Otomatik kayıt (800 ms debounce) ve kayıt durumu göstergesi
+- [x] Sürüm geçmişi (`ChapterVersion`) ve geri yükleme
+- [x] Kelime sayısı
+- [x] .txt ve .docx içe aktarma (sunucu tarafında)
+- [x] Taslak / yayınla / zamanlı yayın (BullMQ ile zamanlı iş)
+- [x] Sunucuda HTML temizleme (izin listesi)
 
 ## Blok D: Eser sayfası
 - [ ] Kapak, özet, etiketler, bölüm listesi, yazar kutusu

@@ -4,7 +4,7 @@ import { log } from "@/lib/log";
 import { getCurrentUser, type CurrentUser } from "@/lib/session";
 import type { ActionResult } from "@/server/result";
 
-const MAX_BYTES = 100_000;
+const DEFAULT_MAX_BYTES = 100_000;
 const ORIGIN = new URL(env.AUTH_URL).origin;
 
 function fail(
@@ -24,6 +24,7 @@ function fail(
 export function userRoute<Schema extends z.ZodObject>(
   schema: Schema,
   handler: (user: CurrentUser, body: z.output<Schema>) => Promise<ActionResult>,
+  { maxBytes = DEFAULT_MAX_BYTES } = {},
 ) {
   return async (request: Request): Promise<Response> => {
     try {
@@ -35,7 +36,7 @@ export function userRoute<Schema extends z.ZodObject>(
       if (!user) return fail(401, "UNAUTHORIZED");
 
       const length = Number(request.headers.get("content-length") ?? NaN);
-      if (!(length <= MAX_BYTES)) return fail(413, "BODY_TOO_LARGE");
+      if (!(length <= maxBytes)) return fail(413, "BODY_TOO_LARGE");
       const json: unknown = await request.json().catch(() => null);
       const parsed = schema.safeParse(json);
       if (!parsed.success) {
@@ -43,10 +44,11 @@ export function userRoute<Schema extends z.ZodObject>(
         return fail(400, "INVALID_INPUT", fieldErrors);
       }
 
-      const { error } = await handler(user, parsed.data);
+      const result = await handler(user, parsed.data);
+      const { error } = result;
       return error
         ? fail(error.status, error.code ?? "FAILED")
-        : Response.json({ error: null });
+        : Response.json(result);
     } catch (error) {
       log.error("api.failed", { path: new URL(request.url).pathname, error });
       return fail(500, "INTERNAL");

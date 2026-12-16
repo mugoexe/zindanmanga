@@ -147,7 +147,12 @@
       "image": "Bu dosya okunamadı. JPEG, PNG veya WebP bir görsel seç.",
       "imageSize": "Görsel en fazla 5 MB olabilir.",
       "usernameRequired": "Önce hesap ayarlarından bir kullanıcı adı seç.",
-      "notFound": "Bu kayıt artık yok."
+      "notFound": "Bu kayıt artık yok.",
+      "chapterEmpty": "Boş bölüm yayımlanamaz, önce biraz yaz.",
+      "alreadyPublished": "Bu bölüm zaten yayında.",
+      "file": "Dosya okunamadı. Dolu bir .txt veya .docx dosyası seç.",
+      "fileSize": "Dosya en fazla 5 MB olabilir.",
+      "notSaved": "Son yazdıkların kaydedilemediği için işlem yapılmadı."
     }
   },
   "mail": {
@@ -269,7 +274,14 @@
       "SELF_HARM": "Kendine zarar verme",
       "ABUSE": "İstismar"
     },
-    "chapterCount": "{count} bölüm"
+    "chapterCount": "{count} bölüm",
+    "chapterStatus": {
+      "DRAFT": "Taslak",
+      "SCHEDULED": "Zamanlandı",
+      "PUBLISHED": "Yayında"
+    },
+    "wordCount": "{count} kelime",
+    "chapterNumber": "Bölüm {number}"
   },
   "studio": {
     "title": "Stüdyo",
@@ -325,6 +337,89 @@
       "ageRating": "Bir yaş sınıfı seç.",
       "adultOnly": "Cinsel içerik uyarısı olan eser 18 yaş ve üstü olmalı.",
       "original": "Devam etmek için eserin özgün olduğunu onayla."
+    }
+  },
+  "chapter": {
+    "title": "Bölümler",
+    "edit": "Bölümü düzenle",
+    "new": "Yeni bölüm",
+    "import": "Dosyadan aktar",
+    "importing": "Aktarılıyor…",
+    "importHint": "Her .txt veya .docx dosyası (en fazla 5 MB) taslak bir bölüm olur.",
+    "empty": "Henüz bölüm yok. Yeni bölüm aç veya hazır metnini aktar.",
+    "older": "Önceki bölümler",
+    "newest": "En yeni bölümler",
+    "moveUp": "{chapter}: yukarı taşı",
+    "moveDown": "{chapter}: aşağı taşı",
+    "delete": "{chapter}: sil",
+    "deleteTitle": "{chapter} silinsin mi?",
+    "deleteText": "Okurlardan ve listenden kaldırılır, sonraki bölümlerin numarası bir azalır. Bunu kendin geri alamazsın.",
+    "deleteButton": "Bölümü sil",
+    "deleted": "Bölüm silindi",
+    "scheduledFor": "{date} tarihinde yayımlanacak",
+    "form": {
+      "title": "Bölümün adı",
+      "titlePlaceholder": "Bölüm adı (isteğe bağlı)",
+      "body": "Bölüm metni",
+      "placeholder": "Yazmaya başla…",
+      "note": "Yazar notu",
+      "noteHint": "İsteğe bağlı. Bölümün sonunda, metinden ayrı görünür."
+    },
+    "toolbar": {
+      "label": "Biçimlendirme",
+      "bold": "Kalın",
+      "italic": "İtalik",
+      "heading": "Başlık",
+      "quote": "Alıntı",
+      "sceneBreak": "Sahne ayracı ekle",
+      "undo": "Geri al",
+      "redo": "Yinele"
+    },
+    "save": {
+      "saved": "Kaydedildi",
+      "dirty": "Kaydedilmedi",
+      "saving": "Kaydediliyor…",
+      "failed": "Kaydedilemedi, yeniden denenecek",
+      "signedOut": "Kaydedilemedi: oturumun kapanmış. Başka sekmede giriş yap, sonra buraya yazmayı sürdür.",
+      "rejected": "Kaydedilemedi: bölüm çok uzun. İkiye bölmeyi dene.",
+      "gone": "Kaydedilemedi: bu bölüm silinmiş.",
+      "conflict": "Çakışma var"
+    },
+    "conflict": {
+      "title": "Bu bölüm başka bir yerde değişti",
+      "text": "Kayıt durduruldu. Hangi hâlin kalacağını seç.",
+      "keepMine": "Buradaki hâli kaydet",
+      "keepMineHint": "Diğer hâl sürüm geçmişinde kalır.",
+      "openOther": "Diğer hâli aç",
+      "openOtherHint": "Buradaki kaydedilmemiş değişiklikler silinir."
+    },
+    "publish": {
+      "open": "Yayımla",
+      "title": "Bölümü yayımla",
+      "lead": "Hemen yayımla veya bir tarih seç. Yayında bölümü olan eser de yayına geçer.",
+      "now": "Hemen yayımla",
+      "date": "Yayın tarihi (Türkiye saati)",
+      "schedule": "Zamanla",
+      "change": "Yayını değiştir",
+      "unpublish": "Yayından kaldır",
+      "unschedule": "Zamanlamayı iptal et",
+      "published": "Bölüm yayımlandı",
+      "scheduled": "Yayın zamanlandı",
+      "unpublished": "Bölüm taslağa alındı",
+      "live": "Bu bölüm yayında. Değişiklikler okura hemen yansır."
+    },
+    "history": {
+      "open": "Sürüm geçmişi",
+      "title": "Sürüm geçmişi",
+      "lead": "Yazarken metnin önceki hâli en çok 10 dakikada bir saklanır. Son 50 sürüm kalır.",
+      "empty": "Henüz saklanan sürüm yok.",
+      "choose": "Okumak için bir sürüm seç.",
+      "restore": "Bu sürümü geri yükle",
+      "restoreHint": "Şimdiki metin de geçmişe eklenir."
+    },
+    "validation": {
+      "note": "En fazla 1000 karakter olabilir.",
+      "publishAt": "Gelecekte, en fazla bir yıl sonrası olmalı."
     }
   }
 }
