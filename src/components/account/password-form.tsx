@@ -15,7 +15,7 @@ const t = tr.account.password;
 export function PasswordForm() {
   const router = useRouter();
   const [formKey, setFormKey] = useState(0);
-  const { errors, formError, pending, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     changePasswordSchema,
     ({ currentPassword, password }) =>
       authClient.changePassword({
@@ -48,7 +48,7 @@ export function PasswordForm() {
         error={errors.password}
       />
       <FormError message={formError} />
-      <Button type="submit" disabled={pending} className="justify-self-start">
+      <Button type="submit" disabled={disabled} className="justify-self-start">
         {pending ? tr.auth.working : t.submit}
       </Button>
     </form>

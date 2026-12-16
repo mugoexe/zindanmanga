@@ -127,6 +127,7 @@ describe("herkese açık eser", () => {
       data: { ageRating: "AGE_18" },
     });
     expect(await getPublicWork(SLUG)).toEqual({ isAdult: true });
+    expect(await getPublicWork(SLUG, true)).toMatchObject({ isAdult: false });
     expect(await getPublicChapter(SLUG, id)).toBeNull();
   });
 

@@ -51,12 +51,15 @@ const pairs: [string, string, number][] = [
   ["ring", "background", 3],
 ];
 
-describe.each([":root", ".dark"])("%s renk kontrastı", (selector) => {
-  const theme = tokens(selector);
+describe.each([":root", ".dark", ".reader-sepia"])(
+  "%s renk kontrastı",
+  (selector) => {
+    const theme = tokens(selector);
 
-  it.each(pairs)("%s / %s en az %d", (fg, bg, min) => {
-    const [a, b] = [theme.get(fg), theme.get(bg)];
-    if (!a || !b) throw new Error(`Eksik renk: ${fg} veya ${bg}`);
-    expect(contrast(a, b)).toBeGreaterThanOrEqual(min);
-  });
-});
+    it.each(pairs)("%s / %s en az %d", (fg, bg, min) => {
+      const [a, b] = [theme.get(fg), theme.get(bg)];
+      if (!a || !b) throw new Error(`Eksik renk: ${fg} veya ${bg}`);
+      expect(contrast(a, b)).toBeGreaterThanOrEqual(min);
+    });
+  },
+);

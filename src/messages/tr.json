@@ -32,8 +32,7 @@
     "back": "Ana sayfaya dön",
     "explore": "Türe, etikete ve duruma göre arayıp yeni hikâyeler bulacağın yer.",
     "library": "Okuduğun, takip ettiğin ve sonraya bıraktığın eserler burada duracak. Kaldığın bölüm de unutulmayacak.",
-    "shop": "Özgün karakterlerden 3D parçalar ve hediyelik eşyalar.",
-    "reader": "Bölümleri burada okuyacaksın. Okuma ekranı hazırlanıyor."
+    "shop": "Özgün karakterlerden 3D parçalar ve hediyelik eşyalar."
   },
   "devComponents": {
     "title": "Bileşenler",
@@ -436,9 +435,60 @@
     "firstPage": "Listenin başı",
     "author": "Yazar",
     "profile": "Profile git",
-    "reader": "Bölüm oku",
     "fallbackDescription": "{author} tarafından yazılan {genre} türünde özgün bir eser.",
-    "adultTitle": "18 yaş ve üstü eser",
-    "adultText": "Bu eser yetişkin okurlar içindir. Yaş doğrulaması hazır olana kadar sayfası kapalı."
+    "continue": "Devam et: Bölüm {number}",
+    "startOver": "Baştan başla"
+  },
+  "ageGate": {
+    "title": "18 yaş ve üstü eser",
+    "lead": "Bu eser yetişkin okurlar içindir.",
+    "signIn": "Açmak için giriş yapman ve yaşını onaylaman gerekiyor.",
+    "signInButton": "Giriş yap",
+    "label": "Doğum tarihin",
+    "hint": "Bir kez sorulur ve sonradan değiştirilemez. Doğum tarihin kaydedilmez, yalnızca 18 yaşını doldurup doldurmadığın saklanır.",
+    "submit": "Onayla",
+    "rejected": "Verdiğin tarihe göre 18 yaşından küçüksün, bu yüzden bu eseri açamıyoruz.",
+    "invalid": "Doğum tarihini gün, ay ve yıl olarak doğru gir.",
+    "back": "Ana sayfaya dön"
+  },
+  "reader": {
+    "progress": "Okuma ilerlemesi",
+    "settings": "Görünüm",
+    "theme": "Tema",
+    "themes": {
+      "site": "Site gibi",
+      "light": "Açık",
+      "sepia": "Sepya",
+      "dark": "Koyu"
+    },
+    "size": "Yazı boyutu",
+    "sizes": {
+      "16": "Çok küçük",
+      "18": "Küçük",
+      "20": "Orta",
+      "22": "Büyük",
+      "25": "Çok büyük"
+    },
+    "font": "Yazı tipi",
+    "fonts": {
+      "serif": "Tırnaklı",
+      "sans": "Düz"
+    },
+    "leading": "Satır aralığı",
+    "leadings": {
+      "1.5": "Dar",
+      "1.75": "Orta",
+      "2": "Geniş"
+    },
+    "reset": "Varsayılana dön",
+    "ageNotice": "Bu eser {age} içindir.",
+    "previous": "Önceki bölüm",
+    "next": "Sonraki bölüm",
+    "nav": "Bölümler arası geçiş",
+    "end": "Şimdilik son bölüm bu.",
+    "allChapters": "Bütün bölümler",
+    "note": "Yazar notu",
+    "resumed": "Kaldığın yerden devam ediyorsun",
+    "toTop": "Başa dön"
   }
 }

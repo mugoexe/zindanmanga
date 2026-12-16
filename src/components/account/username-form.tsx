@@ -9,7 +9,7 @@ import { usernameSchema } from "@/lib/validators/account";
 import tr from "@/messages/tr.json";
 
 export function UsernameForm() {
-  const { errors, formError, pending, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     usernameSchema,
     chooseUsernameAction,
     () => toast.success(tr.account.saved),
@@ -27,7 +27,7 @@ export function UsernameForm() {
         error={errors.username}
       />
       <FormError message={formError} />
-      <Button type="submit" disabled={pending} className="justify-self-start">
+      <Button type="submit" disabled={disabled} className="justify-self-start">
         {pending ? tr.auth.working : tr.account.username.submit}
       </Button>
     </form>

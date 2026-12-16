@@ -23,7 +23,7 @@ export function ProfileForm({
   bio: string;
   links: string[];
 }) {
-  const { errors, formError, pending, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     profileSchema,
     (values) =>
       // Sunucu aynı şemayla ham metni yeniden doğrular.
@@ -60,7 +60,7 @@ export function ProfileForm({
         error={errors.links}
       />
       <FormError message={formError} />
-      <Button type="submit" disabled={pending} className="justify-self-start">
+      <Button type="submit" disabled={disabled} className="justify-self-start">
         {pending ? tr.auth.working : tr.account.save}
       </Button>
     </form>

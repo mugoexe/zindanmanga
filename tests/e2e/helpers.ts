@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { type Page } from "@playwright/test";
@@ -37,6 +37,17 @@ export async function createUser(data: {
 }
 
 export async function fillSignIn(page: Page, email: string) {
+  // Testler koşut çalışır, aynı IP'den sayılırsa giriş sınırına takılırlar.
+  const ip = [10, randomInt(256), randomInt(256), randomInt(1, 255)].join(".");
+  await page.route(
+    "**/api/auth/sign-in/email",
+    (route) =>
+      route.continue({
+        headers: { ...route.request().headers(), "x-forwarded-for": ip },
+      }),
+    // Yakalama açık kaldıkça tarayıcı önbelleği kapalıdır, sayfalar yavaşlar.
+    { times: 1 },
+  );
   await page.getByLabel("E-posta").fill(email);
   await page.getByLabel("Şifre", { exact: true }).fill(PASSWORD);
   await page

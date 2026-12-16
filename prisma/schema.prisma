@@ -40,6 +40,8 @@ model User {
   status           UserStatus @default(ACTIVE)
   // 18 yaş onayının zamanı. Boşsa +18 içerik gösterilmez. Doğum tarihi tutulmaz.
   adultConfirmedAt DateTime?  @db.Timestamptz(3)
+  // Verdiği tarihe göre 18 yaşından küçük. Aynı hesapla yeniden deneyemez.
+  adultRejectedAt  DateTime?  @db.Timestamptz(3)
   createdAt        DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
   deletedAt        DateTime?  @db.Timestamptz(3)

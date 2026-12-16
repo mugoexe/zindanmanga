@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { ageOn } from "@/lib/age";
+import {
+  parseReaderSettings,
+  READER_COOKIE,
+  readerCookie,
+} from "@/lib/reader-settings";
+import { toPosition, toScroll } from "@/lib/reading-position";
+import { birthDateSchema } from "@/lib/validators/reading";
+
+describe("yaş hesabı", () => {
+  const now = new Date("2026-12-16T12:00:00Z");
+
+  it.each([
+    ["2008-12-16", 18],
+    ["2008-12-17", 17],
+    ["2009-01-01", 17],
+    ["2008-11-30", 18],
+  ])("%s doğumlu %d yaşında", (birthDate, age) => {
+    expect(ageOn(birthDate, now)).toBe(age);
+  });
+
+  it("gün Türkiye saatine göre değişir", () => {
+    // UTC'de hâlâ 15 Aralık, Türkiye'de 16 Aralık.
+    expect(ageOn("2008-12-16", new Date("2026-12-15T21:30:00Z"))).toBe(18);
+    expect(ageOn("2008-12-16", new Date("2026-12-15T20:30:00Z"))).toBe(17);
+  });
+
+  it.each(["", "2008-02-30", "16.12.2008", "1800-01-01", "2999-01-01"])(
+    "geçersiz tarih cevap sayılmaz: %j",
+    (birthDate) => {
+      expect(birthDateSchema.safeParse({ birthDate }).success).toBe(false);
+    },
+  );
+});
+
+describe("okuma görünümü", () => {
+  it("çerezden aynen geri gelir", () => {
+    const settings = {
+      theme: "sepia",
+      size: "22",
+      font: "sans",
+      leading: "1.5",
+    } as const;
+    const value = readerCookie(settings).match(/=([^;]*);/)?.[1];
+    expect(readerCookie(settings)).toContain(`${READER_COOKIE}=`);
+    expect(parseReaderSettings(value)).toEqual(settings);
+  });
+
+  it("bozuk çerezde yalnızca tanınmayan alan varsayılana döner", () => {
+    const defaults = parseReaderSettings();
+    expect(defaults).toEqual({
+      theme: "site",
+      size: "20",
+      font: "serif",
+      leading: "1.75",
+    });
+    expect(parseReaderSettings("dark_999_<script>_2")).toEqual({
+      ...defaults,
+      theme: "dark",
+      leading: "2",
+    });
+  });
+});
+
+describe("okunan yer", () => {
+  const box = { start: 200, end: 1200 };
+
+  it("kaydırma ile oran birbirine çevrilir, sınır aşılmaz", () => {
+    expect(toPosition(0, box)).toBe(0);
+    expect(toPosition(700, box)).toBe(500);
+    expect(toPosition(5000, box)).toBe(1000);
+    expect(toScroll(500, box)).toBe(700);
+  });
+
+  it("ekrana sığan metin, sonu görününce biter", () => {
+    expect(toPosition(0, { start: 200, end: -50 })).toBe(1000);
+    expect(toPosition(0, { start: 200, end: 100 })).toBe(0);
+  });
+});

@@ -30,10 +30,10 @@
 - [x] Meta etiketleri (başlık, açıklama, Open Graph)
 
 ## Blok E: Novel okuyucu
-- [ ] Yazı boyutu, font, satır aralığı, tema (açık/sepya/koyu)
-- [ ] Önceki/sonraki bölüm, ilerleme çubuğu
-- [ ] Kaldığın yerden devam (kaydırma konumu)
-- [ ] Yaş kapısı (yaş sınıfı yüksek eserlerde)
+- [x] Yazı boyutu, font, satır aralığı, tema (açık/sepya/koyu)
+- [x] Önceki/sonraki bölüm, ilerleme çubuğu
+- [x] Kaldığın yerden devam (kaydırma konumu)
+- [x] Yaş kapısı (yaş sınıfı yüksek eserlerde)
 
 ## Blok F: Kütüphane ve ilerleme
 - [ ] Kütüphaneye ekle/çıkar, “devam ettiklerim” listesi

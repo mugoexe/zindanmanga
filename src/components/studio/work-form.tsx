@@ -129,7 +129,7 @@ function WorkFields({
 export function NewWorkForm({ genres }: { genres: Genre[] }) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
-  const { errors, formError, pending, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     newWorkSchema,
     (values) =>
       // Sunucu aynı şemayla ham metni yeniden doğrular.
@@ -153,7 +153,7 @@ export function NewWorkForm({ genres }: { genres: Genre[] }) {
         />
       </div>
       <FormError message={formError} />
-      <Button type="submit" disabled={pending} className="justify-self-start">
+      <Button type="submit" disabled={disabled} className="justify-self-start">
         {pending ? tr.auth.working : t.create}
       </Button>
     </form>
@@ -167,7 +167,7 @@ export function EditWorkForm({
   genres: Genre[];
   work: WorkValues;
 }) {
-  const { errors, formError, pending, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     workSchema,
     (values) =>
       updateWorkAction(work.id, { ...values, tags: values.tags.join(",") }),
@@ -178,7 +178,7 @@ export function EditWorkForm({
     <form onSubmit={onSubmit} noValidate className="grid gap-5">
       <WorkFields genres={genres} work={work} errors={errors} />
       <FormError message={formError} />
-      <Button type="submit" disabled={pending} className="justify-self-start">
+      <Button type="submit" disabled={disabled} className="justify-self-start">
         {pending ? tr.auth.working : t.save}
       </Button>
     </form>

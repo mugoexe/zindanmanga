@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 import { profileSchema, usernameSchema } from "@/lib/validators/account";
 import { removeAvatar, setAvatar } from "@/server/avatar";
@@ -11,6 +11,8 @@ import { expireAuthor } from "@/server/work-cache";
 import { revokeOtherSessions, revokeSession } from "@/server/sessions";
 
 // Hangi kullanıcının değişeceği istemciden alınmaz, hep oturumdan gelir.
+// Burada revalidatePath("/", "layout") kullanılmaz: bütün eserlerin önbelleğini
+// siler. refresh() yalnızca bu kişinin ekranını yeniler.
 
 const INVALID = failure(400, "INVALID_INPUT");
 
@@ -21,7 +23,7 @@ export async function updateProfileAction(
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) return INVALID;
   const result = await updateProfile(user.id, parsed.data);
-  revalidatePath("/", "layout");
+  refresh();
   expireAuthor(user.id);
   return result;
 }
@@ -33,7 +35,7 @@ export async function chooseUsernameAction(
   const parsed = usernameSchema.safeParse(input);
   if (!parsed.success) return INVALID;
   const result = await chooseUsername(user.id, parsed.data.username);
-  revalidatePath("/", "layout");
+  refresh();
   return result;
 }
 
@@ -42,7 +44,7 @@ export async function setAvatarAction(data: FormData): Promise<ActionResult> {
   const parsed = z.instanceof(File).safeParse(data.get("file"));
   if (!parsed.success) return INVALID;
   const result = await setAvatar(user.id, parsed.data);
-  revalidatePath("/", "layout");
+  refresh();
   expireAuthor(user.id);
   return result;
 }
@@ -50,7 +52,7 @@ export async function setAvatarAction(data: FormData): Promise<ActionResult> {
 export async function removeAvatarAction(): Promise<ActionResult> {
   const user = await requireUser("/hesap");
   const result = await removeAvatar(user.id);
-  revalidatePath("/", "layout");
+  refresh();
   expireAuthor(user.id);
   return result;
 }

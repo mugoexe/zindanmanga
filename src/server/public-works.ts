@@ -5,6 +5,7 @@ import {
   UserStatus,
   WorkStatus,
 } from "@/generated/prisma/enums";
+import { cleanDocument, emptyDocument } from "@/lib/chapter-document";
 import { db } from "@/lib/db";
 import { authorTag, workTag } from "@/server/work-cache";
 
@@ -15,8 +16,7 @@ const PAGE_SIZE = 50;
 // Tazeleme isteği ulaşmazsa bile eski veri birkaç dakikadan uzun yaşamasın.
 const LIFE = { stale: 60, revalidate: 300, expire: 3600 };
 
-const publicWork = (slug: string) => ({
-  slug,
+export const publicWorkFilter = {
   status: WorkStatus.PUBLISHED,
   deletedAt: null,
   author: {
@@ -24,7 +24,9 @@ const publicWork = (slug: string) => ({
     deletedAt: null,
     username: { not: null },
   },
-});
+};
+
+const publicWork = (slug: string) => ({ slug, ...publicWorkFilter });
 
 const publicChapter = { status: ChapterStatus.PUBLISHED, deletedAt: null };
 
@@ -36,7 +38,11 @@ const chapterFields = {
   publishedAt: true,
 };
 
-export async function getPublicWork(slug: string) {
+/**
+ * `canSeeAdult` yalnızca yaşı onaylı hesapta true verilir (bkz. openWork).
+ * Verilmezse 18 yaş ve üstü eserin hiçbir bilgisi dönmez.
+ */
+export async function getPublicWork(slug: string, canSeeAdult = false) {
   "use cache";
   cacheLife(LIFE);
   cacheTag(workTag(slug));
@@ -69,8 +75,9 @@ export async function getPublicWork(slug: string) {
   });
   if (!work) return null;
   cacheTag(authorTag(work.author.id));
-  // Yaş kapısı Faz 2 Blok E'de. O zamana dek hiçbir bilgisi dışarı çıkmaz.
-  if (work.ageRating === AgeRating.AGE_18) return { isAdult: true as const };
+  if (work.ageRating === AgeRating.AGE_18 && !canSeeAdult) {
+    return { isAdult: true as const };
+  }
 
   const edge = (order: "asc" | "desc") =>
     db.chapter.findFirst({
@@ -118,18 +125,48 @@ export async function listPublicChapters(
   };
 }
 
-/** Okuma sayfası için. Metni Blok E'de eklenecek. */
-export async function getPublicChapter(slug: string, chapterId: string) {
+/** Okuma sayfası: metin, yazar notu ve komşu bölümler. */
+export async function getPublicChapter(
+  slug: string,
+  chapterId: string,
+  canSeeAdult = false,
+) {
   "use cache";
   cacheLife(LIFE);
   cacheTag(workTag(slug));
 
-  return db.chapter.findFirst({
-    where: {
-      id: chapterId,
-      ...publicChapter,
-      work: { ...publicWork(slug), ageRating: { not: AgeRating.AGE_18 } },
+  const work = {
+    ...publicWork(slug),
+    ...(!canSeeAdult && { ageRating: { not: AgeRating.AGE_18 } }),
+  };
+  const chapter = await db.chapter.findFirst({
+    where: { id: chapterId, ...publicChapter, work },
+    select: {
+      ...chapterFields,
+      authorNote: true,
+      text: { select: { content: true } },
     },
-    select: { ...chapterFields, work: { select: { title: true } } },
   });
+  if (!chapter) return null;
+
+  const neighbour = (
+    number: { lt: number } | { gt: number },
+    order: "asc" | "desc",
+  ) =>
+    db.chapter.findFirst({
+      where: { ...publicChapter, work, number },
+      orderBy: { number: order },
+      select: { id: true, number: true, title: true },
+    });
+  const [previous, next] = await Promise.all([
+    neighbour({ lt: chapter.number }, "desc"),
+    neighbour({ gt: chapter.number }, "asc"),
+  ]);
+  const { text, ...rest } = chapter;
+  return {
+    ...rest,
+    content: cleanDocument(text?.content) ?? emptyDocument(),
+    previous,
+    next,
+  };
 }

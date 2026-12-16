@@ -10,7 +10,7 @@ import { signInSchema } from "@/lib/validators/auth";
 import tr from "@/messages/tr.json";
 
 export function SignInForm() {
-  const { errors, formError, pending, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     signInSchema,
     (values) => authClient.signIn.email(values),
     () => {
@@ -37,7 +37,7 @@ export function SignInForm() {
         error={errors.password}
       />
       <FormError message={formError} />
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" disabled={disabled}>
         {pending ? tr.auth.working : tr.auth.signIn}
       </Button>
       <p className="text-sm">
