@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { deleteWorkAction } from "@/app/studyo/actions";
-import { ConfirmDelete } from "@/components/studio/confirm-delete";
+import { ConfirmDelete } from "@/components/forms/confirm-delete";
 import { Button } from "@/components/ui/button";
 import tr from "@/messages/tr.json";
 

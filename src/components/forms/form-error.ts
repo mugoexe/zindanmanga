@@ -21,6 +21,7 @@ const messages: Record<string, string> = {
   NOT_SAVED: t.notSaved,
   INVALID_FILE: t.file,
   FILE_TOO_LARGE: t.fileSize,
+  COMMENT_REPEATED: tr.comments.repeated,
 };
 
 /** Sunucudan gelen İngilizce metin gösterilmez, yalnızca kodu çevrilir. */

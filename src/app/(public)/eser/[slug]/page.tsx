@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
+import { CommentSection } from "@/components/comments/comment-section";
 import { LibraryControl } from "@/components/library/library-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AgeGate } from "@/components/work/age-gate";
@@ -182,6 +183,17 @@ export default async function WorkPage(props: Props) {
           image={author.image}
           bio={author.profile?.bio}
         />
+      </div>
+      <div className="mt-16 max-w-3xl">
+        <Suspense fallback={<Skeleton className="h-64" />}>
+          <CommentSection
+            workId={work.id}
+            chapterId={null}
+            authorId={author.id}
+            path={`/eser/${work.slug}`}
+            searchParams={props.searchParams}
+          />
+        </Suspense>
       </div>
     </article>
   );

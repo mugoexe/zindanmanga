@@ -11,7 +11,7 @@ export function Avatar({
   image: string | null;
   className?: string;
 }) {
-  const shape = cn("size-24 shrink-0 rounded-full", className);
+  const shape = cn("size-24 shrink-0 rounded-full text-4xl", className);
   if (image) {
     return (
       // Sunucu görseli zaten 256 piksel WebP olarak hazırladı.
@@ -30,7 +30,7 @@ export function Avatar({
       aria-hidden="true"
       className={cn(
         shape,
-        "grid place-items-center bg-secondary text-4xl font-bold text-secondary-foreground",
+        "grid place-items-center bg-secondary font-bold text-secondary-foreground",
       )}
     >
       {[...name][0]?.toLocaleUpperCase("tr")}

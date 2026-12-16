@@ -11,7 +11,7 @@ import {
   importChapterAction,
   moveChapterAction,
 } from "@/app/studyo/chapter-actions";
-import { ConfirmDelete } from "@/components/studio/confirm-delete";
+import { ConfirmDelete } from "@/components/forms/confirm-delete";
 import { useAction } from "@/components/forms/use-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
