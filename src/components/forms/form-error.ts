@@ -14,6 +14,8 @@ const messages: Record<string, string> = {
   USERNAME_ALREADY_SET: t.usernameSet,
   INVALID_IMAGE: t.image,
   IMAGE_TOO_LARGE: t.imageSize,
+  USERNAME_REQUIRED: t.usernameRequired,
+  NOT_FOUND: t.notFound,
 };
 
 /** Sunucudan gelen İngilizce metin gösterilmez, yalnızca kodu çevrilir. */

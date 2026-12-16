@@ -1,8 +1,5 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import tr from "@/messages/tr.json";
-
-// Zod hızlanmak için eval dener, CSP bunu engeller. Şemalardan önce kapatılmalı.
-z.config({ jitless: true });
 
 const t = tr.auth.validation;
 

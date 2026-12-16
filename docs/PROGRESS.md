@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 2. Sıradaki blok: B (eser oluşturma, stüdyo)
+Aktif faz: 2. Sıradaki blok: C (bölüm editörü)
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -12,6 +12,7 @@ Aktif faz: 2. Sıradaki blok: B (eser oluşturma, stüdyo)
 - Faz 1 Blok E: herkese açık profil (/yazar/<ad>), hesap ayarları, profil görseli, şifre değiştirme, açık cihazlar, yetki yardımcıları, /admin iskeleti, girişten sonra gelinen sayfaya dönüş.
 - Faz 1 Blok F: güvenlik başlıkları ve CSP, JSON kayıt, Türkçe 404 ve hata sayfaları, Sentry (DSN girilince açılır), API kalıbı, hesap kapatma ucu. Lighthouse: ana sayfa, keşfet, giriş ve kayıtta 96-100.
 - Faz 2 Blok A: eser, tür, etiket, bölüm, metin, sürüm, kütüphane ve okuma ilerlemesi tabloları, 14 tür, iki özgün örnek eser.
+- Faz 2 Blok B: stüdyo (/studyo), eser açma, düzenleme, kapak, yumuşak silme. Yayımlama Blok C’de.
 
 ## Alınan kararlar
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
@@ -50,6 +51,11 @@ Aktif faz: 2. Sıradaki blok: B (eser oluşturma, stüdyo)
 - Yayın kuralları veritabanında da denetlenir: özgünlük onayı olmadan eser, tarihi olmadan zamanlı bölüm olmaz. Bölüm numarası silinmemişler arasında tekildir (Prisma `partialIndexes` önizleme özelliği).
 - Bölüm metni TipTap JSON olarak `ChapterText` içinde, listelerde okunmaz. `revision`, iki sekmeden yazmada çakışmayı yakalamak için.
 - Okuma konumu bölümün binde kaçı olduğudur (0-1000). Eseri olan kullanıcı satırı silinemez, hesap silmede ne olacağı Faz 4’te.
+- Kullanıcı adı olan herkes eser açabilir, ilk eserde okur rolü yazara yükselir. Eser işlemleri src/server/works.ts içinde, her sorguda sahiplik koşulu var.
+- Taslağın adresi adıyla birlikte değişir, yayımlanınca sabitlenir. Cinsel içerik uyarısı olan eser 18 yaş ve üstü olmak zorunda.
+- Görsel yükleme ortak: src/server/images.ts ve `ImageForm`. Kapak 800x1200 WebP, kapağı olmayana `WorkCover` adından kapak çizer.
+- Tarayıcıya giden şemalar `z`’yi `@/lib/zod`’dan alır (CSP için `jitless`).
+- Next.js önceki sayfayı gizli tutar: form alanı kimlikleri `useId` ile üretilir, başarılı “yeni kayıt” formu sıfırlanır.
 
 ## Açık sorunlar
 - Admin için 2FA ve IP kısıtı yok (Faz 4 Blok B). O zamana kadar /admin’e gerçek araç eklenmemeli.

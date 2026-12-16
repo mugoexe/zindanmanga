@@ -9,11 +9,11 @@
 - [x] Migrasyon ve tür/etiket seed’i
 
 ## Blok B: Eser oluşturma (stüdyo)
-- [ ] Depolama soyutlaması (`lib/storage.ts`): yerelde SeaweedFS, üretimde R2/S3
-- [ ] Eser formu: ad, tür, özet, etiketler (en fazla 10), yaş sınıfı, içerik uyarıları
-- [ ] Kapak yükleme (boyut ve tür kontrolü)
-- [ ] Özgün eser onayı kutusu (zorunlu)
-- [ ] Eserlerim listesi, düzenleme, silme (yumuşak)
+- [x] Depolama soyutlaması (`lib/storage.ts`): yerelde SeaweedFS, üretimde R2/S3
+- [x] Eser formu: ad, tür, özet, etiketler (en fazla 10), yaş sınıfı, içerik uyarıları
+- [x] Kapak yükleme (boyut ve tür kontrolü)
+- [x] Özgün eser onayı kutusu (zorunlu)
+- [x] Eserlerim listesi, düzenleme, silme (yumuşak)
 
 ## Blok C: Bölüm editörü
 - [ ] TipTap editör: temel biçimlendirme, bölüm ayracı
@@ -47,7 +47,7 @@
 - [ ] Uçtan uca senaryo: kayıt, eser oluştur, bölüm yaz, yayınla, başka hesapla oku, kaldığın yerden devam et (Playwright)
 - [ ] Zamanlı yayın çalışıyor
 - [ ] Editör çıktısında script/HTML enjeksiyonu denemesi etkisiz
-- [ ] Başkasının eserini düzenleme denemesi reddediliyor
+- [x] Başkasının eserini düzenleme denemesi reddediliyor
 
 ## Bitiriş
 PROGRESS.md güncelle, commit at, `/clear`.
