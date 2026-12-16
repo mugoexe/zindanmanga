@@ -1,0 +1,30 @@
+import { existsSync } from "node:fs";
+
+if (existsSync(".env")) process.loadEnvFile(".env");
+
+/** Testlerin ortamı. Geliştirme verisine dokunmamak için ayrı veritabanları ister. */
+export function testEnv(baseUrl: string, smtpPort: number) {
+  const database = process.env.TEST_DATABASE_URL;
+  const redis = process.env.TEST_REDIS_URL;
+  if (!database || !new URL(database).pathname.endsWith("_test")) {
+    throw new Error(
+      "TEST_DATABASE_URL, adı _test ile biten veritabanı olmalı.",
+    );
+  }
+  if (!redis || ["", "/", "/0"].includes(new URL(redis).pathname)) {
+    throw new Error("TEST_REDIS_URL, 0 dışında bir Redis veritabanı olmalı.");
+  }
+  return {
+    DATABASE_URL: database,
+    REDIS_URL: redis,
+    AUTH_URL: baseUrl,
+    AUTH_SECRET: "yalnizca-testlerde-kullanilan-gizli-olmayan-deger",
+    GOOGLE_CLIENT_ID: "",
+    GOOGLE_CLIENT_SECRET: "",
+    EMAIL_SMTP_URL: `smtp://localhost:${smtpPort}?ignoreTLS=true`,
+    EMAIL_FROM: "Zindan <test@example.com>",
+    // Cloudflare'in her zaman geçen resmî test anahtarları.
+    TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+    TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
+  };
+}

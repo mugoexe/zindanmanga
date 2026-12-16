@@ -73,5 +73,90 @@
     "toast": "Taslak kaydedildi",
     "reading": "Okuma yazı tipi",
     "readingSample": "Işık, kulenin en üst katında titredi. Aşağıda deniz, yüzyıllardır aynı şarkıyı söylüyordu; ama bu gece, ilk kez, biri ona karşılık verdi."
+  },
+  "auth": {
+    "signIn": "Giriş yap",
+    "signUp": "Kayıt ol",
+    "signOut": "Çıkış yap",
+    "accountMenu": "Hesap menüsü",
+    "email": "E-posta",
+    "username": "Kullanıcı adı",
+    "usernameHint": "3-20 karakter. İngilizce harf, rakam ve alt çizgi.",
+    "password": "Şifre",
+    "newPassword": "Yeni şifre",
+    "passwordHint": "En az 10 karakter.",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle",
+    "google": "Google ile devam et",
+    "or": "veya",
+    "working": "Bekle…",
+    "signInPage": {
+      "title": "Tekrar hoş geldin",
+      "noAccount": "Hesabın yok mu?",
+      "forgot": "Şifremi unuttum"
+    },
+    "signUpPage": {
+      "title": "Hesap oluştur",
+      "hasAccount": "Zaten hesabın var mı?",
+      "captchaWaiting": "Robot olmadığın doğrulanıyor…",
+      "doneTitle": "E-postanı kontrol et",
+      "doneText": "{email} adresine bir bağlantı gönderdik. Hesabını açmak için bağlantıya tıkla. Gelmediyse istenmeyen klasörüne bak."
+    },
+    "forgotPage": {
+      "title": "Şifreni sıfırla",
+      "lead": "E-posta adresini yaz, yeni şifre belirlemen için bağlantı gönderelim.",
+      "submit": "Bağlantı gönder",
+      "doneTitle": "E-postanı kontrol et",
+      "doneText": "{email} ile açılmış bir hesap varsa sıfırlama bağlantısı gönderdik. Bağlantı 1 saat geçerli."
+    },
+    "resetPage": {
+      "title": "Yeni şifre belirle",
+      "lead": "Kaydedince diğer cihazlardaki oturumların kapanır.",
+      "submit": "Şifreyi kaydet",
+      "doneTitle": "Şifren değişti",
+      "doneText": "Yeni şifrenle giriş yapabilirsin.",
+      "invalidTitle": "Bağlantı geçersiz",
+      "invalidText": "Süresi dolmuş veya daha önce kullanılmış olabilir.",
+      "requestNew": "Yeni bağlantı iste"
+    },
+    "verifiedPage": {
+      "title": "E-posta doğrulama",
+      "doneTitle": "E-postan doğrulandı",
+      "doneText": "Hesabın hazır, giriş yapabilirsin.",
+      "invalidTitle": "Bağlantı geçersiz",
+      "invalidText": "Süresi dolmuş olabilir. Giriş yapmayı dene, sana yeni bir bağlantı gönderelim."
+    },
+    "validation": {
+      "email": "Geçerli bir e-posta adresi yaz.",
+      "username": "3-20 karakter olmalı; yalnızca İngilizce harf, rakam ve alt çizgi.",
+      "usernameReserved": "Bu kullanıcı adı ayrılmış, başka bir ad seç.",
+      "passwordRequired": "Şifreni yaz.",
+      "passwordMin": "Şifre en az 10 karakter olmalı.",
+      "passwordMax": "Şifre en fazla 128 karakter olabilir."
+    },
+    "errors": {
+      "generic": "Bir şeyler ters gitti. Biraz sonra tekrar dene.",
+      "credentials": "E-posta veya şifre hatalı.",
+      "unverified": "Önce e-postanı doğrula. Sana yeni bir bağlantı gönderdik.",
+      "usernameTaken": "Bu kullanıcı adı alınmış.",
+      "tooMany": "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.",
+      "unavailable": "Bu hesap şu an kullanılamıyor.",
+      "captcha": "Robot doğrulaması başarısız oldu. Tekrar dene.",
+      "google": "Google ile giriş tamamlanamadı. Bu e-postayla şifreli bir hesabın varsa şifrenle giriş yap."
+    }
+  },
+  "mail": {
+    "verify": {
+      "subject": "Zindan hesabını doğrula",
+      "text": "Merhaba,\n\nZindan hesabını açmak için bu bağlantıya tıkla:\n{url}\n\nBağlantı 1 saat geçerli. Bu hesabı sen açmadıysan tıklama, bu e-postayı yok say.\n\nZindan"
+    },
+    "reset": {
+      "subject": "Zindan şifreni sıfırla",
+      "text": "Merhaba,\n\nYeni şifre belirlemek için bu bağlantıya tıkla:\n{url}\n\nBağlantı 1 saat geçerli. Bunu sen istemediysen bir şey yapmana gerek yok, şifren değişmez.\n\nZindan"
+    },
+    "existing": {
+      "subject": "Zindan'da zaten hesabın var",
+      "text": "Merhaba,\n\nBu e-postayla yeni bir hesap açılmak istendi, ama zaten bir hesabın var. Şifreni unuttuysan buradan sıfırlayabilirsin:\n{url}\n\nBunu sen yapmadıysan bu e-postayı yok say.\n\nZindan"
+    }
   }
 }

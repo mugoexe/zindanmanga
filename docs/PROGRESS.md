@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 1. Sıradaki blok: D (kimlik doğrulama)
+Aktif faz: 1. Sıradaki blok: E (profil ve yetki)
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -8,6 +8,7 @@ Aktif faz: 1. Sıradaki blok: D (kimlik doğrulama)
 - Faz 1 Blok A: Next.js 16, Tailwind 4, shadcn/ui, ESLint, Prettier, Vitest, Playwright, CI’da gerçek kontroller.
 - Faz 1 Blok B: renk ve yazı tipi tokenları (açık/koyu), temel bileşenler, header, footer, mobil menü, “yakında” sayfaları, /bilesenler örnek sayfası (yalnızca geliştirmede).
 - Faz 1 Blok C: Prisma 7, kullanıcı/profil/rol ve Auth.js tabloları, ilk migrasyon, örnek kullanıcılar, `src/lib/db.ts`, argon2 yardımcıları, veritabanı testleri (CI’da PostgreSQL ile).
+- Faz 1 Blok D: Better Auth ile kayıt, giriş, çıkış, e-posta doğrulama, şifre sıfırlama, Google (anahtar girilince görünür), Redis deneme sınırı, kayıtta Turnstile.
 
 ## Alınan kararlar
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
@@ -28,8 +29,13 @@ Aktif faz: 1. Sıradaki blok: D (kimlik doğrulama)
 - Prisma 7.10.1’e sabit: npm’de `prisma` paketinin “latest” etiketi 8’in aday sürümünü gösteriyor. İstemci src/generated/prisma içine üretilir, commit edilmez.
 - Her kullanıcının tek rolü var. E-posta ve kullanıcı adı citext (harf büyüklüğü ayrılmaz). Kullanıcı adı 3-20 karakter, yalnızca İngilizce harf, rakam ve alt çizgi.
 - Doğum tarihi tutulmaz, yalnızca 18 yaş onayının zamanı (`adultConfirmedAt`).
-- Ad ve görsel Profile’da durur. Blok D’de Auth.js bağdaştırıcısının createUser’ı, Google’dan gelen ad ve görseli Profile’a yazacak şekilde uyarlanmalı.
+- Auth.js yerine Better Auth (kullanıcı onayı): Auth.js bakım modunda ve şifreli girişte veritabanı oturumunu desteklemiyor. Yapılandırma src/lib/auth.ts, sunucuda oturum `getSession()` (src/lib/session.ts).
+- Görünen ad ve görsel User’da (`name`, `image`). `/update-user` ucu kapalı, hesap ayarları Blok E’de kendi doğrulamasıyla gelecek.
+- Oturum yalnızca ACTIVE ve silinmemiş kullanıcıya açılır. Hesap askıya alınınca var olan oturumlar da silinmeli (Blok E / moderasyon).
+- E-postalar geliştirmede `pnpm dev` konsoluna yazılır. `NODE_ENV=production` iken (pnpm build dahil) EMAIL_SMTP_URL ve EMAIL_FROM zorunlu.
 
 ## Açık sorunlar
+- Yayına çıkarken: ters vekil `x-forwarded-for` başlığını gerçek istemci IP’siyle ezmeli, yoksa IP bazlı deneme sınırı aşılabilir. Turnstile, Google ve SMTP için gerçek anahtarlar gerekir (şu an Cloudflare test anahtarları).
+- Kayıt formunda kullanım koşulları ve KVKK aydınlatma bağlantısı yok, metinler hazır olunca eklenecek (yayından önce zorunlu).
 - shvazar.com’da iletişim bilgisi yok, http’den https’e otomatik yönlendirme kapalı.
 - Faz 0 Blok A (alan adı, marka sorgusu, politikalar) ve Blok D (wireframe) bekliyor.

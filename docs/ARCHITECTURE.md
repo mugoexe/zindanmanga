@@ -39,7 +39,7 @@ Dış servisler: ödeme (iyzico/PayTR) · e-posta · kargo · Sentry · arama (M
 | Veritabanı | PostgreSQL + Prisma |
 | Cache ve kuyruk | Redis + BullMQ |
 | Depolama | Cloudflare R2 veya S3 uyumlu (yerelde SeaweedFS) |
-| Kimlik | Auth.js + argon2 |
+| Kimlik | Better Auth + argon2 |
 | Doğrulama | Zod |
 | Ödeme | iyzico veya PayTR |
 | Arama | PostgreSQL full-text + trigram, sonra gerekirse Meilisearch |
@@ -111,8 +111,9 @@ zindanmanga/
 ## 6. Veri modeli (özet)
 
 ```
-User(id, email, passwordHash, username, role, ageGate, status, createdAt, deletedAt)
-Profile(userId, displayName, bio, avatarUrl, socialLinks)
+User(id, email, username, name, image, role, adultConfirmedAt, status, createdAt, deletedAt)
+Account(userId, providerId, accountId, password)   Session(userId, token, expiresAt, ipAddress, userAgent)
+Profile(userId, bio, socialLinks)
 Work(id, authorId, type[NOVEL|WEBTOON|MANHUA|MANGA], title, slug, synopsis,
      coverUrl, ageRating, status, language, isOriginalConfirmed, publishedAt)
 WorkCoAuthor(workId, userId, role)

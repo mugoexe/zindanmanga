@@ -22,11 +22,11 @@
 - [x] `lib/db.ts` tekil istemci
 
 ## Blok D: Kimlik doğrulama
-- [ ] Kayıt, giriş, çıkış (e-posta + şifre, argon2)
-- [ ] E-posta doğrulama ve şifre sıfırlama (geliştirmede e-posta konsola yazılabilir)
-- [ ] Google ile giriş
-- [ ] Redis tabanlı rate limit (giriş ve kayıt)
-- [ ] Turnstile (bot koruması) kayıt formunda
+- [x] Kayıt, giriş, çıkış (e-posta + şifre, argon2)
+- [x] E-posta doğrulama ve şifre sıfırlama (geliştirmede e-posta konsola yazılabilir)
+- [x] Google ile giriş
+- [x] Redis tabanlı rate limit (giriş ve kayıt)
+- [x] Turnstile (bot koruması) kayıt formunda
 
 ## Blok E: Profil ve yetki
 - [ ] Profil sayfası ve hesap ayarları (ad, bio, avatar)

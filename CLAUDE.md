@@ -16,7 +16,7 @@ Mimari: docs/ARCHITECTURE.md (yalnızca gerekirse oku). Fazlar: phases/*/TODO.md
 
 ## Teknoloji (değiştirmeden önce sor)
 Next.js (App Router) + TypeScript (strict), Tailwind + shadcn/ui, PostgreSQL + Prisma, Redis + BullMQ,
-Auth.js + argon2, Zod, Vitest + Playwright, R2/S3 uyumlu depolama, iyzico veya PayTR (ödeme).
+Better Auth + argon2, Zod, Vitest + Playwright, R2/S3 uyumlu depolama, iyzico veya PayTR (ödeme).
 
 ## Kod kuralları
 - TypeScript strict, `any` yok. Her girdi (API ve form) Zod ile doğrulanır.
@@ -41,7 +41,7 @@ Auth.js + argon2, Zod, Vitest + Playwright, R2/S3 uyumlu depolama, iyzico veya P
 - `pnpm test`: birim (tests/unit). `pnpm test:e2e`: Playwright (tests/e2e, derlemeyi de yapar)
 - Bileşen ekleme: `npx shadcn@latest add <ad>`
 - `pnpm db:migrate` (şema değişince, `--name <ad>` ile), `db:seed` (örnek kullanıcılar), `db:studio`, canlıda `db:deploy`
-- `pnpm test:db`: veritabanı testleri (tests/integration, `TEST_DATABASE_URL`, servisler açık olmalı)
+- `pnpm test:db`: veritabanı testleri (tests/integration, `TEST_DATABASE_URL` ve `TEST_REDIS_URL`, servisler açık olmalı)
 - Next.js 16 API’leri eski sürümlerden farklı, emin değilsen node_modules/next/dist/docs içine bak.
 
 ## Compact talimatı

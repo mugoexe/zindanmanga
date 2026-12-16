@@ -1,0 +1,35 @@
+import { z } from "zod";
+
+const optional = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined);
+
+const schema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]),
+    REDIS_URL: z.url(),
+    AUTH_SECRET: z.string().min(32),
+    AUTH_URL: z.url(),
+    GOOGLE_CLIENT_ID: optional,
+    GOOGLE_CLIENT_SECRET: optional,
+    EMAIL_SMTP_URL: optional,
+    EMAIL_FROM: optional,
+    TURNSTILE_SITE_KEY: z.string().min(1),
+    TURNSTILE_SECRET_KEY: z.string().min(1),
+  })
+  // Geliştirmede e-postalar konsola yazılır, canlıda gerçekten gitmeli.
+  .refine(
+    (env) =>
+      env.NODE_ENV !== "production" || (env.EMAIL_SMTP_URL && env.EMAIL_FROM),
+    { path: ["EMAIL_SMTP_URL"], error: "Canlıda EMAIL_FROM ile zorunlu" },
+  );
+
+const result = schema.safeParse(process.env);
+if (!result.success) {
+  const keys = result.error.issues.map((issue) => issue.path.join("."));
+  // Yalnızca ad yazılır, değer asla.
+  throw new Error(`Eksik veya hatalı ortam değişkeni: ${keys.join(", ")}`);
+}
+
+export const env = result.data;
