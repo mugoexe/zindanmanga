@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { CommentSection } from "@/components/comments/comment-section";
+import { FollowControl } from "@/components/follow/follow-control";
 import { LibraryControl } from "@/components/library/library-control";
 import { RatingSection } from "@/components/rating/rating-section";
 import { RatingSummary } from "@/components/rating/rating-summary";
@@ -147,6 +148,13 @@ export default async function WorkPage(props: Props) {
             <Suspense fallback={<Skeleton className="h-12 w-48" />}>
               <LibraryControl workId={work.id} slug={work.slug} />
             </Suspense>
+            <Suspense fallback={<Skeleton className="h-12 w-32" />}>
+              <FollowControl
+                target={{ kind: "work", id: work.id }}
+                ownerId={author.id}
+                path={`/eser/${work.slug}`}
+              />
+            </Suspense>
           </div>
           {work.synopsis && (
             <p className="mt-8 max-w-prose text-lg leading-relaxed wrap-break-word whitespace-pre-line">
@@ -196,15 +204,18 @@ export default async function WorkPage(props: Props) {
             searchParams={props.searchParams}
           />
         </Suspense>
-        <Suspense fallback={<Skeleton className="h-64" />}>
-          <CommentSection
-            workId={work.id}
-            chapterId={null}
-            authorId={author.id}
-            path={`/eser/${work.slug}`}
-            searchParams={props.searchParams}
-          />
-        </Suspense>
+        {/* Çapa beklemenin dışında durur ki bağlantı hemen yerini bulsun. */}
+        <div id="yorumlar" className="scroll-mt-20">
+          <Suspense fallback={<Skeleton className="h-64" />}>
+            <CommentSection
+              workId={work.id}
+              chapterId={null}
+              authorId={author.id}
+              path={`/eser/${work.slug}`}
+              searchParams={props.searchParams}
+            />
+          </Suspense>
+        </div>
       </div>
     </article>
   );

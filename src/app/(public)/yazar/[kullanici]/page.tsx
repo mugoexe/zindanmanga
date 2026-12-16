@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { z } from "zod";
 import { Avatar } from "@/components/account/avatar";
+import { FollowControl } from "@/components/follow/follow-control";
 import { ButtonLink } from "@/components/ui/button-link";
 import { WorkCard, WorkGrid } from "@/components/work/work-grid";
 import { getCurrentUser } from "@/lib/session";
 import tr from "@/messages/tr.json";
+import { countFollowers } from "@/server/follows";
 import { getPublicProfile } from "@/server/profile";
 import { listAuthorWorks } from "@/server/public-works";
 
@@ -44,6 +46,7 @@ export default async function ProfilePage(props: Props) {
   const links = user.profile?.links ?? [];
   const cursor = z.uuid().safeParse((await props.searchParams).imlec).data;
   // 18 yaş ve üstü eser, yaşını onaylamayana listede de görünmez.
+  const followers = await countFollowers(user.id);
   const { items, nextCursor } = await listAuthorWorks(
     user.id,
     Boolean(viewer?.adultConfirmedAt),
@@ -64,12 +67,25 @@ export default async function ProfilePage(props: Props) {
               joinedFormat.format(user.createdAt),
             )}
           </p>
+          {followers > 0 && (
+            <p className="mt-1 text-muted-foreground">
+              {tr.follow.count.replace(
+                "{count}",
+                followers.toLocaleString("tr-TR"),
+              )}
+            </p>
+          )}
         </div>
         {viewer?.id === user.id && (
           <ButtonLink href="/hesap" variant="outline">
             {tr.profile.edit}
           </ButtonLink>
         )}
+        <FollowControl
+          target={{ kind: "author", id: user.id }}
+          ownerId={user.id}
+          path={`/yazar/${user.username}`}
+        />
       </header>
       <p className="mt-8 max-w-prose text-lg break-words whitespace-pre-line">
         {user.profile?.bio ?? (

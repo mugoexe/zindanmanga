@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 3. Sıradaki blok: C (takip ve bildirimler). Faz 2 bitti.
+Aktif faz: 3. Sıradaki blok: D (keşfet ve arama). Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -20,8 +20,12 @@ Aktif faz: 3. Sıradaki blok: C (takip ve bildirimler). Faz 2 bitti.
 - Faz 2 Blok G: yazar sayfasında eserler, görüntülenme sayımı, stüdyo özeti, uçtan uca kabul senaryosu.
 - Faz 3 Blok A: eser ve bölüm yorumları, tek seviye yanıt, düzenleme, silme, spoiler, beğeni, hız ve tekrar sınırı.
 - Faz 3 Blok B: 1-5 puan, isteğe bağlı inceleme, önbellekli ortalama.
+- Faz 3 Blok C: yazar ve eser takibi, site içi bildirimler, günlük e-posta özeti, bildirim ayarları.
 
 ## Alınan kararlar
+- Bildirimler (src/server/notifications.ts): olay başına kişiye tek satır (`userId` + `key` tekil), işler güvenle yinelenir. Yeni bölümü worker duyurur: `Chapter.announcedAt` boş ve yayında olanlar. Bir bölüm yalnızca bir kez duyurulur, aynı anda çıkanlar tek bildirimdir. 90 günden eskiler silinir.
+- E-posta özeti (src/server/digest.ts) baştan kapalıdır. Akşam 18.00’den sonra günde en fazla bir kez, yalnızca yeni ve okunmamış bildirim varsa gider. Kişi adları e-postaya yazılmaz (reklam amaçlı adlar). Kapatma bağlantısı giriş istemez, imzalıdır, GET ile kapatmaz.
+- `#yorumlar` ile açılan okuma sayfası kalınan yeri değiştirmez.
 - Puan (src/server/ratings.ts): kişi başına bir tane, yazar kendi eserine veremez, en az bir bölüm açmış olmak gerekir. Ortalama 3 puandan sonra görünür ve `ratingTag` ile önbellektedir. Puana göre sıralama (Blok D) için ayrıca saklanan bir ortalama gerekecek.
 - Yorumlar (src/server/comments.ts) onaysız yayımlanır, düz metindir, bağlantılar tıklanmaz. Yanıtı olan yorum silinince metni boşaltılır, yeri kalır. Tek yorumun adresi `?yorum=<kimlik>#yorumlar` (bildirimler bunu kullanabilir).
 - Prisma iç içe `take` bütün satırları çeker, `_count` bütün tabloyu tarar. Büyüyecek tablolarda ayrı ve sınırlı sorgu yazılmalı (örnek: comments.ts içindeki findReplies).

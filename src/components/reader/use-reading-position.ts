@@ -64,6 +64,9 @@ export function useReadingPosition(
     const text = ref.current;
     if (!text) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // Yoruma giden bağlantı (#yorumlar) okuru sona atlatır. Kaldığı yere
+    // kendisi dönene dek yeri değişmez.
+    let skipAfter = location.hash ? (position.current ?? readInitial()) : null;
 
     const flush = () => {
       if (!timer) return;
@@ -76,8 +79,10 @@ export function useReadingPosition(
       // gelen kaydırma olayı kalınan yeri bozmasın.
       if (text.getClientRects().length === 0) return;
       const now = toPosition(scrollY, measure(text));
-      position.current = now;
       setPercent(Math.round(now / 10));
+      if (skipAfter !== null && now > skipAfter) return;
+      skipAfter = null;
+      position.current = now;
       clearTimeout(timer);
       timer = setTimeout(flush, SAVE_DELAY);
     };
@@ -92,7 +97,7 @@ export function useReadingPosition(
       const top = toScroll(target, measure(text));
       // Tarayıcı yeri zaten geri getirdiyse (yenileme, geri tuşu) dokunulmaz.
       const isThere = Math.abs(top - scrollY) < innerHeight / 4;
-      if (target > STARTED && target < FINISHED && !isThere) {
+      if (!location.hash && target > STARTED && target < FINISHED && !isThere) {
         scrollTo({ top });
         notifyResume();
       }

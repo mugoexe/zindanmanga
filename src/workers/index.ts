@@ -5,6 +5,11 @@ import { log, routeConsoleToLog } from "@/lib/log";
 import { internalToken } from "@/lib/security/internal-token";
 import { redis } from "@/lib/redis";
 import { publishDueChapters } from "@/server/chapters";
+import { sendDigests } from "@/server/digest";
+import {
+  announceChapters,
+  deleteOldNotifications,
+} from "@/server/notifications";
 import { flushViews } from "@/server/views";
 import { flushAllProgress } from "@/server/progress-buffer";
 
@@ -55,10 +60,31 @@ async function flushViewsDue(): Promise<void> {
   if (count > 0) log.info("views.flushed", { count });
 }
 
-const JOBS: Record<string, () => Promise<void>> = {
-  [PUBLISH_DUE]: publishDue,
-  [FLUSH_PROGRESS]: flushDue,
-  [FLUSH_VIEWS]: flushViewsDue,
+async function announceDue(): Promise<void> {
+  const count = await announceChapters();
+  if (count > 0) log.info("notification.chapters_announced", { count });
+}
+
+async function digestDue(): Promise<void> {
+  const count = await sendDigests(new Date());
+  if (count > 0) log.info("notification.digests_sent", { count });
+}
+
+async function cleanNotifications(): Promise<void> {
+  const count = await deleteOldNotifications(new Date());
+  if (count > 0) log.info("notification.old_deleted", { count });
+}
+
+const HALF_MINUTE = 30_000;
+const DAY = 24 * 60 * 60 * 1000;
+
+const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
+  [PUBLISH_DUE]: { run: publishDue, every: HALF_MINUTE },
+  [FLUSH_PROGRESS]: { run: flushDue, every: HALF_MINUTE },
+  [FLUSH_VIEWS]: { run: flushViewsDue, every: HALF_MINUTE },
+  "announce-chapters": { run: announceDue, every: HALF_MINUTE },
+  "send-digests": { run: digestDue, every: HALF_MINUTE },
+  "clean-notifications": { run: cleanNotifications, every: DAY },
 };
 
 const queue = new Queue(QUEUE, { connection });
@@ -67,7 +93,7 @@ const worker = new Worker(
   async ({ name }) => {
     const job = JOBS[name];
     if (!job) throw new Error(`Bilinmeyen iş: ${name}`);
-    await job();
+    await job.run();
   },
   { connection },
 );
@@ -78,10 +104,10 @@ worker.on("failed", (job, error) =>
   log.error("job.failed", { job: job?.name, error }),
 );
 
-for (const name of Object.keys(JOBS)) {
+for (const [name, { every }] of Object.entries(JOBS)) {
   await queue.upsertJobScheduler(
     name,
-    { every: 30_000 },
+    { every },
     { name, opts: { removeOnComplete: true, removeOnFail: 100 } },
   );
 }

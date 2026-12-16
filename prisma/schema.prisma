@@ -46,15 +46,20 @@ model User {
   updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
   deletedAt        DateTime?  @db.Timestamptz(3)
 
-  profile   Profile?
-  accounts  Account[]
-  sessions  Session[]
-  works     Work[]
-  library   LibraryItem[]
-  progress  ReadingProgress[]
-  comments  Comment[]
-  reactions Reaction[]
-  ratings   Rating[]
+  profile              Profile?
+  accounts             Account[]
+  sessions             Session[]
+  works                Work[]
+  library              LibraryItem[]
+  progress             ReadingProgress[]
+  comments             Comment[]
+  reactions            Reaction[]
+  ratings              Rating[]
+  follows              Follow[]              @relation("Follower")
+  followers            Follow[]              @relation("FollowedAuthor")
+  notifications        Notification[]        @relation("Recipient")
+  caused               Notification[]        @relation("Actor")
+  notificationSettings NotificationSettings?
 }
 
 model Profile {
@@ -191,15 +196,17 @@ model Work {
 
   // Restrict: eseri olan kullanıcı satırı kazara silinip okurların kütüphanesini
   // boşaltmasın. Hesap silmede eserlere ne olacağı Faz 4'te açıkça yazılır.
-  author   User              @relation(fields: [authorId], references: [id], onDelete: Restrict)
-  genre    Genre             @relation(fields: [genreSlug], references: [slug], onDelete: Restrict)
-  tags     WorkTag[]
-  chapters Chapter[]
-  library  LibraryItem[]
-  progress ReadingProgress[]
-  views    ChapterView[]
-  comments Comment[]
-  ratings  Rating[]
+  author        User              @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  genre         Genre             @relation(fields: [genreSlug], references: [slug], onDelete: Restrict)
+  tags          WorkTag[]
+  chapters      Chapter[]
+  library       LibraryItem[]
+  progress      ReadingProgress[]
+  views         ChapterView[]
+  comments      Comment[]
+  ratings       Rating[]
+  followers     Follow[]
+  notifications Notification[]
 
   @@index([authorId, updatedAt])
   @@index([status, publishedAt])
@@ -241,19 +248,23 @@ model Chapter {
   createdAt   DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
   deletedAt   DateTime?     @db.Timestamptz(3)
+  // Takipçilere haber verildiği an. Bir bölüm yalnızca bir kez duyurulur.
+  announcedAt DateTime?     @db.Timestamptz(3)
 
-  work     Work              @relation(fields: [workId], references: [id], onDelete: Cascade)
-  text     ChapterText?
-  versions ChapterVersion[]
-  progress ReadingProgress[]
-  views    ChapterView?
-  comments Comment[]
+  work          Work              @relation(fields: [workId], references: [id], onDelete: Cascade)
+  text          ChapterText?
+  versions      ChapterVersion[]
+  progress      ReadingProgress[]
+  views         ChapterView?
+  comments      Comment[]
+  notifications Notification[]
 
   // Silinen bölümün numarası yeniden kullanılabilir.
   @@unique([workId, number], where: { deletedAt: null })
   // ReadingProgress'in, bölümün o esere ait olduğunu denetlemesi için.
   @@unique([id, workId])
   @@index([status, publishAt])
+  @@index([workId], where: { announcedAt: null })
 }
 
 model ChapterText {
@@ -340,14 +351,15 @@ model Comment {
   editedAt  DateTime? @db.Timestamptz(3)
   deletedAt DateTime? @db.Timestamptz(3)
 
-  work      Work       @relation(fields: [workId], references: [id], onDelete: Cascade)
-  chapter   Chapter?   @relation(fields: [chapterId, workId], references: [id, workId], onDelete: Cascade)
+  work          Work           @relation(fields: [workId], references: [id], onDelete: Cascade)
+  chapter       Chapter?       @relation(fields: [chapterId, workId], references: [id, workId], onDelete: Cascade)
   // NoAction: yanıtı olan satır tek başına silinemez, eserle birlikte silinir.
-  parent    Comment?   @relation("Replies", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  replies   Comment[]  @relation("Replies")
+  parent        Comment?       @relation("Replies", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replies       Comment[]      @relation("Replies")
   // Restrict: hesap silmede yorumlara ne olacağı Faz 4'te açıkça yazılır.
-  user      User       @relation(fields: [userId], references: [id], onDelete: Restrict)
-  reactions Reaction[]
+  user          User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  reactions     Reaction[]
+  notifications Notification[]
 
   @@index([workId, chapterId, parentId, id])
   @@index([parentId, id])
@@ -385,4 +397,76 @@ model Rating {
 
   @@unique([userId, workId])
   @@index([workId, id])
+}
+
+/// Takip: ya bir yazar ya bir eser.
+model Follow {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  authorId  String?  @db.Uuid
+  workId    String?  @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user   User  @relation("Follower", fields: [userId], references: [id], onDelete: Cascade)
+  author User? @relation("FollowedAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  work   Work? @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, authorId])
+  @@unique([userId, workId])
+  @@index([authorId, id])
+  @@index([workId, id])
+}
+
+enum NotificationType {
+  NEW_CHAPTER
+  REPLY
+  FOLLOWER
+}
+
+/// Site içi bildirim. Metin saklanmaz, gösterilirken bağlı kayıtlardan kurulur.
+model Notification {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  // Neyin bildirimi olduğu. Aynı olay aynı kişiye ikinci kez yazılamaz.
+  key       String           @db.VarChar(80)
+  actorId   String?          @db.Uuid
+  workId    String?          @db.Uuid
+  chapterId String?          @db.Uuid
+  commentId String?          @db.Uuid
+  // Aynı anda çıkan bölüm sayısı.
+  count     Int              @default(1) @db.SmallInt
+  readAt    DateTime?        @db.Timestamptz(3)
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+
+  user    User     @relation("Recipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor   User?    @relation("Actor", fields: [actorId], references: [id], onDelete: Cascade)
+  work    Work?    @relation(fields: [workId], references: [id], onDelete: Cascade)
+  chapter Chapter? @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  comment Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([userId, id])
+  @@index([userId, readAt])
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([workId])
+  @@index([chapterId])
+  @@index([commentId])
+}
+
+/// Satır yoksa varsayılanlar geçerlidir. E-posta özeti isteyene açılır.
+model NotificationSettings {
+  userId        String   @id @db.Uuid
+  newChapter    Boolean  @default(true)
+  reply         Boolean  @default(true)
+  follower      Boolean  @default(true)
+  emailDigest   Boolean  @default(false)
+  // Son özet denemesi ve özetle gönderilmiş son bildirimin zamanı.
+  digestTriedAt DateTime @default(now()) @db.Timestamptz(3)
+  digestedUntil DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([digestTriedAt], where: { emailDigest: true })
 }

@@ -166,6 +166,15 @@
     "existing": {
       "subject": "Zindan'da zaten hesabın var",
       "text": "Merhaba,\n\nBu e-postayla yeni bir hesap açılmak istendi, ama zaten bir hesabın var. Şifreni unuttuysan buradan sıfırlayabilirsin:\n{url}\n\nBunu sen yapmadıysan bu e-postayı yok say.\n\nZindan"
+    },
+    "digest": {
+      "subject": "Zindan’da seni bekleyenler",
+      "text": "Merhaba,\n\nSon özetten bu yana okunmamış bildirimlerin:\n\n{items}\n\nHepsini gör:\n{url}\n\nBu özeti almak istemiyorsan buradan kapat:\n{off}\n\nZindan",
+      "chapter": "- {work}: {chapter}",
+      "chapters": "- {work}: {count} yeni bölüm",
+      "moreChapters": "- {count} eserde daha yeni bölüm var",
+      "replies": "- {count} yorum yanıtı",
+      "followers": "- {count} yeni takipçi"
     }
   },
   "account": {
@@ -597,5 +606,46 @@
       "review": "İnceleme en fazla 4000 karakter olabilir."
     },
     "repeated": "Aynı incelemeyi kısa süre önce başka bir esere yazdın."
+  },
+  "follow": {
+    "follow": "Takip et",
+    "unfollow": "Takibi bırak",
+    "workFollowed": "Yeni bölüm çıkınca haber vereceğiz",
+    "authorFollowed": "Yeni bölümleri çıkınca haber vereceğiz",
+    "unfollowed": "Takip bırakıldı",
+    "count": "{count} takipçi"
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "unread": "{count} okunmamış",
+    "new": "Yeni",
+    "markAll": "Hepsini okundu yap",
+    "settings": "Bildirim ayarları",
+    "empty": "Henüz bildirimin yok.",
+    "emptyLead": "Bir eseri veya yazarı takip et, yeni bölüm çıkınca haberin olsun.",
+    "more": "Daha eski bildirimler",
+    "newest": "En yeni bildirimler",
+    "chapter": "{work}: {chapter} yayımlandı",
+    "chapters": "{work}: {count} yeni bölüm yayımlandı",
+    "reply": "{name} yorumuna yanıt verdi: {work}",
+    "follower": "{name} seni takip etmeye başladı",
+    "tab": "Bildirimler",
+    "site": "Sitede",
+    "siteLead": "Üst menüdeki zilde görünür.",
+    "email": "E-postayla",
+    "emailLead": "Okunmamış bildirimin varsa akşam 18.00’den sonra, günde en fazla bir e-posta göndeririz.",
+    "newChapter": "Takip ettiklerimden yeni bölüm",
+    "replySetting": "Yorumuma yanıt",
+    "followerSetting": "Yeni takipçi",
+    "emailDigest": "Günlük özet gönder",
+    "off": {
+      "title": "E-posta özetini kapat",
+      "lead": "Günlük bildirim özeti artık e-postana gelmez. Sitedeki bildirimler açık kalır.",
+      "button": "Özeti kapat",
+      "done": "Özet kapatıldı",
+      "doneLead": "Fikrini değiştirirsen hesap ayarlarından yeniden açabilirsin.",
+      "invalid": "Bağlantı geçersiz",
+      "invalidLead": "E-posta özetini hesap ayarlarından kapatabilirsin."
+    }
   }
 }
