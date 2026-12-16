@@ -5,10 +5,10 @@
 **Tasarruf notu:** Her blok ayrı oturum. Blok bitince `/clear`.
 
 ## Blok A: Proje kurulumu
-- [ ] Next.js (App Router) + TypeScript strict + Tailwind + shadcn/ui
-- [ ] ESLint, Prettier, Vitest, Playwright iskeleti
-- [ ] `src/` klasör yapısını ARCHITECTURE.md bölüm 3’e göre aç
-- [ ] CLAUDE.md’deki “Komutlar” bölümünü gerçek komutlarla doldur
+- [x] Next.js (App Router) + TypeScript strict + Tailwind + shadcn/ui
+- [x] ESLint, Prettier, Vitest, Playwright iskeleti
+- [x] `src/` klasör yapısını ARCHITECTURE.md bölüm 3’e göre aç
+- [x] CLAUDE.md’deki “Komutlar” bölümünü gerçek komutlarla doldur
 
 ## Blok B: Tasarım sistemi
 - [ ] Renk ve tipografi tokenları (açık/koyu tema, referans: reference/evren-mvp.html)

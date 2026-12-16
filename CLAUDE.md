@@ -35,7 +35,13 @@ Auth.js + argon2, Zod, Vitest + Playwright, R2/S3 uyumlu depolama, iyzico veya P
 - Telifli karakter ürünü satan özellik yazma. Mağaza özgün eser ürünleri içindir.
 
 ## Komutlar
-Faz 1’de proje kurulunca Claude bu bölümü gerçek komutlarla doldurur (dev, build, test, lint, db migrate).
+- `pnpm services:up` / `services:down`: PostgreSQL, Redis, depolama
+- `pnpm dev`: geliştirme sunucusu (localhost:3000). `pnpm build`, `pnpm start`: üretim
+- `pnpm lint`, `pnpm typecheck`, `pnpm format` (denetim: `format:check`)
+- `pnpm test`: birim (tests/unit). `pnpm test:e2e`: Playwright (tests/e2e, derlemeyi de yapar)
+- Bileşen ekleme: `npx shadcn@latest add <ad>`
+- Veritabanı komutları Faz 1 Blok C’de eklenecek.
+- Next.js 16 API’leri eski sürümlerden farklı, emin değilsen node_modules/next/dist/docs içine bak.
 
 ## Compact talimatı
 /compact yaparken şunları koru: aktif faz ve blok, biten ve kalan TODO maddeleri, açık hatalar, alınan kararlar.
