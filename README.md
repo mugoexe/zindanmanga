@@ -12,7 +12,10 @@ corepack enable pnpm
 pnpm install
 cp .env.example .env
 pnpm services:up
+pnpm dev
 ```
+
+Site: `http://localhost:3000`
 
 | Servis | Adres |
 |---|---|
@@ -22,7 +25,7 @@ pnpm services:up
 
 Yerel kullanıcı adı ve şifreler `.env` içindedir. Durum: `pnpm services:status`. Durdurma: `pnpm services:down` (veriler silinmez).
 
-Web uygulaması Faz 1 Blok A’da eklenecek.
+Uçtan uca testler için bir kez `pnpm exec playwright install chromium` çalıştır, sonra `pnpm test:e2e`. Tüm komutlar `CLAUDE.md` içindedir.
 
 ## Dal kuralı
 
