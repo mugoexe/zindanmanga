@@ -1,7 +1,21 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./src/lib/security/headers";
+
+const sentryDsn = process.env.SENTRY_DSN;
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
+  // Sentry adresi tarayıcı koduna ve CSP'ye derlerken yazılır.
+  env: { NEXT_PUBLIC_SENTRY_DSN: sentryDsn ?? "" },
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: securityHeaders({
+        dev: process.env.NODE_ENV === "development",
+        sentryDsn,
+      }),
+    },
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

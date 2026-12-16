@@ -6,6 +6,7 @@ import { captcha, username } from "better-auth/plugins";
 import { Role, UserStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { log } from "@/lib/log";
 import { sendMail } from "@/lib/mail";
 import { hashPassword, verifyPassword } from "@/lib/security/password";
 import {
@@ -67,8 +68,12 @@ export const auth = betterAuth({
   secret: env.AUTH_SECRET,
   database: prismaAdapter(db, { provider: "postgresql", transaction: true }),
   telemetry: { enabled: false },
+  logger: {
+    log: (level, message, ...details) =>
+      log[level]("auth", { message, details }),
+  },
 
-  // Hesap ayarları Blok E'de kendi doğrulamasıyla gelecek. Kullanıcı adıyla
+  // Profil src/server/profile.ts üzerinden değişir. Kullanıcı adıyla
   // giriş, hesap bazlı deneme sınırını aşmasın diye kapalı.
   disabledPaths: [
     "/update-user",
@@ -237,7 +242,9 @@ export const auth = betterAuth({
     // E-posta gönderimi beklenmez: yanıt süresi hesabın varlığını belli etmez.
     backgroundTasks: {
       handler: (task) => {
-        task.catch((error: unknown) => console.error("[arka plan]", error));
+        task.catch((error: unknown) =>
+          log.error("auth.background_failed", { error }),
+        );
       },
     },
   },

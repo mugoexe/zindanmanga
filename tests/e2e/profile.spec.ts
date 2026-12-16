@@ -141,7 +141,7 @@ test("admin sayfası yalnızca admine açılır", async ({ page, browser }) => {
   ];
   await page.goto("/admin");
   await fillSignIn(page, reader.email);
-  await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+  await expect(page.getByText("Sayfa bulunamadı")).toBeVisible();
   const denied = await (await page.goto("/admin"))?.text();
   expect(denied).toContain("noindex");
   expect(denied).not.toContain("Yönetim araçları");

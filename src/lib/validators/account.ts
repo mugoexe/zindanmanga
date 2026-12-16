@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { signUpSchema } from "@/lib/validators/auth";
+import { PASSWORD_MAX, signUpSchema } from "@/lib/validators/auth";
 import tr from "@/messages/tr.json";
 
 const t = tr.account.validation;
@@ -53,4 +53,8 @@ export const usernameSchema = signUpSchema.pick({ username: true });
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, tr.auth.validation.passwordRequired),
   password: signUpSchema.shape.password,
+});
+
+export const closeAccountSchema = z.strictObject({
+  password: z.string().min(1).max(PASSWORD_MAX),
 });
