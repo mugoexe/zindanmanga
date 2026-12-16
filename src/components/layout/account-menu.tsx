@@ -1,5 +1,6 @@
 import { GuestProgressSync } from "@/components/library/guest-progress-sync";
 import { UserMenu } from "@/components/layout/user-menu";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Role } from "@/generated/prisma/enums";
 import { getCurrentUser } from "@/lib/session";
@@ -18,6 +19,7 @@ export async function AccountMenu() {
   return (
     <>
       <GuestProgressSync />
+      <NotificationBell user={user} />
       <UserMenu
         name={user.name}
         email={user.email}

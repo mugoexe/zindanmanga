@@ -102,7 +102,7 @@ export default async function ReaderPage(props: Props) {
             previous={chapter.previous}
             next={next}
           />
-          <div className="mt-16">
+          <div id="yorumlar" className="mt-16 scroll-mt-20">
             <Suspense fallback={<Skeleton className="h-64" />}>
               <CommentSection
                 workId={work.id}

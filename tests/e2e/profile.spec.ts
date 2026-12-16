@@ -63,7 +63,7 @@ test("profil düzenlenir, herkese açık sayfada görünür", async ({
     "Işık Çağrı",
   );
   await expect(main.getByText("<b>ikinci</b>")).toBeVisible();
-  await expect(main.getByRole("link")).toHaveAttribute(
+  await expect(main.getByRole("link", { name: "ornek.com" })).toHaveAttribute(
     "rel",
     /nofollow.*noopener/,
   );

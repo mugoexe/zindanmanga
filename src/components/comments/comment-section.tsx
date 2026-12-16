@@ -62,7 +62,7 @@ export async function CommentSection({
   );
 
   return (
-    <section id="yorumlar" className="scroll-mt-20">
+    <section>
       <h2 className="text-2xl font-semibold tracking-tight">{t.title}</h2>
       {count > 0 && (
         <p className="mt-1 text-sm text-muted-foreground">

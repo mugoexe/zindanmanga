@@ -14,10 +14,10 @@
 - [x] Ortalama puanı eser sayfasında göster (cache’li)
 
 ## Blok C: Takip ve bildirimler
-- [ ] `Follow` (yazar ve eser), `Notification`
-- [ ] Yeni bölüm, yorum yanıtı, yeni takipçi bildirimleri (site içi)
-- [ ] E-posta özeti (BullMQ ile, kullanıcı ayarıyla kapatılabilir)
-- [ ] Bildirim ayarları sayfası
+- [x] `Follow` (yazar ve eser), `Notification`
+- [x] Yeni bölüm, yorum yanıtı, yeni takipçi bildirimleri (site içi)
+- [x] E-posta özeti (BullMQ ile, kullanıcı ayarıyla kapatılabilir)
+- [x] Bildirim ayarları sayfası
 
 ## Blok D: Keşfet ve arama
 - [ ] Filtreler: tür, etiket, durum, bölüm sayısı, yaş sınıfı
@@ -36,7 +36,7 @@
 - [ ] Profil sayfasında etkinlik özeti
 
 ## Kabul kriterleri
-- [ ] Yeni bölüm yayınlanınca takipçiye bildirim gidiyor
+- [x] Yeni bölüm yayınlanınca takipçiye bildirim gidiyor
 - [ ] Filtre + arama + sıralama 1000 eserlik test verisinde hızlı (liste sorgusu p95 < 300 ms)
 - [x] Yorum ve puanlarda kullanıcı başına kuralları ihlal etmek mümkün değil
 - [ ] N+1 sorgu yok (Prisma log ile kontrol)

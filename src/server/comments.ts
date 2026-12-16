@@ -9,6 +9,7 @@ import {
   type CommentInput,
   type CommentTarget,
 } from "@/lib/validators/comment";
+import { notifyReply } from "@/server/notifications";
 import { visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
 
@@ -264,7 +265,14 @@ async function findPlace(user: Reader, { kind, id }: CommentTarget) {
       where: { id, ...visibleWork(user) },
       select: { id: true },
     });
-    return work && { workId: work.id, chapterId: null, parentId: null };
+    return (
+      work && {
+        workId: work.id,
+        chapterId: null,
+        parentId: null,
+        parentUserId: null,
+      }
+    );
   }
   if (kind === "chapter") {
     const chapter = await db.chapter.findFirst({
@@ -276,19 +284,21 @@ async function findPlace(user: Reader, { kind, id }: CommentTarget) {
         workId: chapter.workId,
         chapterId: chapter.id,
         parentId: null,
+        parentUserId: null,
       }
     );
   }
   const parent = await db.comment.findFirst({
     // Yanıta yanıt yazılmaz.
     where: { id, parentId: null, ...reachable(user) },
-    select: { id: true, workId: true, chapterId: true },
+    select: { id: true, workId: true, chapterId: true, userId: true },
   });
   return (
     parent && {
       workId: parent.workId,
       chapterId: parent.chapterId,
       parentId: parent.id,
+      parentUserId: parent.userId,
     }
   );
 }
@@ -318,8 +328,20 @@ export async function addComment(
   if (await isRepeated(user.id, body)) {
     return failure(409, "COMMENT_REPEATED");
   }
-  await db.comment.create({
-    data: { ...place, userId: user.id, body, isSpoiler },
+  const { parentUserId, ...data } = place;
+  await db.$transaction(async (tx) => {
+    const { id } = await tx.comment.create({
+      data: { ...data, userId: user.id, body, isSpoiler },
+      select: { id: true },
+    });
+    if (parentUserId) {
+      await notifyReply(tx, {
+        userId: parentUserId,
+        actorId: user.id,
+        commentId: id,
+        workId: data.workId,
+      });
+    }
   });
   return success;
 }
