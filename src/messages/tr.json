@@ -230,7 +230,9 @@
     "joined": "{date} tarihinde katıldı",
     "noBio": "Henüz bir biyografi yazmamış.",
     "links": "Bağlantılar",
-    "edit": "Profili düzenle"
+    "edit": "Profili düzenle",
+    "works": "Eserleri",
+    "moreWorks": "Daha fazla göster"
   },
   "admin": {
     "title": "Yönetim",
@@ -337,7 +339,15 @@
       "adultOnly": "Cinsel içerik uyarısı olan eser 18 yaş ve üstü olmalı.",
       "original": "Devam etmek için eserin özgün olduğunu onayla."
     },
-    "openPage": "Eser sayfasını aç"
+    "openPage": "Eser sayfasını aç",
+    "stats": {
+      "title": "Özet",
+      "works": "eser",
+      "chapters": "yayındaki bölüm",
+      "views": "görüntülenme",
+      "readers": "kütüphaneye ekleyen",
+      "hint": "Aynı okur bir bölümde günde bir kez sayılır, kendi ziyaretlerin sayılmaz. Bu sayıları yalnızca sen görürsün."
+    }
   },
   "chapter": {
     "title": "Bölümler",

@@ -6,12 +6,14 @@ import { AuthLink } from "@/components/auth/auth-link";
 import { ChapterList, NewChapter } from "@/components/studio/chapter-list";
 import { CoverForm } from "@/components/studio/cover-form";
 import { DeleteWork } from "@/components/studio/delete-work";
+import { StudioStats } from "@/components/studio/studio-stats";
 import { EditWorkForm } from "@/components/studio/work-form";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
 import tr from "@/messages/tr.json";
 import { listOwnChapters } from "@/server/chapters";
 import { requireUser } from "@/server/guards";
+import { getStudioStats } from "@/server/studio-stats";
 import { getOwnWork, listGenres } from "@/server/works";
 
 const t = tr.studio;
@@ -32,10 +34,11 @@ export default async function EditWorkPage({
     .positive()
     .max(1_000_000)
     .safeParse((await searchParams).once).data;
-  const [work, genres, chapters] = await Promise.all([
+  const [work, genres, chapters, stats] = await Promise.all([
     getOwnWork(user.id, id),
     listGenres(),
     listOwnChapters(user.id, id, before),
+    getStudioStats(user.id, id),
   ]);
   if (!work) notFound();
 
@@ -55,6 +58,15 @@ export default async function EditWorkPage({
         <p className="mt-4">
           <AuthLink href={`/eser/${work.slug}`}>{t.openPage}</AuthLink>
         </p>
+      )}
+      {work.publishedAt && (
+        <div className="mt-6">
+          <StudioStats
+            chapters={stats.chapters}
+            views={stats.views}
+            readers={stats.readers}
+          />
+        </div>
       )}
       <SettingsSection title={tr.chapter.title}>
         <div className="grid gap-6">

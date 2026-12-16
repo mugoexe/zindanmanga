@@ -5,6 +5,7 @@ import { log, routeConsoleToLog } from "@/lib/log";
 import { internalToken } from "@/lib/security/internal-token";
 import { redis } from "@/lib/redis";
 import { publishDueChapters } from "@/server/chapters";
+import { flushViews } from "@/server/views";
 import { flushAllProgress } from "@/server/progress-buffer";
 
 // Web sunucusundan ayrı süreç: `pnpm worker` (geliştirmede `pnpm worker:dev`).
@@ -14,6 +15,7 @@ import { flushAllProgress } from "@/server/progress-buffer";
 const QUEUE = "zindan";
 const PUBLISH_DUE = "publish-due";
 const FLUSH_PROGRESS = "flush-progress";
+const FLUSH_VIEWS = "flush-views";
 const connection = { url: env.REDIS_URL, maxRetriesPerRequest: null };
 
 if (env.NODE_ENV === "production") routeConsoleToLog();
@@ -48,9 +50,15 @@ async function flushDue(): Promise<void> {
   if (count > 0) log.info("progress.flushed", { count });
 }
 
+async function flushViewsDue(): Promise<void> {
+  const count = await flushViews();
+  if (count > 0) log.info("views.flushed", { count });
+}
+
 const JOBS: Record<string, () => Promise<void>> = {
   [PUBLISH_DUE]: publishDue,
   [FLUSH_PROGRESS]: flushDue,
+  [FLUSH_VIEWS]: flushViewsDue,
 };
 
 const queue = new Queue(QUEUE, { connection });

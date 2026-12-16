@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 2. Sıradaki blok: G (yazar sayfası ve stüdyo özeti)
+Aktif faz: 3. Sıradaki blok: A (yorumlar). Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -17,8 +17,10 @@ Aktif faz: 2. Sıradaki blok: G (yazar sayfası ve stüdyo özeti)
 - Faz 2 Blok D: eser sayfası (/eser/[slug]), bölüm listesi, yazar kutusu, paylaşım bilgileri, etiketli önbellek. /oku/[slug]/[bolum] şimdilik “yakında” sayfası.
 - Faz 2 Blok E: novel okuyucu (/oku), görünüm ayarları, ilerleme çubuğu, kaldığın yerden devam, yaş kapısı.
 - Faz 2 Blok F: kütüphane (/kutuphane), ekle/çıkar, bekleyen bölüm sayısı, misafir yerinin hesaba taşınması, ilerlemenin Redis üzerinden toplu aktarılması.
+- Faz 2 Blok G: yazar sayfasında eserler, görüntülenme sayımı, stüdyo özeti, uçtan uca kabul senaryosu.
 
 ## Alınan kararlar
+- Görüntülenme: aynı okur bölüm başına günde bir kez, yazarın kendisi sayılmaz. Okur izi yalnızca Redis’te, günlük özetle en fazla bir gün durur. Veritabanında yalnızca toplam var, sayıları yalnızca yazar görür.
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
 - İçerik politikası: yalnızca özgün veya izinli eserler.
 - Mağaza: ilk etapta kendi üretim, özgün ürünler. Lisanslı ürünler sonra.

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { z } from "zod";
+import { StudioStats } from "@/components/studio/studio-stats";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
-import { WorkCover } from "@/components/work/work-cover";
+import { WorkCard, WorkGrid } from "@/components/work/work-grid";
 import tr from "@/messages/tr.json";
 import { requireUser } from "@/server/guards";
+import { getStudioStats } from "@/server/studio-stats";
 import { listOwnWorks } from "@/server/works";
 
 const t = tr.studio;
@@ -18,7 +19,10 @@ export default async function StudioPage({
 }: PageProps<"/studyo">) {
   const user = await requireUser("/studyo");
   const cursor = z.uuid().safeParse((await searchParams).imlec).data;
-  const { items, nextCursor } = await listOwnWorks(user.id, cursor);
+  const [{ items, nextCursor }, stats] = await Promise.all([
+    listOwnWorks(user.id, cursor),
+    getStudioStats(user.id),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
@@ -40,35 +44,34 @@ export default async function StudioPage({
           </p>
         </div>
       )}
-      <ul className="mt-10 grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-5 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
-        {items.map(({ id, title, coverKey, status, genre, _count }) => (
-          <li key={id} className="min-w-0">
-            <Link
-              href={`/studyo/${id}`}
-              className="group block rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <WorkCover
+      {stats.works > 0 && (
+        <div className="mt-8">
+          <StudioStats {...stats} />
+        </div>
+      )}
+      {items.length > 0 && (
+        <div className="mt-10">
+          <WorkGrid>
+            {items.map(({ id, title, coverKey, status, genre, _count }) => (
+              <WorkCard
+                key={id}
+                href={`/studyo/${id}`}
                 title={title}
                 coverKey={coverKey}
-                sizes="(min-width: 640px) 200px, 50vw"
-              />
-              <span className="mt-3 line-clamp-2 font-semibold wrap-break-word underline-offset-4 group-hover:underline">
-                {title}
-              </span>
-            </Link>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {genre.name},{" "}
-              {tr.work.chapterCount.replace("{count}", String(_count.chapters))}
-            </p>
-            <Badge
-              variant={status === "PUBLISHED" ? "default" : "secondary"}
-              className="mt-2"
-            >
-              {tr.work.status[status]}
-            </Badge>
-          </li>
-        ))}
-      </ul>
+                genre={genre.name}
+                chapterCount={_count.chapters}
+              >
+                <Badge
+                  variant={status === "PUBLISHED" ? "default" : "secondary"}
+                  className="mt-2"
+                >
+                  {tr.work.status[status]}
+                </Badge>
+              </WorkCard>
+            ))}
+          </WorkGrid>
+        </div>
+      )}
       {nextCursor && (
         <ButtonLink
           href={`/studyo?imlec=${nextCursor}`}

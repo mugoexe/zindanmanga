@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { z } from "zod";
 import { Avatar } from "@/components/account/avatar";
 import { ButtonLink } from "@/components/ui/button-link";
+import { WorkCard, WorkGrid } from "@/components/work/work-grid";
 import { getCurrentUser } from "@/lib/session";
 import tr from "@/messages/tr.json";
 import { getPublicProfile } from "@/server/profile";
+import { listAuthorWorks } from "@/server/public-works";
 
 type Props = PageProps<"/yazar/[kullanici]">;
 
@@ -18,7 +21,7 @@ const joinedFormat = new Intl.DateTimeFormat("tr-TR", {
   timeZone: "Europe/Istanbul",
 });
 
-async function loadProfile({ params }: Props) {
+async function loadProfile({ params }: Pick<Props, "params">) {
   const { kullanici } = await params;
   if (!/^[A-Za-z0-9_]{3,20}$/.test(kullanici)) notFound();
   const username = kullanici.toLowerCase();
@@ -31,6 +34,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: `${user.name} (@${user.username})`,
     description: user.profile?.bio?.slice(0, 160),
+    alternates: { canonical: `/yazar/${user.username}` },
   };
 }
 
@@ -38,6 +42,13 @@ export default async function ProfilePage(props: Props) {
   const user = await loadProfile(props);
   const viewer = await getCurrentUser();
   const links = user.profile?.links ?? [];
+  const cursor = z.uuid().safeParse((await props.searchParams).imlec).data;
+  // 18 yaş ve üstü eser, yaşını onaylamayana listede de görünmez.
+  const { items, nextCursor } = await listAuthorWorks(
+    user.id,
+    Boolean(viewer?.adultConfirmedAt),
+    cursor,
+  );
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
@@ -82,6 +93,34 @@ export default async function ProfilePage(props: Props) {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {items.length > 0 && (
+        <section className="mt-12">
+          <h2 className="mb-6 text-2xl font-semibold tracking-tight">
+            {tr.profile.works}
+          </h2>
+          <WorkGrid>
+            {items.map(({ id, slug, title, coverKey, genre, _count }) => (
+              <WorkCard
+                key={id}
+                href={`/eser/${slug}`}
+                title={title}
+                coverKey={coverKey}
+                genre={genre.name}
+                chapterCount={_count.chapters}
+              />
+            ))}
+          </WorkGrid>
+          {nextCursor && (
+            <ButtonLink
+              href={`/yazar/${user.username}?imlec=${nextCursor}`}
+              variant="outline"
+              className="mt-10"
+            >
+              {tr.profile.moreWorks}
+            </ButtonLink>
+          )}
         </section>
       )}
     </article>

@@ -6,14 +6,22 @@ import { db } from "@/lib/db";
 // hiç değişmez, bu yüzden etiket adresten üretilir: "yok" cevabı da tazelenir.
 export const workTag = (slug: string) => `work:${slug}`;
 export const authorTag = (userId: string) => `author:${userId}`;
+/** Yazar sayfasındaki eser listesi. */
+export const authorWorksTag = (userId: string) => `author-works:${userId}`;
 
 // Sıradaki istek eski veriyi görmez: kaldırılan içerik hemen kaybolmalı.
 const NOW = { expire: 0 };
 
 /** Uyan eserlerin sayfalarını tazeler. Yalnızca sunucu işlemi ve API ucunda. */
 export async function expireWorks(where: Prisma.WorkWhereInput): Promise<void> {
-  const works = await db.work.findMany({ where, select: { slug: true } });
+  const works = await db.work.findMany({
+    where,
+    select: { slug: true, authorId: true },
+  });
   for (const { slug } of works) revalidateTag(workTag(slug), NOW);
+  for (const authorId of new Set(works.map((work) => work.authorId))) {
+    revalidateTag(authorWorksTag(authorId), NOW);
+  }
 }
 
 /** Yazarın adı, görseli veya hesabı değişince bütün eser sayfaları. */
