@@ -8,6 +8,15 @@ const formatter = new Intl.DateTimeFormat("tr-TR", {
   timeZone: TIME_ZONE,
 });
 
+const dateFormatter = new Intl.DateTimeFormat("tr-TR", {
+  dateStyle: "long",
+  timeZone: TIME_ZONE,
+});
+
+export function formatDate(date: Date): string {
+  return dateFormatter.format(date);
+}
+
 export function formatDateTime(date: Date): string {
   return formatter.format(date);
 }

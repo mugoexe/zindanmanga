@@ -1,0 +1,135 @@
+import { cacheLife, cacheTag } from "next/cache";
+import {
+  AgeRating,
+  ChapterStatus,
+  UserStatus,
+  WorkStatus,
+} from "@/generated/prisma/enums";
+import { db } from "@/lib/db";
+import { authorTag, workTag } from "@/server/work-cache";
+
+// Okurların gördüğü veriler. Taslak, silinmiş ve hesabı kapalı yazarın eseri
+// buradan hiç çıkmaz. Sonuçlar önbellektedir, değişince work-cache.ts tazeler.
+
+const PAGE_SIZE = 50;
+// Tazeleme isteği ulaşmazsa bile eski veri birkaç dakikadan uzun yaşamasın.
+const LIFE = { stale: 60, revalidate: 300, expire: 3600 };
+
+const publicWork = (slug: string) => ({
+  slug,
+  status: WorkStatus.PUBLISHED,
+  deletedAt: null,
+  author: {
+    status: UserStatus.ACTIVE,
+    deletedAt: null,
+    username: { not: null },
+  },
+});
+
+const publicChapter = { status: ChapterStatus.PUBLISHED, deletedAt: null };
+
+const chapterFields = {
+  id: true,
+  number: true,
+  title: true,
+  wordCount: true,
+  publishedAt: true,
+};
+
+export async function getPublicWork(slug: string) {
+  "use cache";
+  cacheLife(LIFE);
+  cacheTag(workTag(slug));
+
+  const work = await db.work.findFirst({
+    where: publicWork(slug),
+    select: {
+      title: true,
+      slug: true,
+      synopsis: true,
+      coverKey: true,
+      ageRating: true,
+      warnings: true,
+      genre: { select: { name: true } },
+      tags: {
+        orderBy: { position: "asc" },
+        select: { tag: { select: { slug: true, name: true } } },
+      },
+      author: {
+        select: {
+          id: true,
+          name: true,
+          username: true,
+          image: true,
+          profile: { select: { bio: true } },
+        },
+      },
+      _count: { select: { chapters: { where: publicChapter } } },
+    },
+  });
+  if (!work) return null;
+  cacheTag(authorTag(work.author.id));
+  // Yaş kapısı Faz 2 Blok E'de. O zamana dek hiçbir bilgisi dışarı çıkmaz.
+  if (work.ageRating === AgeRating.AGE_18) return { isAdult: true as const };
+
+  const edge = (order: "asc" | "desc") =>
+    db.chapter.findFirst({
+      where: { ...publicChapter, work: { slug } },
+      orderBy: { number: order },
+      select: { id: true, number: true },
+    });
+  const [first, latest] = await Promise.all([edge("asc"), edge("desc")]);
+  const { tags, genre, _count, ...rest } = work;
+  return {
+    ...rest,
+    isAdult: false as const,
+    genre: genre.name,
+    tags: tags.map(({ tag }) => tag),
+    chapterCount: _count.chapters,
+    first,
+    latest,
+  };
+}
+
+/** `after`: önceki sayfanın son bölüm numarası. */
+export async function listPublicChapters(
+  slug: string,
+  newestFirst: boolean,
+  after?: number,
+) {
+  "use cache";
+  cacheLife(LIFE);
+  cacheTag(workTag(slug));
+
+  const chapters = await db.chapter.findMany({
+    where: {
+      ...publicChapter,
+      work: publicWork(slug),
+      ...(after && { number: newestFirst ? { lt: after } : { gt: after } }),
+    },
+    orderBy: { number: newestFirst ? "desc" : "asc" },
+    take: PAGE_SIZE + 1,
+    select: chapterFields,
+  });
+  const items = chapters.slice(0, PAGE_SIZE);
+  return {
+    items,
+    next: chapters.length > PAGE_SIZE ? items.at(-1)?.number : undefined,
+  };
+}
+
+/** Okuma sayfası için. Metni Blok E'de eklenecek. */
+export async function getPublicChapter(slug: string, chapterId: string) {
+  "use cache";
+  cacheLife(LIFE);
+  cacheTag(workTag(slug));
+
+  return db.chapter.findFirst({
+    where: {
+      id: chapterId,
+      ...publicChapter,
+      work: { ...publicWork(slug), ageRating: { not: AgeRating.AGE_18 } },
+    },
+    select: { ...chapterFields, work: { select: { title: true } } },
+  });
+}

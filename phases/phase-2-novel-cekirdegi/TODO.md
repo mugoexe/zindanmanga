@@ -25,9 +25,9 @@
 - [x] Sunucuda HTML temizleme (izin listesi)
 
 ## Blok D: Eser sayfası
-- [ ] Kapak, özet, etiketler, bölüm listesi, yazar kutusu
-- [ ] ISR + yayında yeniden doğrulama (revalidate)
-- [ ] Meta etiketleri (başlık, açıklama, Open Graph)
+- [x] Kapak, özet, etiketler, bölüm listesi, yazar kutusu
+- [x] ISR + yayında yeniden doğrulama (revalidate)
+- [x] Meta etiketleri (başlık, açıklama, Open Graph)
 
 ## Blok E: Novel okuyucu
 - [ ] Yazı boyutu, font, satır aralığı, tema (açık/sepya/koyu)
@@ -45,8 +45,8 @@
 
 ## Kabul kriterleri
 - [ ] Uçtan uca senaryo: kayıt, eser oluştur, bölüm yaz, yayınla, başka hesapla oku, kaldığın yerden devam et (Playwright)
-- [ ] Zamanlı yayın çalışıyor
-- [ ] Editör çıktısında script/HTML enjeksiyonu denemesi etkisiz
+- [x] Zamanlı yayın çalışıyor
+- [x] Editör çıktısında script/HTML enjeksiyonu denemesi etkisiz
 - [x] Başkasının eserini düzenleme denemesi reddediliyor
 
 ## Bitiriş

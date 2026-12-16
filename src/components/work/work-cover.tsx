@@ -15,12 +15,15 @@ export function WorkCover({
   title,
   coverKey,
   sizes,
+  preload = false,
   className,
 }: {
   title: string;
   coverKey: string | null;
   /** Ekranda kapladığı genişlik, örneğin "160px". */
   sizes: string;
+  /** Sayfanın ilk ekranındaki büyük kapakta. */
+  preload?: boolean;
   className?: string;
 }) {
   const shape = cn(
@@ -35,6 +38,7 @@ export function WorkCover({
           alt=""
           fill
           sizes={sizes}
+          preload={preload}
           className="object-cover"
         />
       </div>

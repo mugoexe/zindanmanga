@@ -9,6 +9,8 @@ import { resetDatabase } from "./reset";
 const PASSWORD = "uzun-bir-sifre";
 const current = vi.hoisted(() => ({ user: null as { id: string } | null }));
 vi.mock("@/lib/session", () => ({ getCurrentUser: async () => current.user }));
+const revalidateTag = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({ revalidateTag }));
 
 async function createUser(username: string, password: string | null) {
   const user = await db.user.create({
@@ -108,6 +110,11 @@ describe("hesap kapatma", () => {
     current.user = await createUser("kule_1", PASSWORD);
     await createUser("kule_2", PASSWORD);
     expect((await post(json)).status).toBe(200);
+
+    // Eserlerinin önbellekteki sayfaları da hemen kaybolur.
+    expect(revalidateTag).toHaveBeenCalledWith(`author:${current.user.id}`, {
+      expire: 0,
+    });
 
     expect(await getPublicProfile("kule_1")).toBeNull();
     expect(await getPublicProfile("kule_2")).not.toBeNull();

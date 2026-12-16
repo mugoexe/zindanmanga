@@ -1,0 +1,180 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { AuthorBox } from "@/components/work/author-box";
+import { PublicChapterList } from "@/components/work/public-chapter-list";
+import { WorkCover } from "@/components/work/work-cover";
+import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button-link";
+import tr from "@/messages/tr.json";
+import { getPublicWork, listPublicChapters } from "@/server/public-works";
+
+type Props = PageProps<"/eser/[slug]">;
+
+const t = tr.workPage;
+
+// Veri önbellekten gelir, adres ve sıralama isteğe göre değişir. Olmayan eserde
+// durum kodu 200 kalır, sayfa noindex ile gelir (bkz. yazar sayfası).
+export const instant = false;
+
+async function loadWork({ params }: Pick<Props, "params">) {
+  const { slug } = await params;
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 140) notFound();
+  return (await getPublicWork(slug)) ?? notFound();
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const work = await loadWork(props);
+  if (work.isAdult) return { title: t.adultTitle, robots: { index: false } };
+
+  const path = `/eser/${work.slug}`;
+  const description =
+    work.synopsis.replace(/\s+/g, " ").slice(0, 200) ||
+    t.fallbackDescription
+      .replace("{author}", () => work.author.name)
+      .replace("{genre}", work.genre);
+  return {
+    title: work.title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "book",
+      siteName: tr.site.name,
+      locale: "tr_TR",
+      title: work.title,
+      description,
+      url: path,
+      ...(work.coverKey && {
+        images: [
+          {
+            url: `/api/covers/${work.coverKey}`,
+            type: "image/webp",
+            width: 800,
+            height: 1200,
+            alt: work.title,
+          },
+        ],
+      }),
+    },
+    twitter: { card: "summary" },
+  };
+}
+
+const searchSchema = z.object({
+  sira: z.enum(["yeni"]).optional().catch(undefined),
+  sonra: z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(1_000_000)
+    .optional()
+    .catch(undefined),
+});
+
+export default async function WorkPage(props: Props) {
+  const work = await loadWork(props);
+  if (work.isAdult) {
+    return (
+      <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-start justify-center px-4 py-16 sm:px-6">
+        <h1 className="text-4xl font-bold tracking-tight">{t.adultTitle}</h1>
+        <p className="mt-4 max-w-prose text-lg text-pretty text-muted-foreground">
+          {t.adultText}
+        </p>
+        <ButtonLink href="/" variant="outline" className="mt-8">
+          {tr.soon.back}
+        </ButtonLink>
+      </section>
+    );
+  }
+
+  const { sira, sonra } = searchSchema.parse(await props.searchParams);
+  const newestFirst = sira === "yeni";
+  const chapters = await listPublicChapters(work.slug, newestFirst, sonra);
+  const { author, first, latest } = work;
+
+  return (
+    <article className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <header className="grid gap-8 sm:grid-cols-[12rem_1fr] lg:grid-cols-[17rem_1fr] lg:gap-12">
+        <WorkCover
+          title={work.title}
+          coverKey={work.coverKey}
+          sizes="(min-width: 1024px) 272px, 192px"
+          preload
+          className="w-40 sm:w-full"
+        />
+        <div className="min-w-0">
+          <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance wrap-break-word lg:text-5xl">
+            {work.title}
+          </h1>
+          <p className="mt-3 text-lg">
+            <Link
+              href={`/yazar/${author.username}`}
+              className="rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {author.name}
+            </Link>
+          </p>
+          <p className="mt-2 text-muted-foreground">
+            {work.genre},{" "}
+            {tr.work.chapterCount.replace("{count}", String(work.chapterCount))}
+            , {tr.work.ageRating[work.ageRating].toLocaleLowerCase("tr")}
+          </p>
+          {first && latest && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ButtonLink href={`/oku/${work.slug}/${first.id}`} size="lg">
+                {t.start}
+              </ButtonLink>
+              {latest.id !== first.id && (
+                <ButtonLink
+                  href={`/oku/${work.slug}/${latest.id}`}
+                  size="lg"
+                  variant="outline"
+                >
+                  {t.latest}
+                </ButtonLink>
+              )}
+            </div>
+          )}
+          {work.synopsis && (
+            <p className="mt-8 max-w-prose text-lg leading-relaxed wrap-break-word whitespace-pre-line">
+              {work.synopsis}
+            </p>
+          )}
+          {work.warnings.length > 0 && (
+            <p className="mt-6 max-w-prose">
+              <span className="font-semibold">{t.warnings}</span>{" "}
+              {work.warnings
+                .map((warning) => tr.work.warning[warning])
+                .join(", ")}
+            </p>
+          )}
+          {work.tags.length > 0 && (
+            <ul aria-label={t.tags} className="mt-6 flex flex-wrap gap-2">
+              {work.tags.map(({ slug, name }) => (
+                <li key={slug}>
+                  <Badge variant="secondary">{name}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </header>
+      <div className="mt-14 grid items-start gap-12 lg:grid-cols-[1fr_20rem]">
+        <PublicChapterList
+          slug={work.slug}
+          chapters={chapters.items}
+          next={chapters.next}
+          newestFirst={newestFirst}
+          isFirstPage={!sonra}
+        />
+        <AuthorBox
+          name={author.name}
+          username={author.username ?? ""}
+          image={author.image}
+          bio={author.profile?.bio}
+        />
+      </div>
+    </article>
+  );
+}

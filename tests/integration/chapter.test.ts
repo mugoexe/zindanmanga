@@ -223,18 +223,18 @@ describe("yayın", () => {
 
     const status = { data: { status: "SUSPENDED" as const } };
     await db.user.update({ where: { id: userId }, ...status });
-    expect(await publishDueChapters()).toBe(0);
+    expect(await publishDueChapters()).toEqual([]);
     await db.user.update({
       where: { id: userId },
       data: { status: "ACTIVE" },
     });
 
     // İki worker aynı anda baksa da bir kez yayımlanır.
-    const counts = await Promise.all([
+    const results = await Promise.all([
       publishDueChapters(),
       publishDueChapters(),
     ]);
-    expect(counts.reduce((sum, count) => sum + count, 0)).toBe(1);
+    expect(results.flat()).toEqual([workId]);
     expect(await workStatus()).toBe("PUBLISHED");
     const published = await db.chapter.findMany({
       where: { status: "PUBLISHED" },

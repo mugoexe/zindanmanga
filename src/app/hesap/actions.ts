@@ -7,6 +7,7 @@ import { removeAvatar, setAvatar } from "@/server/avatar";
 import { requireUser } from "@/server/guards";
 import { chooseUsername, updateProfile } from "@/server/profile";
 import { failure, success, type ActionResult } from "@/server/result";
+import { expireAuthor } from "@/server/work-cache";
 import { revokeOtherSessions, revokeSession } from "@/server/sessions";
 
 // Hangi kullanıcının değişeceği istemciden alınmaz, hep oturumdan gelir.
@@ -21,6 +22,7 @@ export async function updateProfileAction(
   if (!parsed.success) return INVALID;
   const result = await updateProfile(user.id, parsed.data);
   revalidatePath("/", "layout");
+  expireAuthor(user.id);
   return result;
 }
 
@@ -41,6 +43,7 @@ export async function setAvatarAction(data: FormData): Promise<ActionResult> {
   if (!parsed.success) return INVALID;
   const result = await setAvatar(user.id, parsed.data);
   revalidatePath("/", "layout");
+  expireAuthor(user.id);
   return result;
 }
 
@@ -48,6 +51,7 @@ export async function removeAvatarAction(): Promise<ActionResult> {
   const user = await requireUser("/hesap");
   const result = await removeAvatar(user.id);
   revalidatePath("/", "layout");
+  expireAuthor(user.id);
   return result;
 }
 

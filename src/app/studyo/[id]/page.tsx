@@ -51,6 +51,11 @@ export default async function EditWorkPage({
       >
         {tr.work.status[work.status]}
       </Badge>
+      {work.status === "PUBLISHED" && (
+        <p className="mt-4">
+          <AuthLink href={`/eser/${work.slug}`}>{t.openPage}</AuthLink>
+        </p>
+      )}
       <SettingsSection title={tr.chapter.title}>
         <div className="grid gap-6">
           <NewChapter workId={work.id} />
