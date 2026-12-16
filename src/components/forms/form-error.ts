@@ -21,6 +21,8 @@ const messages: Record<string, string> = {
   NOT_SAVED: t.notSaved,
   INVALID_FILE: t.file,
   FILE_TOO_LARGE: t.fileSize,
+  REVIEW_REPEATED: tr.rating.repeated,
+  NOT_READ: tr.rating.notRead,
   COMMENT_REPEATED: tr.comments.repeated,
 };
 

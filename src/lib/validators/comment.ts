@@ -10,21 +10,31 @@ const LINKS_MAX = 2;
 // Yazı yönünü çeviren işaretler komşu metni de bozabilir.
 const DIRECTION_MARKS = /[‪-‮⁦-⁩]/g;
 
-export const commentSchema = z.object({
-  body: multiLine(COMMENT_MAX, t.body)
+/** Okurların herkese açık yazdığı düz metin: yorum ve inceleme. */
+export const publicText = (max: number, error: string) =>
+  multiLine(max, error)
     .transform((value) =>
       value.replace(DIRECTION_MARKS, "").replace(/\n{3,}/g, "\n\n"),
     )
-    .refine((value) => stripHidden(value).trim() !== "", t.body)
     .refine(
       (value) => (value.match(/https?:\/\/|www\./gi) ?? []).length <= LINKS_MAX,
       t.links,
-    ),
-  // Formda işaretlenmemiş kutu hiç gelmez.
-  isSpoiler: z.preprocess(
-    (value) => value === "on" || value === true,
-    z.boolean(),
+    );
+
+export const isBlank = (value: string) => stripHidden(value).trim() === "";
+
+// Formda işaretlenmemiş kutu hiç gelmez.
+export const checkbox = z.preprocess(
+  (value) => value === "on" || value === true,
+  z.boolean(),
+);
+
+export const commentSchema = z.object({
+  body: publicText(COMMENT_MAX, t.body).refine(
+    (value) => !isBlank(value),
+    t.body,
   ),
+  isSpoiler: checkbox,
 });
 
 export type CommentInput = z.output<typeof commentSchema>;

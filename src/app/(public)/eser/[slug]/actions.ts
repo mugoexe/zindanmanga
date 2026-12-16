@@ -1,8 +1,11 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { z } from "zod";
+import { ratingSchema } from "@/lib/validators/rating";
 import { birthDateSchema } from "@/lib/validators/reading";
 import { requireUser } from "@/server/guards";
+import { deleteRating, saveRating } from "@/server/ratings";
 import { answerAge } from "@/server/reading";
 import { failure, type ActionResult } from "@/server/result";
 
@@ -17,4 +20,28 @@ export async function answerAgeAction(
   const parsed = birthDateSchema.safeParse(input);
   if (!parsed.success) return failure(400, "INVALID_INPUT");
   return answerAge(user.id, parsed.data.birthDate);
+}
+
+export async function saveRatingAction(
+  workId: unknown,
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await requireUser("/");
+  const id = z.uuid().safeParse(workId);
+  const values = ratingSchema.safeParse(input);
+  if (!id.success || !values.success) return failure(400, "INVALID_INPUT");
+  const result = await saveRating(user, id.data, values.data);
+  refresh();
+  return result;
+}
+
+export async function deleteRatingAction(
+  workId: unknown,
+): Promise<ActionResult> {
+  const user = await requireUser("/");
+  const id = z.uuid().safeParse(workId);
+  if (!id.success) return failure(400, "INVALID_INPUT");
+  const result = await deleteRating(user.id, id.data);
+  refresh();
+  return result;
 }

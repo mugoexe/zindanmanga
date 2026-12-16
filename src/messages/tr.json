@@ -566,5 +566,36 @@
       "links": "Bir yorumda en fazla 2 bağlantı olabilir."
     },
     "repeated": "Aynı yorumu kısa süre önce yazdın."
+  },
+  "rating": {
+    "title": "Puanlar ve incelemeler",
+    "average": "5 üzerinden {average}",
+    "count": "{count} puan",
+    "few": "Ortalama, {min} puan verilince görünür.",
+    "none": "Henüz puan verilmemiş.",
+    "yours": "Puanın",
+    "stars": "{score} yıldız",
+    "review": "İncelemen (isteğe bağlı)",
+    "send": "Puan ver",
+    "save": "Kaydet",
+    "edit": "Puanını değiştir",
+    "delete": "Puanını sil",
+    "cancel": "Vazgeç",
+    "confirmTitle": "Puanın silinsin mi?",
+    "confirmText": "Yazdıysan incelemen de silinir ve geri getirilemez.",
+    "saved": "Puanın kaydedildi",
+    "deleted": "Puanın silindi",
+    "signIn": "Puan vermek için giriş yap",
+    "chooseUsername": "Puan vermek için kullanıcı adı seç",
+    "notRead": "Puan vermek için önce en az bir bölüm oku.",
+    "reviews": "İncelemeler",
+    "noReviews": "Henüz inceleme yok.",
+    "more": "Daha eski incelemeler",
+    "newest": "En yeni incelemeler",
+    "validation": {
+      "score": "1 ile 5 arasında bir puan seç.",
+      "review": "İnceleme en fazla 4000 karakter olabilir."
+    },
+    "repeated": "Aynı incelemeyi kısa süre önce başka bir esere yazdın."
   }
 }

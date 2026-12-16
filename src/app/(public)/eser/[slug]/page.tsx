@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { CommentSection } from "@/components/comments/comment-section";
 import { LibraryControl } from "@/components/library/library-control";
+import { RatingSection } from "@/components/rating/rating-section";
+import { RatingSummary } from "@/components/rating/rating-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AgeGate } from "@/components/work/age-gate";
 import { AuthorBox } from "@/components/work/author-box";
@@ -127,6 +129,7 @@ export default async function WorkPage(props: Props) {
             {tr.work.chapterCount.replace("{count}", String(work.chapterCount))}
             , {tr.work.ageRating[work.ageRating].toLocaleLowerCase("tr")}
           </p>
+          <RatingSummary workId={work.id} />
           <div className="mt-6 flex flex-wrap gap-3">
             {first && latest && (
               <Suspense
@@ -184,7 +187,15 @@ export default async function WorkPage(props: Props) {
           bio={author.profile?.bio}
         />
       </div>
-      <div className="mt-16 max-w-3xl">
+      <div className="mt-16 grid max-w-3xl gap-16">
+        <Suspense fallback={<Skeleton className="h-64" />}>
+          <RatingSection
+            workId={work.id}
+            authorId={author.id}
+            path={`/eser/${work.slug}`}
+            searchParams={props.searchParams}
+          />
+        </Suspense>
         <Suspense fallback={<Skeleton className="h-64" />}>
           <CommentSection
             workId={work.id}
