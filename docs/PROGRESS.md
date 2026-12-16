@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 3. Sıradaki blok: A (yorumlar). Faz 2 bitti.
+Aktif faz: 3. Sıradaki blok: B (puan ve inceleme). Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -18,8 +18,11 @@ Aktif faz: 3. Sıradaki blok: A (yorumlar). Faz 2 bitti.
 - Faz 2 Blok E: novel okuyucu (/oku), görünüm ayarları, ilerleme çubuğu, kaldığın yerden devam, yaş kapısı.
 - Faz 2 Blok F: kütüphane (/kutuphane), ekle/çıkar, bekleyen bölüm sayısı, misafir yerinin hesaba taşınması, ilerlemenin Redis üzerinden toplu aktarılması.
 - Faz 2 Blok G: yazar sayfasında eserler, görüntülenme sayımı, stüdyo özeti, uçtan uca kabul senaryosu.
+- Faz 3 Blok A: eser ve bölüm yorumları, tek seviye yanıt, düzenleme, silme, spoiler, beğeni, hız ve tekrar sınırı.
 
 ## Alınan kararlar
+- Yorumlar (src/server/comments.ts) onaysız yayımlanır, düz metindir, bağlantılar tıklanmaz. Yanıtı olan yorum silinince metni boşaltılır, yeri kalır. Tek yorumun adresi `?yorum=<kimlik>#yorumlar` (bildirimler bunu kullanabilir).
+- Prisma iç içe `take` bütün satırları çeker, `_count` bütün tabloyu tarar. Büyüyecek tablolarda ayrı ve sınırlı sorgu yazılmalı (örnek: comments.ts içindeki findReplies).
 - Görüntülenme: aynı okur bölüm başına günde bir kez, yazarın kendisi sayılmaz. Okur izi yalnızca Redis’te, günlük özetle en fazla bir gün durur. Veritabanında yalnızca toplam var, sayıları yalnızca yazar görür.
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
 - İçerik politikası: yalnızca özgün veya izinli eserler.
@@ -78,6 +81,9 @@ Aktif faz: 3. Sıradaki blok: A (yorumlar). Faz 2 bitti.
 - Bölüm adresi /oku/[eser adresi]/[bölüm kimliği].
 
 ## Açık sorunlar
+- Yorum şikâyeti ve moderatör silmesi yok (Faz 4). Site herkese açılmadan önce zorunlu.
+- Eser kartlarındaki bölüm sayısı hâlâ `_count` ile hesaplanıyor. Blok D’de 1000 eserlik veriyle ölçülüp düzeltilmeli.
+- Geliştirmede girişten sonra ara sıra “unstable value new Date()” uyarısı çıkıyor (site başlığındaki oturum okuması, 404 sayfası üzerinden). Testlerde bozulan bir şey görülmedi.
 - Kayıt formunda bot koruması kutusu (Cloudflare) yüklenemezse düğme açıklamasız bekliyor.
 - Admin için 2FA ve IP kısıtı yok (Faz 4 Blok B). O zamana kadar /admin’e gerçek araç eklenmemeli.
 - Sentry gerçek hesapla denenmedi, kaynak haritası yüklenmiyor (canlı hatalarda kod adları kısaltılmış görünür).

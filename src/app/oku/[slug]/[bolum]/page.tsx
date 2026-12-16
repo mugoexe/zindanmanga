@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
 import { z } from "zod";
+import { CommentSection } from "@/components/comments/comment-section";
 import { ChapterNav } from "@/components/reader/chapter-nav";
 import { Reader } from "@/components/reader/reader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ChapterContent } from "@/components/work/chapter-content";
 import { READER_COOKIE } from "@/lib/reader-settings";
 import { getCurrentUser } from "@/lib/session";
@@ -99,6 +102,17 @@ export default async function ReaderPage(props: Props) {
             previous={chapter.previous}
             next={next}
           />
+          <div className="mt-16">
+            <Suspense fallback={<Skeleton className="h-64" />}>
+              <CommentSection
+                workId={work.id}
+                chapterId={chapter.id}
+                authorId={work.author.id}
+                path={`/oku/${work.slug}/${chapter.id}`}
+                searchParams={props.searchParams}
+              />
+            </Suspense>
+          </div>
         </>
       }
     >

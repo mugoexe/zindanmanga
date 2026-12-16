@@ -4,10 +4,10 @@
 **Önkoşul:** Faz 2 bitti.
 
 ## Blok A: Yorumlar
-- [ ] Prisma: `Comment`, `Reaction`
-- [ ] Eser ve bölüm yorumları, yanıt (tek seviye), düzenleme ve silme
-- [ ] Spoiler etiketi, beğeni
-- [ ] Rate limit ve basit spam kontrolü
+- [x] Prisma: `Comment`, `Reaction`
+- [x] Eser ve bölüm yorumları, yanıt (tek seviye), düzenleme ve silme
+- [x] Spoiler etiketi, beğeni
+- [x] Rate limit ve basit spam kontrolü
 
 ## Blok B: Puan ve inceleme
 - [ ] `Rating`: 1-5 puan, isteğe bağlı inceleme, kullanıcı başına bir puan

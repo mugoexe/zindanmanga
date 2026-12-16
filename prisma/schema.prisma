@@ -46,12 +46,14 @@ model User {
   updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
   deletedAt        DateTime?  @db.Timestamptz(3)
 
-  profile  Profile?
-  accounts Account[]
-  sessions Session[]
-  works    Work[]
-  library  LibraryItem[]
-  progress ReadingProgress[]
+  profile   Profile?
+  accounts  Account[]
+  sessions  Session[]
+  works     Work[]
+  library   LibraryItem[]
+  progress  ReadingProgress[]
+  comments  Comment[]
+  reactions Reaction[]
 }
 
 model Profile {
@@ -195,6 +197,7 @@ model Work {
   library  LibraryItem[]
   progress ReadingProgress[]
   views    ChapterView[]
+  comments Comment[]
 
   @@index([authorId, updatedAt])
   @@index([status, publishedAt])
@@ -242,6 +245,7 @@ model Chapter {
   versions ChapterVersion[]
   progress ReadingProgress[]
   views    ChapterView?
+  comments Comment[]
 
   // Silinen bölümün numarası yeniden kullanılabilir.
   @@unique([workId, number], where: { deletedAt: null })
@@ -317,4 +321,46 @@ model ChapterView {
 
   @@unique([chapterId, workId])
   @@index([workId])
+}
+
+/// Eser veya bölüm yorumu. `chapterId` boşsa esere yazılmıştır. Yanıt tek
+/// seviyedir: `parentId` her zaman ana yorumu gösterir.
+model Comment {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  workId    String    @db.Uuid
+  chapterId String?   @db.Uuid
+  parentId  String?   @db.Uuid
+  userId    String    @db.Uuid
+  // Düz metin. Yanıtı olan yorum silinince boşaltılır, satırı yerinde kalır.
+  body      String    @db.VarChar(2000)
+  isSpoiler Boolean   @default(false)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  editedAt  DateTime? @db.Timestamptz(3)
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  work      Work       @relation(fields: [workId], references: [id], onDelete: Cascade)
+  chapter   Chapter?   @relation(fields: [chapterId, workId], references: [id, workId], onDelete: Cascade)
+  // NoAction: yanıtı olan satır tek başına silinemez, eserle birlikte silinir.
+  parent    Comment?   @relation("Replies", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replies   Comment[]  @relation("Replies")
+  // Restrict: hesap silmede yorumlara ne olacağı Faz 4'te açıkça yazılır.
+  user      User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  reactions Reaction[]
+
+  @@index([workId, chapterId, parentId, id])
+  @@index([parentId, id])
+  @@index([userId, createdAt])
+}
+
+/// Yorum beğenisi. Anahtar, bir kişinin bir yorumu iki kez beğenmesini engeller.
+model Reaction {
+  commentId String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
+  @@index([userId])
 }
