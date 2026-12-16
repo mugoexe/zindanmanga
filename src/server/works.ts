@@ -8,6 +8,7 @@ import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { slugify } from "@/lib/slug";
 import type { WorkInput } from "@/lib/validators/work";
 import { discardImage, storeImage } from "@/server/images";
+import { refreshListings } from "@/server/listings";
 import { failure, success, type ActionResult } from "@/server/result";
 
 // Yazarın kendi eserleri. Her sorguda sahiplik koşulu (own) vardır.
@@ -83,12 +84,20 @@ async function availableSlug(title: string): Promise<string> {
   return taken ? `${base}-${randomBytes(4).toString("hex")}` : base;
 }
 
-function toData({ title, synopsis, genre, ageRating, warnings }: WorkInput) {
+function toData({
+  title,
+  synopsis,
+  genre,
+  ageRating,
+  stage,
+  warnings,
+}: WorkInput) {
   return {
     title,
     synopsis,
     genreSlug: genre,
     ageRating,
+    stage,
     warnings: [...new Set(warnings)],
   };
 }
@@ -172,6 +181,7 @@ export async function updateWork(
   const keepSlug = current.publishedAt || current.title === input.title;
   try {
     await (keepSlug ? write(current.slug) : withFreshSlug(input.title, write));
+    await refreshListings([workId]);
     return success;
   } catch (error) {
     if (isCode(error, "P2003")) return failure(400, "INVALID_INPUT");

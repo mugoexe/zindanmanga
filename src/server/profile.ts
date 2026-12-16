@@ -4,6 +4,7 @@ import { UserStatus } from "@/generated/prisma/enums";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { profileSchema } from "@/lib/validators/account";
+import { refreshAuthorListings } from "@/server/listings";
 import { failure, success, type ActionResult } from "@/server/result";
 
 /** Herkese açık profil. E-posta ve rol gibi alanlar burada hiç okunmaz. */
@@ -40,6 +41,7 @@ export async function updateProfile(
       profile: { upsert: { create: profile, update: profile } },
     },
   });
+  await refreshAuthorListings(userId);
   return success;
 }
 

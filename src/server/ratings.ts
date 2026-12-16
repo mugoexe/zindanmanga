@@ -6,14 +6,13 @@ import { consumeRateLimit } from "@/lib/security/rate-limit";
 import type { CurrentUser } from "@/lib/session";
 import { repeatKey } from "@/lib/validators/comment";
 import type { RatingInput } from "@/lib/validators/rating";
+import { MIN_RATINGS, refreshListings } from "@/server/listings";
 import { flushProgress } from "@/server/progress-buffer";
 import { visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
 import { expireRating, ratingTag } from "@/server/work-cache";
 
 const PAGE_SIZE = 10;
-/** Bundan az puanda ortalama gösterilmez, tek kişi belirlemesin. */
-export const MIN_RATINGS = 3;
 const DAY = 24 * 60 * 60 * 1000;
 
 type Reader = Pick<CurrentUser, "id" | "adultConfirmedAt">;
@@ -148,6 +147,7 @@ export async function saveRating(
     update: data,
   });
   expireRating(workId);
+  await refreshListings([workId]);
   return success;
 }
 
@@ -158,5 +158,6 @@ export async function deleteRating(
 ): Promise<ActionResult> {
   await db.rating.deleteMany({ where: { userId, workId } });
   expireRating(workId);
+  await refreshListings([workId]);
   return success;
 }

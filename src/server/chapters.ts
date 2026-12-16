@@ -14,6 +14,7 @@ import type {
   ChapterStatusInput,
   SaveChapterInput,
 } from "@/lib/validators/chapter";
+import { refreshListings } from "@/server/listings";
 import { failure, success, type ActionResult } from "@/server/result";
 
 // Yazarın kendi bölümleri. Her sorguda sahiplik koşulu (own) vardır.
@@ -247,7 +248,8 @@ export async function setChapterStatus(
   chapterId: string,
   input: ChapterStatusInput,
 ): Promise<ActionResult> {
-  return db.$transaction(async (tx) => {
+  let workId: string | undefined;
+  const result = await db.$transaction(async (tx) => {
     const chapter = await lockChapter(tx, userId, chapterId);
     if (!chapter) return NOT_FOUND;
     if (input.status !== "DRAFT" && chapter.wordCount === 0) {
@@ -268,9 +270,12 @@ export async function setChapterStatus(
         }),
       },
     });
-    await syncWorkStatus(tx, chapter.workId);
+    workId = chapter.workId;
+    await syncWorkStatus(tx, workId);
     return success;
   });
+  if (workId) await refreshListings([workId]);
+  return result;
 }
 
 /**
@@ -320,6 +325,7 @@ export async function publishDueChapters(): Promise<string[]> {
       log.error("chapter.publish_failed", { chapterId: id, error });
     }
   }
+  await refreshListings(published);
   return published;
 }
 
@@ -363,10 +369,12 @@ export async function deleteChapter(
   userId: string,
   chapterId: string,
 ): Promise<ActionResult> {
-  return db.$transaction(async (tx) => {
+  let workId: string | undefined;
+  const result = await db.$transaction(async (tx) => {
     const chapter = await lockChapter(tx, userId, chapterId);
     if (!chapter) return NOT_FOUND;
-    const { workId, number } = chapter;
+    const { number } = chapter;
+    workId = chapter.workId;
     await tx.chapter.update({
       where: { id: chapterId },
       data: { deletedAt: new Date() },
@@ -384,6 +392,8 @@ export async function deleteChapter(
     log.info("chapter.deleted", { userId, chapterId });
     return success;
   });
+  if (workId) await refreshListings([workId]);
+  return result;
 }
 
 export function listVersions(userId: string, chapterId: string) {

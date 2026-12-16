@@ -1,5 +1,5 @@
 import { z } from "@/lib/zod";
-import { AgeRating, ContentWarning } from "@/generated/prisma/enums";
+import { AgeRating, ContentWarning, WorkStage } from "@/generated/prisma/enums";
 import { slugify } from "@/lib/slug";
 import { multiLine, singleLine } from "@/lib/validators/text";
 import tr from "@/messages/tr.json";
@@ -35,6 +35,8 @@ const fields = z.object({
     .transform(parseTags)
     .pipe(z.array(tag).max(TAGS_MAX, t.tagCount)),
   ageRating: z.enum(AgeRating, t.ageRating),
+  // Yeni eser formunda sorulmaz.
+  stage: z.enum(WorkStage).default(WorkStage.ONGOING),
   // Formda hiç işaretlenmemiş alan gelmez, tek işaretli olan dizi olmaz.
   warnings: z.preprocess(
     (value) => (value === undefined ? [] : [value].flat()),

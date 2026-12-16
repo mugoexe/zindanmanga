@@ -33,6 +33,7 @@ async function createAuthor(username: string) {
     synopsis: "",
     tags: [],
     ageRating: "GENERAL",
+    stage: "ONGOING",
     warnings: [],
   });
   return { userId: user.id, workId };

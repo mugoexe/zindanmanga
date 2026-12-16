@@ -138,6 +138,12 @@ enum WorkStatus {
   PUBLISHED
 }
 
+enum WorkStage {
+  ONGOING
+  COMPLETED
+  HIATUS
+}
+
 enum AgeRating {
   GENERAL
   AGE_13
@@ -192,6 +198,8 @@ model Work {
   publishedAt         DateTime?        @db.Timestamptz(3)
   createdAt           DateTime         @default(now()) @db.Timestamptz(3)
   updatedAt           DateTime         @updatedAt @db.Timestamptz(3)
+  // Hikâyenin durumu. Yazar seçer, yayın durumundan (status) ayrıdır.
+  stage               WorkStage        @default(ONGOING)
   deletedAt           DateTime?        @db.Timestamptz(3)
 
   // Restrict: eseri olan kullanıcı satırı kazara silinip okurların kütüphanesini
@@ -203,6 +211,8 @@ model Work {
   library       LibraryItem[]
   progress      ReadingProgress[]
   views         ChapterView[]
+  viewDays      WorkViewDay[]
+  listing       WorkListing?
   comments      Comment[]
   ratings       Rating[]
   followers     Follow[]
@@ -469,4 +479,43 @@ model NotificationSettings {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([digestTriedAt], where: { emailDigest: true })
+}
+
+/// Eserin bir günde aldığı görüntülenme, popülerlik için. Kimin okuduğu tutulmaz.
+model WorkViewDay {
+  workId String   @db.Uuid
+  day    DateTime @db.Date
+  count  Int      @default(0)
+
+  work Work @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@id([workId, day])
+  @@index([day])
+}
+
+/// Keşfet sayfasının sıraladığı ve aradığı hazır değerler. Hepsi başka
+/// tablolardan hesaplanır (src/server/listings.ts), silinse yeniden kurulur.
+model WorkListing {
+  workId        String    @id @db.Uuid
+  publishedAt   DateTime? @db.Timestamptz(3)
+  chapterCount  Int       @default(0)
+  // Son 30 günün görüntülenmesi.
+  popularity    Int       @default(0)
+  // Yeterli puan yoksa null.
+  ratingAverage Float?
+  // Sıralama için: az puanlı eser öne geçmesin diye ortalamaya çekilmiş puan.
+  ratingScore   Float     @default(0)
+  // Aramaya hazır metinler: küçük harf, Türkçe harfler sade (src/lib/search.ts).
+  searchTitle   String    @default("")
+  searchAuthor  String    @default("")
+  searchText    String    @default("")
+
+  work Work @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@index([popularity, publishedAt, workId])
+  @@index([publishedAt, workId])
+  @@index([ratingScore, popularity, workId])
+  @@index([searchTitle(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([searchAuthor(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
 }

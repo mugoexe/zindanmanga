@@ -27,6 +27,7 @@ const input: WorkInput = {
   synopsis: "Özet",
   tags: ["kış", "deniz"],
   ageRating: "GENERAL",
+  stage: "ONGOING",
   warnings: ["VIOLENCE"],
 };
 
