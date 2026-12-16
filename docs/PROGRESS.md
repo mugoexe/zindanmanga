@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 3. Sıradaki blok: D (keşfet ve arama). Faz 2 bitti.
+Aktif faz: 3. Sıradaki blok: E (ana sayfa). Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -21,8 +21,13 @@ Aktif faz: 3. Sıradaki blok: D (keşfet ve arama). Faz 2 bitti.
 - Faz 3 Blok A: eser ve bölüm yorumları, tek seviye yanıt, düzenleme, silme, spoiler, beğeni, hız ve tekrar sınırı.
 - Faz 3 Blok B: 1-5 puan, isteğe bağlı inceleme, önbellekli ortalama.
 - Faz 3 Blok C: yazar ve eser takibi, site içi bildirimler, günlük e-posta özeti, bildirim ayarları.
+- Faz 3 Blok D: keşfet sayfası, filtreler, sıralama, yazım hatasını hoş gören arama, eser durumu (devam ediyor, tamamlandı, ara verildi).
 
 ## Alınan kararlar
+- Keşfet, `WorkListing` tablosundaki hazır değerleri kullanır (src/server/listings.ts). Eserin adını, etiketini, bölümünü veya puanını değiştiren her yeni işlem `refreshListings` çağırmalı. Worker saatte bir hepsini yeniden hesaplar.
+- Arama trigram dizini ve LIKE ile, ham SQL olmadan. PostgreSQL full-text kullanılmadı: Prisma’da ham SQL ister. Sonuç yoksa tek harf hatasına izin veren ikinci arama yapılır (src/lib/search.ts).
+- Popülerlik son 30 günün görüntülenmesidir (`WorkViewDay`, eser başına günlük toplam). Puan sıralamasında az oylu eser 3,5’e doğru çekilir.
+- Tarayıcıya giden doğrulama dosyaları `z`’yi `@/lib/zod`’dan almalı, yoksa CSP `eval` engeline takılır (security.spec yakalar).
 - Bildirimler (src/server/notifications.ts): olay başına kişiye tek satır (`userId` + `key` tekil), işler güvenle yinelenir. Yeni bölümü worker duyurur: `Chapter.announcedAt` boş ve yayında olanlar. Bir bölüm yalnızca bir kez duyurulur, aynı anda çıkanlar tek bildirimdir. 90 günden eskiler silinir.
 - E-posta özeti (src/server/digest.ts) baştan kapalıdır. Akşam 18.00’den sonra günde en fazla bir kez, yalnızca yeni ve okunmamış bildirim varsa gider. Kişi adları e-postaya yazılmaz (reklam amaçlı adlar). Kapatma bağlantısı giriş istemez, imzalıdır, GET ile kapatmaz.
 - `#yorumlar` ile açılan okuma sayfası kalınan yeri değiştirmez.
@@ -88,7 +93,7 @@ Aktif faz: 3. Sıradaki blok: D (keşfet ve arama). Faz 2 bitti.
 
 ## Açık sorunlar
 - Yorum ve inceleme şikâyeti, moderatör silmesi yok (Faz 4). Site herkese açılmadan önce zorunlu.
-- Eser kartlarındaki bölüm sayısı hâlâ `_count` ile hesaplanıyor. Blok D’de 1000 eserlik veriyle ölçülüp düzeltilmeli.
+- Stüdyo ve yazar sayfasındaki bölüm sayısı `_count` ile hesaplanıyor, çok büyük veride yavaşlayabilir (keşfet hazır değeri kullanıyor).
 - Geliştirmede girişten sonra ara sıra “unstable value new Date()” uyarısı çıkıyor (site başlığındaki oturum okuması, 404 sayfası üzerinden). Testlerde bozulan bir şey görülmedi.
 - Kayıt formunda bot koruması kutusu (Cloudflare) yüklenemezse düğme açıklamasız bekliyor.
 - Admin için 2FA ve IP kısıtı yok (Faz 4 Blok B). O zamana kadar /admin’e gerçek araç eklenmemeli.

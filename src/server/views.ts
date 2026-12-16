@@ -68,8 +68,13 @@ async function saveCounts(counts: Map<string, number>): Promise<void> {
     where: { id: { in: [...counts.keys()] } },
     select: { id: true, workId: true },
   });
-  await db.$transaction(
-    chapters.map(({ id, workId }) => {
+  const day = new Date(turkeyDate(new Date()));
+  const byWork = new Map<string, number>();
+  for (const { id, workId } of chapters) {
+    byWork.set(workId, (byWork.get(workId) ?? 0) + (counts.get(id) ?? 0));
+  }
+  await db.$transaction([
+    ...chapters.map(({ id, workId }) => {
       const count = counts.get(id) ?? 0;
       return db.chapterView.upsert({
         where: { chapterId: id },
@@ -77,7 +82,15 @@ async function saveCounts(counts: Map<string, number>): Promise<void> {
         update: { count: { increment: count } },
       });
     }),
-  );
+    // Popülerlik için günlük toplam.
+    ...[...byWork].map(([workId, count]) =>
+      db.workViewDay.upsert({
+        where: { workId_day: { workId, day } },
+        create: { workId, day, count },
+        update: { count: { increment: count } },
+      }),
+    ),
+  ]);
 }
 
 /**

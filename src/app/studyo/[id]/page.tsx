@@ -112,6 +112,7 @@ export default async function EditWorkPage({
             synopsis: work.synopsis,
             tags: work.tags.map(({ tag }) => tag.name),
             ageRating: work.ageRating,
+            stage: work.stage,
             warnings: work.warnings,
           }}
         />

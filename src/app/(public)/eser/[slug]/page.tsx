@@ -47,7 +47,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     work.synopsis.replace(/\s+/g, " ").slice(0, 200) ||
     t.fallbackDescription
       .replace("{author}", () => work.author.name)
-      .replace("{genre}", work.genre);
+      .replace("{genre}", work.genre.name);
   return {
     title: work.title,
     description,
@@ -126,7 +126,13 @@ export default async function WorkPage(props: Props) {
             </Link>
           </p>
           <p className="mt-2 text-muted-foreground">
-            {work.genre},{" "}
+            <Link
+              href={`/kesfet?tur=${work.genre.slug}`}
+              className="rounded-sm underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {work.genre.name}
+            </Link>
+            , {tr.work.stage[work.stage].toLocaleLowerCase("tr")},{" "}
             {tr.work.chapterCount.replace("{count}", String(work.chapterCount))}
             , {tr.work.ageRating[work.ageRating].toLocaleLowerCase("tr")}
           </p>
@@ -173,7 +179,12 @@ export default async function WorkPage(props: Props) {
             <ul aria-label={t.tags} className="mt-6 flex flex-wrap gap-2">
               {work.tags.map(({ slug, name }) => (
                 <li key={slug}>
-                  <Badge variant="secondary">{name}</Badge>
+                  <Badge
+                    variant="secondary"
+                    render={<Link href={`/kesfet?etiket=${slug}`} />}
+                  >
+                    {name}
+                  </Badge>
                 </li>
               ))}
             </ul>

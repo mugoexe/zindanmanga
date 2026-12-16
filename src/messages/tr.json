@@ -30,7 +30,6 @@
   },
   "soon": {
     "back": "Ana sayfaya dön",
-    "explore": "Türe, etikete ve duruma göre arayıp yeni hikâyeler bulacağın yer.",
     "shop": "Özgün karakterlerden 3D parçalar ve hediyelik eşyalar."
   },
   "devComponents": {
@@ -291,7 +290,12 @@
       "PUBLISHED": "Yayında"
     },
     "wordCount": "{count} kelime",
-    "chapterNumber": "Bölüm {number}"
+    "chapterNumber": "Bölüm {number}",
+    "stage": {
+      "ONGOING": "Devam ediyor",
+      "COMPLETED": "Tamamlandı",
+      "HIATUS": "Ara verildi"
+    }
   },
   "studio": {
     "title": "Stüdyo",
@@ -321,7 +325,8 @@
       "ageRatingPlaceholder": "Yaş sınıfı seç",
       "warnings": "İçerik uyarıları",
       "warningsHint": "Eserde geçenleri işaretle. Okur, okumadan önce görür.",
-      "original": "Bu eser bana ait ve özgün. Başkasının eserinin kopyası veya izinsiz çevirisi değil."
+      "original": "Bu eser bana ait ve özgün. Başkasının eserinin kopyası veya izinsiz çevirisi değil.",
+      "stage": "Eserin durumu"
     },
     "cover": {
       "title": "Kapak",
@@ -647,5 +652,35 @@
       "invalid": "Bağlantı geçersiz",
       "invalidLead": "E-posta özetini hesap ayarlarından kapatabilirsin."
     }
+  },
+  "explore": {
+    "title": "Keşfet",
+    "search": "Eser, etiket veya yazar ara",
+    "searchButton": "Ara",
+    "filters": "Filtreler",
+    "genre": "Tür",
+    "stage": "Durum",
+    "age": "Yaş sınıfı",
+    "chapters": "Bölüm sayısı",
+    "any": "Hepsi",
+    "atLeast": "En az {count}",
+    "apply": "Uygula",
+    "clear": "Temizle",
+    "sort": "Sıralama",
+    "sorts": {
+      "populer": "Popüler",
+      "yeni": "Yeni",
+      "puan": "Yüksek puanlı"
+    },
+    "tag": "Etiket: {tag}",
+    "removeTag": "{tag} etiketini kaldır",
+    "count": "{count} eser",
+    "close": "“{query}” aynen geçmiyor, en yakın sonuçlar bunlar.",
+    "none": "Buna uyan eser bulunamadı.",
+    "noneLead": "Daha az filtreyle veya başka bir kelimeyle dene.",
+    "empty": "Henüz yayında eser yok.",
+    "more": "Daha fazla göster",
+    "first": "Başa dön",
+    "rating": "Puan: {average}"
   }
 }

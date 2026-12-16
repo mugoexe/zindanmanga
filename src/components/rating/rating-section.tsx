@@ -9,12 +9,8 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { signInPath } from "@/lib/next-path";
 import { getCurrentUser } from "@/lib/session";
 import tr from "@/messages/tr.json";
-import {
-  getOwnRating,
-  getRatingSummary,
-  listReviews,
-  MIN_RATINGS,
-} from "@/server/ratings";
+import { getOwnRating, getRatingSummary, listReviews } from "@/server/ratings";
+import { MIN_RATINGS } from "@/server/listings";
 
 const t = tr.rating;
 

@@ -20,10 +20,10 @@
 - [x] Bildirim ayarları sayfası
 
 ## Blok D: Keşfet ve arama
-- [ ] Filtreler: tür, etiket, durum, bölüm sayısı, yaş sınıfı
-- [ ] Sıralama: popülerlik, yenilik, puan; cursor tabanlı sayfalama
-- [ ] Arama: PostgreSQL full-text + trigram (başlık, özet, etiket, yazar)
-- [ ] URL’de filtre durumu (paylaşılabilir bağlantılar)
+- [x] Filtreler: tür, etiket, durum, bölüm sayısı, yaş sınıfı
+- [x] Sıralama: popülerlik, yenilik, puan; cursor tabanlı sayfalama
+- [x] Arama: PostgreSQL trigram (full-text yerine, bkz. PROGRESS kararları) (başlık, özet, etiket, yazar)
+- [x] URL’de filtre durumu (paylaşılabilir bağlantılar)
 
 ## Blok E: Ana sayfa
 - [ ] Raflar: haftalık popüler, yeni, tamamlananlar, editör seçimi
@@ -37,7 +37,7 @@
 
 ## Kabul kriterleri
 - [x] Yeni bölüm yayınlanınca takipçiye bildirim gidiyor
-- [ ] Filtre + arama + sıralama 1000 eserlik test verisinde hızlı (liste sorgusu p95 < 300 ms)
+- [x] Filtre + arama + sıralama 1000 eserlik test verisinde hızlı (liste sorgusu p95 < 300 ms)
 - [x] Yorum ve puanlarda kullanıcı başına kuralları ihlal etmek mümkün değil
 - [ ] N+1 sorgu yok (Prisma log ile kontrol)
 

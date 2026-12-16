@@ -13,7 +13,7 @@ import {
 } from "@/components/forms/form-field";
 import { useForm } from "@/components/forms/use-form";
 import { Button } from "@/components/ui/button";
-import { AgeRating, ContentWarning } from "@/generated/prisma/enums";
+import { AgeRating, ContentWarning, WorkStage } from "@/generated/prisma/enums";
 import { newWorkSchema, workSchema } from "@/lib/validators/work";
 import tr from "@/messages/tr.json";
 
@@ -31,6 +31,7 @@ interface WorkValues {
   synopsis: string;
   tags: string[];
   ageRating: AgeRating;
+  stage: WorkStage;
   warnings: ContentWarning[];
 }
 
@@ -88,6 +89,19 @@ function WorkFields({
             </option>
           ))}
         </SelectField>
+        {work && (
+          <SelectField
+            name="stage"
+            label={t.form.stage}
+            defaultValue={work.stage}
+          >
+            {Object.values(WorkStage).map((value) => (
+              <option key={value} value={value}>
+                {tr.work.stage[value]}
+              </option>
+            ))}
+          </SelectField>
+        )}
       </div>
       <TextareaField
         name="synopsis"

@@ -10,6 +10,7 @@ import {
   announceChapters,
   deleteOldNotifications,
 } from "@/server/notifications";
+import { refreshAllListings } from "@/server/listings";
 import { flushViews } from "@/server/views";
 import { flushAllProgress } from "@/server/progress-buffer";
 
@@ -75,8 +76,14 @@ async function cleanNotifications(): Promise<void> {
   if (count > 0) log.info("notification.old_deleted", { count });
 }
 
+async function refreshListingsDue(): Promise<void> {
+  const count = await refreshAllListings(new Date());
+  if (count > 0) log.info("listing.refreshed", { count });
+}
+
 const HALF_MINUTE = 30_000;
-const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 
 const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
   [PUBLISH_DUE]: { run: publishDue, every: HALF_MINUTE },
@@ -84,6 +91,7 @@ const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
   [FLUSH_VIEWS]: { run: flushViewsDue, every: HALF_MINUTE },
   "announce-chapters": { run: announceDue, every: HALF_MINUTE },
   "send-digests": { run: digestDue, every: HALF_MINUTE },
+  "refresh-listings": { run: refreshListingsDue, every: HOUR },
   "clean-notifications": { run: cleanNotifications, every: DAY },
 };
 

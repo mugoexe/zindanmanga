@@ -57,8 +57,9 @@ export async function getPublicWork(slug: string, canSeeAdult = false) {
       synopsis: true,
       coverKey: true,
       ageRating: true,
+      stage: true,
       warnings: true,
-      genre: { select: { name: true } },
+      genre: { select: { slug: true, name: true } },
       tags: {
         orderBy: { position: "asc" },
         select: { tag: { select: { slug: true, name: true } } },
@@ -92,7 +93,7 @@ export async function getPublicWork(slug: string, canSeeAdult = false) {
   return {
     ...rest,
     isAdult: false as const,
-    genre: genre.name,
+    genre,
     tags: tags.map(({ tag }) => tag),
     chapterCount: _count.chapters,
     first,
