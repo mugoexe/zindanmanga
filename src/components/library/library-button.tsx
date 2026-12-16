@@ -20,12 +20,12 @@ export function LibraryButton({
   workId: string;
   isSaved: boolean;
 }) {
-  const { pending, run } = useAction();
+  const { disabled, run } = useAction();
   return (
     <Button
       variant="outline"
       size="lg"
-      disabled={pending}
+      disabled={disabled}
       onClick={() =>
         isSaved
           ? run(
@@ -52,12 +52,12 @@ export function RemoveFromLibrary({
   workId: string;
   title: string;
 }) {
-  const { pending, run } = useAction();
+  const { disabled, run } = useAction();
   return (
     <Button
       variant="ghost"
       size="icon"
-      disabled={pending}
+      disabled={disabled}
       aria-label={t.removeWork.replace("{title}", () => title)}
       title={t.remove}
       onClick={() =>

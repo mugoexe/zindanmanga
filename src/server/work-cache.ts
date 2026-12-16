@@ -12,6 +12,9 @@ export const authorWorksTag = (userId: string) => `author-works:${userId}`;
 /** Eserin puan ortalaması. */
 export const ratingTag = (workId: string) => `rating:${workId}`;
 
+/** Ana sayfadaki raflar. */
+export const SHELVES_TAG = "shelves";
+
 // Sıradaki istek eski veriyi görmez: kaldırılan içerik hemen kaybolmalı.
 const NOW = { expire: 0 };
 
@@ -25,11 +28,17 @@ export async function expireWorks(where: Prisma.WorkWhereInput): Promise<void> {
   for (const authorId of new Set(works.map((work) => work.authorId))) {
     revalidateTag(authorWorksTag(authorId), NOW);
   }
+  expireShelves();
 }
 
 /** Yazarın adı, görseli veya hesabı değişince bütün eser sayfaları. */
 export function expireAuthor(userId: string): void {
   revalidateTag(authorTag(userId), NOW);
+  expireShelves();
+}
+
+export function expireShelves(): void {
+  revalidateTag(SHELVES_TAG, NOW);
 }
 
 export function expireRating(workId: string): void {

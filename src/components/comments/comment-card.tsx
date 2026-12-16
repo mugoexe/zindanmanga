@@ -15,6 +15,7 @@ import { CommentForm } from "@/components/comments/comment-form";
 import { SpoilerText } from "@/components/comments/spoiler-text";
 import { ConfirmDelete } from "@/components/forms/confirm-delete";
 import { useAction } from "@/components/forms/use-action";
+import { useIsReady } from "@/components/forms/use-is-ready";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -33,7 +34,7 @@ function LikeButton({
   signIn: string | null;
 }) {
   const { id, likes, isLiked, isMine } = comment;
-  const { run } = useAction();
+  const { isReady, run } = useAction();
   const [view, setView] = useOptimistic({ likes, isLiked });
   const content = (
     <>
@@ -57,7 +58,7 @@ function LikeButton({
       variant="ghost"
       size="sm"
       aria-pressed={view.isLiked}
-      disabled={isMine}
+      disabled={isMine || !isReady}
       className={view.isLiked ? "text-primary" : undefined}
       onClick={() =>
         run(() => {
@@ -83,6 +84,7 @@ export function CommentCard({
   signIn: string | null;
 }) {
   const [open, setOpen] = useState<"reply" | "edit" | null>(null);
+  const isReady = useIsReady();
   if (comment.isGone) {
     return <p className="text-muted-foreground italic">{t.gone}</p>;
   }
@@ -134,6 +136,7 @@ export function CommentCard({
             <Button
               variant="ghost"
               size="sm"
+              disabled={!isReady}
               aria-expanded={open === "reply"}
               onClick={() => toggle("reply")}
             >
@@ -145,6 +148,7 @@ export function CommentCard({
               <Button
                 variant="ghost"
                 size="sm"
+                disabled={!isReady}
                 aria-expanded={open === "edit"}
                 onClick={() => toggle("edit")}
               >

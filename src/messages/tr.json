@@ -26,7 +26,17 @@
     "title": "Kapının ardında hikâyeler var.",
     "lead": "Novel, webtoon, manhua ve manga oku. Kendi novelini yaz, bölüm bölüm yayımla.",
     "explore": "Keşfetmeye başla",
-    "write": "Yazmaya başla"
+    "write": "Yazmaya başla",
+    "shelves": {
+      "continue": "Devam et",
+      "picks": "Editörün seçtikleri",
+      "popular": "Bu haftanın popülerleri",
+      "newest": "Yeni eserler",
+      "completed": "Tamamlananlar",
+      "all": "Hepsini gör",
+      "allOf": "{shelf}: hepsini gör"
+    },
+    "welcome": "Ana sayfa"
   },
   "soon": {
     "back": "Ana sayfaya dön",
@@ -682,5 +692,11 @@
     "more": "Daha fazla göster",
     "first": "Başa dön",
     "rating": "Puan: {average}"
+  },
+  "editorPick": {
+    "add": "Editör seçimine ekle",
+    "remove": "Editör seçiminden çıkar",
+    "added": "Ana sayfada editör seçimlerine eklendi",
+    "removed": "Editör seçimlerinden çıkarıldı"
   }
 }

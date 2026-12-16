@@ -26,9 +26,9 @@
 - [x] URL’de filtre durumu (paylaşılabilir bağlantılar)
 
 ## Blok E: Ana sayfa
-- [ ] Raflar: haftalık popüler, yeni, tamamlananlar, editör seçimi
-- [ ] Raflar Redis’te kısa süreli cache’lenir
-- [ ] “Devam et” rafı (giriş yapmış kullanıcı)
+- [x] Raflar: haftalık popüler, yeni, tamamlananlar, editör seçimi
+- [x] Raflar kısa süreli cache’lenir (Redis yerine Next.js önbelleği, bkz. PROGRESS kararları)
+- [x] “Devam et” rafı (giriş yapmış kullanıcı)
 
 ## Blok F: Küçük eklentiler (isteğe bağlı)
 - [ ] Rozetler ve okuma serisi

@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 3. Sıradaki blok: E (ana sayfa). Faz 2 bitti.
+Aktif faz: 3. Sıradaki blok: F (küçük eklentiler, isteğe bağlı), ardından Faz 4 (moderasyon ve yasal). Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -22,8 +22,13 @@ Aktif faz: 3. Sıradaki blok: E (ana sayfa). Faz 2 bitti.
 - Faz 3 Blok B: 1-5 puan, isteğe bağlı inceleme, önbellekli ortalama.
 - Faz 3 Blok C: yazar ve eser takibi, site içi bildirimler, günlük e-posta özeti, bildirim ayarları.
 - Faz 3 Blok D: keşfet sayfası, filtreler, sıralama, yazım hatasını hoş gören arama, eser durumu (devam ediyor, tamamlandı, ara verildi).
+- Faz 3 Blok E: ana sayfa rafları (devam et, editör seçimi, haftanın popülerleri, yeni, tamamlananlar), editör düğmesi.
 
 ## Alınan kararlar
+- Ana sayfa rafları src/server/shelves.ts içinde, `SHELVES_TAG` ile önbellekte (eser sayfalarıyla aynı yöntem, Redis değil). expireWorks ve expireAuthor rafları da tazeler. 18 yaş ve üstü eser ana sayfada kimseye gösterilmez.
+- Editör seçimi eser sayfasındaki düğmeyle yapılır, EDITOR ve ADMIN rolü görür.
+- Formsuz düğmeler useAction’ın `disabled` değerini kullanır: sayfanın kodu yüklenmeden basılan düğme tıklamayı yutuyordu (useIsReady).
+- Kendi içinde kayan kutular `relative` olmalı, yoksa içindeki `sr-only` metinler sayfayı yana taşırır.
 - Keşfet, `WorkListing` tablosundaki hazır değerleri kullanır (src/server/listings.ts). Eserin adını, etiketini, bölümünü veya puanını değiştiren her yeni işlem `refreshListings` çağırmalı. Worker saatte bir hepsini yeniden hesaplar.
 - Arama trigram dizini ve LIKE ile, ham SQL olmadan. PostgreSQL full-text kullanılmadı: Prisma’da ham SQL ister. Sonuç yoksa tek harf hatasına izin veren ikinci arama yapılır (src/lib/search.ts).
 - Popülerlik son 30 günün görüntülenmesidir (`WorkViewDay`, eser başına günlük toplam). Puan sıralamasında az oylu eser 3,5’e doğru çekilir.

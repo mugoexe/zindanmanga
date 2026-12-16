@@ -43,7 +43,8 @@ const matchesClosely = (words: string[]): Where => ({
   AND: words.map((word) => ({ OR: typoPatterns(word).flatMap(inName) })),
 });
 
-const fields = {
+/** Kartta gösterilenler. */
+export const listedFields = {
   workId: true,
   chapterCount: true,
   ratingAverage: true,
@@ -58,13 +59,23 @@ const fields = {
   },
 } satisfies Prisma.WorkListingSelect;
 
+type ListedRow = Prisma.WorkListingGetPayload<{
+  select: typeof listedFields;
+}>;
+
+export function toListedWork({ workId, work, ...rest }: ListedRow) {
+  return { id: workId, ...rest, ...work, genre: work.genre.name };
+}
+
+export type ListedWorkView = ReturnType<typeof toListedWork>;
+
 function findPage(where: Where, sort: Sort, take: number, cursor?: string) {
   return db.workListing.findMany({
     where,
     orderBy: ORDER[sort],
     take,
     ...(cursor && { cursor: { workId: cursor }, skip: 1 }),
-    select: fields,
+    select: listedFields,
   });
 }
 
@@ -132,12 +143,7 @@ export async function exploreWorks(
   }
   const items = rows.slice(0, PAGE_SIZE);
   return {
-    items: items.map(({ workId, work, ...rest }) => ({
-      id: workId,
-      ...rest,
-      ...work,
-      genre: work.genre.name,
-    })),
+    items: items.map(toListedWork),
     count: total,
     isClose,
     next: rows.length > PAGE_SIZE ? items.at(-1)?.workId : undefined,

@@ -2,10 +2,12 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
+import { Role } from "@/generated/prisma/enums";
 import { ratingSchema } from "@/lib/validators/rating";
 import { birthDateSchema } from "@/lib/validators/reading";
-import { requireUser } from "@/server/guards";
+import { requireRole, requireUser } from "@/server/guards";
 import { deleteRating, saveRating } from "@/server/ratings";
+import { setEditorPick } from "@/server/shelves";
 import { answerAge } from "@/server/reading";
 import { failure, type ActionResult } from "@/server/result";
 
@@ -42,6 +44,19 @@ export async function deleteRatingAction(
   const id = z.uuid().safeParse(workId);
   if (!id.success) return failure(400, "INVALID_INPUT");
   const result = await deleteRating(user.id, id.data);
+  refresh();
+  return result;
+}
+
+export async function setEditorPickAction(
+  workId: unknown,
+  isPicked: unknown,
+): Promise<ActionResult> {
+  const user = await requireRole("/", Role.EDITOR);
+  const id = z.uuid().safeParse(workId);
+  const value = z.boolean().safeParse(isPicked);
+  if (!id.success || !value.success) return failure(400, "INVALID_INPUT");
+  const result = await setEditorPick(user.id, id.data, value.data);
   refresh();
   return result;
 }

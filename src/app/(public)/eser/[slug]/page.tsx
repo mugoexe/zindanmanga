@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { CommentSection } from "@/components/comments/comment-section";
+import { EditorPickControl } from "@/components/home/editor-pick-control";
 import { FollowControl } from "@/components/follow/follow-control";
 import { LibraryControl } from "@/components/library/library-control";
 import { RatingSection } from "@/components/rating/rating-section";
@@ -160,6 +161,9 @@ export default async function WorkPage(props: Props) {
                 ownerId={author.id}
                 path={`/eser/${work.slug}`}
               />
+            </Suspense>
+            <Suspense>
+              <EditorPickControl workId={work.id} ageRating={work.ageRating} />
             </Suspense>
           </div>
           {work.synopsis && (

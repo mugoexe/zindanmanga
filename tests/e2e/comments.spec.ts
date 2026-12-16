@@ -171,3 +171,19 @@ test("bölüm yorumları okuma sayfasında, misafir girişe yönlenir", async ({
   await expect(page).toHaveURL(work.chapterPath);
   await expect(guest.getByLabel("Yorumun")).toBeVisible();
 });
+
+test("sayfanın kodu yüklenmeden düğmeler basılamaz, tıklama yutulmaz", async ({
+  page,
+}) => {
+  const work = await createWork();
+  const user = await createUser({});
+  await page.goto(`/giris?sonra=${work.path}`);
+  await fillSignIn(page, user.email);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("button", { name: "Takip et" })).toBeEnabled();
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  await page.reload();
+  for (const name of ["Takip et", "Kütüphaneye ekle", "Yorum yap"]) {
+    await expect(main.getByRole("button", { name })).toBeDisabled();
+  }
+});

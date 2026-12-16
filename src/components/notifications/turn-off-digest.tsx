@@ -11,7 +11,7 @@ const t = tr.notifications.off;
 /** Sayfa açılınca kapatmaz: bağlantıları tarayan yazılımlar da sayfayı açar. */
 export function TurnOffDigest({ token }: { token: string }) {
   const [isDone, setIsDone] = useState(false);
-  const { pending, run } = useAction();
+  const { disabled, run } = useAction();
   return (
     <>
       <h1 className="text-4xl font-bold tracking-tight">
@@ -24,7 +24,7 @@ export function TurnOffDigest({ token }: { token: string }) {
         <Button
           size="lg"
           className="mt-8"
-          disabled={pending}
+          disabled={disabled}
           onClick={() =>
             run(
               () => turnOffDigestAction(token),

@@ -55,6 +55,7 @@ model User {
   comments             Comment[]
   reactions            Reaction[]
   ratings              Rating[]
+  editorPicks          EditorPick[]
   follows              Follow[]              @relation("Follower")
   followers            Follow[]              @relation("FollowedAuthor")
   notifications        Notification[]        @relation("Recipient")
@@ -213,6 +214,7 @@ model Work {
   views         ChapterView[]
   viewDays      WorkViewDay[]
   listing       WorkListing?
+  editorPick    EditorPick?
   comments      Comment[]
   ratings       Rating[]
   followers     Follow[]
@@ -518,4 +520,18 @@ model WorkListing {
   @@index([searchTitle(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([searchAuthor(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+/// Ana sayfadaki editör seçimi.
+model EditorPick {
+  workId    String   @id @db.Uuid
+  // Seçen hesap silinse de seçim kalır.
+  editorId  String?  @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  work   Work  @relation(fields: [workId], references: [id], onDelete: Cascade)
+  editor User? @relation(fields: [editorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([editorId])
 }
