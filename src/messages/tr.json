@@ -32,7 +32,8 @@
     "back": "Ana sayfaya dön",
     "explore": "Türe, etikete ve duruma göre arayıp yeni hikâyeler bulacağın yer.",
     "library": "Okuduğun, takip ettiğin ve sonraya bıraktığın eserler burada duracak. Kaldığın bölüm de unutulmayacak.",
-    "shop": "Özgün karakterlerden 3D parçalar ve hediyelik eşyalar."
+    "shop": "Özgün karakterlerden 3D parçalar ve hediyelik eşyalar.",
+    "reader": "Bölümleri burada okuyacaksın. Okuma ekranı hazırlanıyor."
   },
   "devComponents": {
     "title": "Bileşenler",
@@ -337,7 +338,8 @@
       "ageRating": "Bir yaş sınıfı seç.",
       "adultOnly": "Cinsel içerik uyarısı olan eser 18 yaş ve üstü olmalı.",
       "original": "Devam etmek için eserin özgün olduğunu onayla."
-    }
+    },
+    "openPage": "Eser sayfasını aç"
   },
   "chapter": {
     "title": "Bölümler",
@@ -421,5 +423,22 @@
       "note": "En fazla 1000 karakter olabilir.",
       "publishAt": "Gelecekte, en fazla bir yıl sonrası olmalı."
     }
+  },
+  "workPage": {
+    "start": "Okumaya başla",
+    "latest": "Son bölüm",
+    "warnings": "İçerik uyarıları:",
+    "tags": "Etiketler",
+    "chapters": "Bölümler",
+    "newestFirst": "En yeni üstte",
+    "oldestFirst": "İlk bölüm üstte",
+    "nextPage": "Sonraki bölümler",
+    "firstPage": "Listenin başı",
+    "author": "Yazar",
+    "profile": "Profile git",
+    "reader": "Bölüm oku",
+    "fallbackDescription": "{author} tarafından yazılan {genre} türünde özgün bir eser.",
+    "adultTitle": "18 yaş ve üstü eser",
+    "adultText": "Bu eser yetişkin okurlar içindir. Yaş doğrulaması hazır olana kadar sayfası kapalı."
   }
 }

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Literata } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { env } from "@/lib/env";
 import tr from "@/messages/tr.json";
 import "./globals.css";
 
@@ -19,6 +20,8 @@ const literata = Literata({
 });
 
 export const metadata: Metadata = {
+  // Paylaşım görselleri ve asıl adres tam bağlantı olmalı.
+  metadataBase: new URL(env.AUTH_URL),
   title: { default: tr.site.name, template: `%s | ${tr.site.name}` },
   description: tr.site.description,
 };

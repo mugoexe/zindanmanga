@@ -2,6 +2,7 @@ import { Queue, Worker } from "bullmq";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { log, routeConsoleToLog } from "@/lib/log";
+import { internalToken } from "@/lib/security/internal-token";
 import { publishDueChapters } from "@/server/chapters";
 
 // Web sunucusundan ayrı süreç: `pnpm worker` (geliştirmede `pnpm worker:dev`).
@@ -14,13 +15,33 @@ const connection = { url: env.REDIS_URL, maxRetriesPerRequest: null };
 
 if (env.NODE_ENV === "production") routeConsoleToLog();
 
+/** Önbellek site sürecindedir. Ulaşılamazsa sayfa birkaç dakikada yenilenir. */
+async function refreshPages(workIds: string[]): Promise<void> {
+  try {
+    const response = await fetch(new URL("/api/internal/works", env.AUTH_URL), {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${internalToken}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ workIds: [...new Set(workIds)] }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) throw new Error(`Yanıt ${response.status}`);
+  } catch (error) {
+    log.warn("chapter.refresh_failed", { error });
+  }
+}
+
 const queue = new Queue(QUEUE, { connection });
 const worker = new Worker(
   QUEUE,
   async ({ name }) => {
     if (name !== PUBLISH_DUE) throw new Error(`Bilinmeyen iş: ${name}`);
-    const count = await publishDueChapters();
-    if (count > 0) log.info("chapter.published_on_schedule", { count });
+    const workIds = await publishDueChapters();
+    if (workIds.length === 0) return;
+    log.info("chapter.published_on_schedule", { count: workIds.length });
+    await refreshPages(workIds);
   },
   { connection },
 );

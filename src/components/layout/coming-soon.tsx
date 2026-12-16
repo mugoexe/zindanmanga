@@ -5,9 +5,11 @@ import tr from "@/messages/tr.json";
 export function ComingSoon({
   title,
   description,
+  back = { href: "/", label: tr.soon.back },
 }: {
   title: string;
   description: string;
+  back?: { href: string; label: string };
 }) {
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-start justify-center px-4 py-16 sm:px-6">
@@ -20,8 +22,8 @@ export function ComingSoon({
       <p className="mt-5 max-w-lg text-xl text-pretty text-muted-foreground">
         {description}
       </p>
-      <ButtonLink href="/" variant="outline" className="mt-8">
-        {tr.soon.back}
+      <ButtonLink href={back.href} variant="outline" className="mt-8">
+        {back.label}
       </ButtonLink>
     </section>
   );

@@ -18,14 +18,21 @@ import {
 } from "@/server/chapters";
 import { requireUser } from "@/server/guards";
 import { failure, type ActionResult } from "@/server/result";
+import { expireWorks } from "@/server/work-cache";
 
 const INVALID = failure(400, "INVALID_INPUT");
 const idSchema = z.uuid();
 
 type Created = ActionResult & { chapterId?: string };
 
-function refresh<T extends ActionResult>(result: T): T {
-  if (!result.error) revalidatePath("/studyo", "layout");
+/** Stüdyoyu ve verilirse bölümün eserinin herkese açık sayfasını tazeler. */
+async function refresh<T extends ActionResult>(
+  result: T,
+  chapterId?: string,
+): Promise<T> {
+  if (result.error) return result;
+  revalidatePath("/studyo", "layout");
+  if (chapterId) await expireWorks({ chapters: { some: { id: chapterId } } });
   return result;
 }
 
@@ -68,7 +75,10 @@ export async function setChapterStatusAction(
   const id = idSchema.safeParse(chapterId);
   const parsed = chapterStatusSchema.safeParse(input);
   if (!id.success || !parsed.success) return INVALID;
-  return refresh(await setChapterStatus(user.id, id.data, parsed.data));
+  return refresh(
+    await setChapterStatus(user.id, id.data, parsed.data),
+    id.data,
+  );
 }
 
 export async function moveChapterAction(
@@ -79,7 +89,7 @@ export async function moveChapterAction(
   const id = idSchema.safeParse(chapterId);
   const parsed = z.enum(["up", "down"]).safeParse(direction);
   if (!id.success || !parsed.success) return INVALID;
-  return refresh(await moveChapter(user.id, id.data, parsed.data));
+  return refresh(await moveChapter(user.id, id.data, parsed.data), id.data);
 }
 
 export async function deleteChapterAction(
@@ -88,7 +98,7 @@ export async function deleteChapterAction(
   const user = await requireUser("/studyo");
   const id = idSchema.safeParse(chapterId);
   if (!id.success) return INVALID;
-  return refresh(await deleteChapter(user.id, id.data));
+  return refresh(await deleteChapter(user.id, id.data), id.data);
 }
 
 export async function restoreVersionAction(
@@ -99,5 +109,5 @@ export async function restoreVersionAction(
   const id = idSchema.safeParse(chapterId);
   const version = idSchema.safeParse(versionId);
   if (!id.success || !version.success) return INVALID;
-  return refresh(await restoreVersion(user.id, id.data, version.data));
+  return refresh(await restoreVersion(user.id, id.data, version.data), id.data);
 }

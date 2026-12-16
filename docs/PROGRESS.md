@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 2. Sıradaki blok: D (eser sayfası)
+Aktif faz: 2. Sıradaki blok: E (novel okuyucu)
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -14,6 +14,7 @@ Aktif faz: 2. Sıradaki blok: D (eser sayfası)
 - Faz 2 Blok A: eser, tür, etiket, bölüm, metin, sürüm, kütüphane ve okuma ilerlemesi tabloları, 14 tür, iki özgün örnek eser.
 - Faz 2 Blok B: stüdyo (/studyo), eser açma, düzenleme, kapak, yumuşak silme. Yayımlama Blok C’de.
 - Faz 2 Blok C: bölüm editörü, otomatik kayıt, sürüm geçmişi, .txt/.docx aktarma, yayımlama ve zamanlama, worker süreci.
+- Faz 2 Blok D: eser sayfası (/eser/[slug]), bölüm listesi, yazar kutusu, paylaşım bilgileri, etiketli önbellek. /oku/[slug]/[bolum] şimdilik “yakında” sayfası.
 
 ## Alınan kararlar
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
@@ -62,6 +63,10 @@ Aktif faz: 2. Sıradaki blok: D (eser sayfası)
 - Yayındaki bölümde kayıt okura hemen yansır. Yayında bölümü olan eser yayındadır, kalmayınca taslağa döner.
 - Zamanlı yayının kaynağı veritabanı: worker 30 saniyede bir zamanı gelenleri yayımlar. Canlıda `pnpm worker` ayrı süreç olarak çalışmalı.
 - Yayın saatleri her yerde Türkiye saatidir. Silinen bölümden sonrakilerin numarası kayar, bu yüzden kalıcı bağlantıda bölüm kimliği kullanılmalı.
+- Okurun gördüğü eser verisi yalnızca src/server/public-works.ts üzerinden okunur (gizlilik koşulları orada) ve `use cache` ile önbellektedir. Eseri, bölümü veya yazarı değiştiren her yeni işlem src/server/work-cache.ts ile tazelemeli.
+- Worker, yayından sonra POST /api/internal/works ile siteyi tazeletir (AUTH_SECRET’tan türetilen anahtar). Ulaşamazsa sayfa en geç 5 dakikada yenilenir. Önbellek süreç belleğinde: birden çok site süreci olursa ortak önbellek gerekir.
+- 18 yaş ve üstü eserin sayfası yaş kapısı (Blok E) gelene kadar kapalı, adı bile görünmez.
+- Bölüm adresi /oku/[eser adresi]/[bölüm kimliği].
 
 ## Açık sorunlar
 - Kayıt formunda bot koruması kutusu (Cloudflare) yüklenemezse düğme açıklamasız bekliyor.

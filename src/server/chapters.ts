@@ -273,8 +273,11 @@ export async function setChapterStatus(
   });
 }
 
-/** Zamanı gelen bölümleri yayımlar. Worker sürekli çağırır, yinelenebilir. */
-export async function publishDueChapters(): Promise<number> {
+/**
+ * Zamanı gelen bölümleri yayımlar, her bölüm için eserinin kimliğini döner.
+ * Worker sürekli çağırır, yinelenebilir.
+ */
+export async function publishDueChapters(): Promise<string[]> {
   const now = new Date();
   const isDue = {
     status: ChapterStatus.SCHEDULED,
@@ -292,14 +295,14 @@ export async function publishDueChapters(): Promise<number> {
     select: { id: true, work: { select: { id: true, authorId: true } } },
   });
 
-  let published = 0;
+  const published: string[] = [];
   for (const { id, work } of due) {
     try {
-      published += await db.$transaction(async (tx) => {
-        if (!(await lockWork(tx, work.authorId, work.id))) return 0;
+      const done = await db.$transaction(async (tx) => {
+        if (!(await lockWork(tx, work.authorId, work.id))) return false;
         // Yazar bu arada iptal etmiş veya ertelemiş olabilir.
         const chapter = await tx.chapter.findFirst({ where: { id, ...isDue } });
-        if (!chapter) return 0;
+        if (!chapter) return false;
         await tx.chapter.update({
           where: { id },
           data: {
@@ -309,8 +312,9 @@ export async function publishDueChapters(): Promise<number> {
           },
         });
         await syncWorkStatus(tx, work.id);
-        return 1;
+        return true;
       });
+      if (done) published.push(work.id);
     } catch (error) {
       // Biri hata verirse diğerleri beklemesin, sonraki turda yeniden denenir.
       log.error("chapter.publish_failed", { chapterId: id, error });
