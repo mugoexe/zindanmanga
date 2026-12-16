@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 2. Sıradaki blok: C (bölüm editörü)
+Aktif faz: 2. Sıradaki blok: D (eser sayfası)
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -13,6 +13,7 @@ Aktif faz: 2. Sıradaki blok: C (bölüm editörü)
 - Faz 1 Blok F: güvenlik başlıkları ve CSP, JSON kayıt, Türkçe 404 ve hata sayfaları, Sentry (DSN girilince açılır), API kalıbı, hesap kapatma ucu. Lighthouse: ana sayfa, keşfet, giriş ve kayıtta 96-100.
 - Faz 2 Blok A: eser, tür, etiket, bölüm, metin, sürüm, kütüphane ve okuma ilerlemesi tabloları, 14 tür, iki özgün örnek eser.
 - Faz 2 Blok B: stüdyo (/studyo), eser açma, düzenleme, kapak, yumuşak silme. Yayımlama Blok C’de.
+- Faz 2 Blok C: bölüm editörü, otomatik kayıt, sürüm geçmişi, .txt/.docx aktarma, yayımlama ve zamanlama, worker süreci.
 
 ## Alınan kararlar
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
@@ -56,8 +57,14 @@ Aktif faz: 2. Sıradaki blok: C (bölüm editörü)
 - Görsel yükleme ortak: src/server/images.ts ve `ImageForm`. Kapak 800x1200 WebP, kapağı olmayana `WorkCover` adından kapak çizer.
 - Tarayıcıya giden şemalar `z`’yi `@/lib/zod`’dan alır (CSP için `jitless`).
 - Next.js önceki sayfayı gizli tutar: form alanı kimlikleri `useId` ile üretilir, başarılı “yeni kayıt” formu sıfırlanır.
+- Bölüm metni TipTap JSON’dur, HTML hiç saklanmaz. İzin listesi src/lib/chapter-document.ts içinde, editördeki türlerle aynı tutulmalı. Gösterim `ChapterContent` ile.
+- Otomatik kayıt PUT /api/chapters ile, `revision` uyuşmazsa 409 döner ve yazar hangi hâlin kalacağını seçer. Önceki metin en çok 10 dakikada bir sürüm olur, son 50’si kalır.
+- Yayındaki bölümde kayıt okura hemen yansır. Yayında bölümü olan eser yayındadır, kalmayınca taslağa döner.
+- Zamanlı yayının kaynağı veritabanı: worker 30 saniyede bir zamanı gelenleri yayımlar. Canlıda `pnpm worker` ayrı süreç olarak çalışmalı.
+- Yayın saatleri her yerde Türkiye saatidir. Silinen bölümden sonrakilerin numarası kayar, bu yüzden kalıcı bağlantıda bölüm kimliği kullanılmalı.
 
 ## Açık sorunlar
+- Kayıt formunda bot koruması kutusu (Cloudflare) yüklenemezse düğme açıklamasız bekliyor.
 - Admin için 2FA ve IP kısıtı yok (Faz 4 Blok B). O zamana kadar /admin’e gerçek araç eklenmemeli.
 - Sentry gerçek hesapla denenmedi, kaynak haritası yüklenmiyor (canlı hatalarda kod adları kısaltılmış görünür).
 - Yayına çıkarken: ters vekil `x-forwarded-for` başlığını gerçek istemci IP’siyle ezmeli, yoksa IP bazlı deneme sınırı aşılabilir. Turnstile, Google ve SMTP için gerçek anahtarlar gerekir (şu an Cloudflare test anahtarları).

@@ -5,6 +5,11 @@ import type { Instrumentation } from "next";
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
+  // Node bir adrese bağlanmak için yalnızca 250 ms bekler. Yavaş ağda bot
+  // koruması doğrulaması düşüyor, kullanıcı kayıt olamıyordu.
+  const { setDefaultAutoSelectFamilyAttemptTimeout } = await import("node:net");
+  setDefaultAutoSelectFamilyAttemptTimeout(2000);
+
   const { env } = await import("@/lib/env");
   if (env.NODE_ENV === "production") {
     const { routeConsoleToLog } = await import("@/lib/log");

@@ -3,11 +3,14 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { SettingsSection } from "@/components/account/settings-section";
 import { AuthLink } from "@/components/auth/auth-link";
+import { ChapterList, NewChapter } from "@/components/studio/chapter-list";
 import { CoverForm } from "@/components/studio/cover-form";
 import { DeleteWork } from "@/components/studio/delete-work";
 import { EditWorkForm } from "@/components/studio/work-form";
 import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button-link";
 import tr from "@/messages/tr.json";
+import { listOwnChapters } from "@/server/chapters";
 import { requireUser } from "@/server/guards";
 import { getOwnWork, listGenres } from "@/server/works";
 
@@ -18,13 +21,21 @@ export const instant = false;
 
 export default async function EditWorkPage({
   params,
+  searchParams,
 }: PageProps<"/studyo/[id]">) {
   const id = z.uuid().safeParse((await params).id).data;
   if (!id) notFound();
   const user = await requireUser(`/studyo/${id}`);
-  const [work, genres] = await Promise.all([
+  const before = z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(1_000_000)
+    .safeParse((await searchParams).once).data;
+  const [work, genres, chapters] = await Promise.all([
     getOwnWork(user.id, id),
     listGenres(),
+    listOwnChapters(user.id, id, before),
   ]);
   if (!work) notFound();
 
@@ -40,6 +51,33 @@ export default async function EditWorkPage({
       >
         {tr.work.status[work.status]}
       </Badge>
+      <SettingsSection title={tr.chapter.title}>
+        <div className="grid gap-6">
+          <NewChapter workId={work.id} />
+          {chapters.items.length > 0 ? (
+            <ChapterList workId={work.id} chapters={chapters.items} />
+          ) : (
+            <p>{tr.chapter.empty}</p>
+          )}
+          {(before || chapters.next) && (
+            <div className="flex flex-wrap gap-2">
+              {before && (
+                <ButtonLink href={`/studyo/${work.id}`} variant="outline">
+                  {tr.chapter.newest}
+                </ButtonLink>
+              )}
+              {chapters.next && (
+                <ButtonLink
+                  href={`/studyo/${work.id}?once=${chapters.next}`}
+                  variant="outline"
+                >
+                  {tr.chapter.older}
+                </ButtonLink>
+              )}
+            </div>
+          )}
+        </div>
+      </SettingsSection>
       <SettingsSection title={t.cover.title}>
         <CoverForm
           workId={work.id}

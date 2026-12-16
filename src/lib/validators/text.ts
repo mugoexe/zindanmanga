@@ -6,6 +6,10 @@ import tr from "@/messages/tr.json";
 const HIDDEN_CHARS =
   /[\p{Cc}\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/u;
 
+export function stripHidden(value: string): string {
+  return value.replace(new RegExp(HIDDEN_CHARS, "gu"), "");
+}
+
 /** Ad ve başlık gibi boş kalamayan tek satırlık metin. */
 export function singleLine(max: number, error: string) {
   return z
@@ -25,7 +29,13 @@ export function multiLine(max: number, error: string) {
     z
       .string()
       // Tarayıcı formda satır sonunu iki karakter gönderir.
-      .transform((value) => value.replaceAll("\r\n", "\n").trim())
+      .transform((value) =>
+        value
+          .replaceAll("\r\n", "\n")
+          // Boş karakter gibi denetim karakterleri veritabanına yazılamaz.
+          .replace(/[^\P{Cc}\n\t]/gu, "")
+          .trim(),
+      )
       .pipe(z.string().max(max, error))
   );
 }

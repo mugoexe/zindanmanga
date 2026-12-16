@@ -91,3 +91,41 @@
     @apply font-sans;
   }
 }
+
+/* Bölüm metni: editörde, sürüm geçmişinde ve okuma sayfasında aynı görünür. */
+@layer components {
+  .chapter-text {
+    @apply font-reading leading-[1.75] wrap-break-word;
+
+    & > * + * {
+      margin-top: 1.1em;
+    }
+    & h2 {
+      @apply font-sans text-[1.4em] leading-snug font-bold tracking-tight;
+      margin-top: 1.8em;
+    }
+    & blockquote {
+      @apply border-l-3 border-primary pl-5 italic;
+    }
+    & blockquote > * + * {
+      margin-top: 0.8em;
+    }
+    /* Alıntı zaten eğik, içindeki vurgu düz olur. */
+    & blockquote em {
+      font-style: normal;
+    }
+    & hr {
+      @apply h-auto border-0 py-3 text-center text-muted-foreground;
+    }
+    & hr::before {
+      content: "* * *";
+    }
+    & hr.ProseMirror-selectednode {
+      @apply rounded-md bg-accent;
+    }
+    & p.is-editor-empty:first-child::before {
+      @apply pointer-events-none float-left h-0 text-muted-foreground;
+      content: attr(data-placeholder);
+    }
+  }
+}

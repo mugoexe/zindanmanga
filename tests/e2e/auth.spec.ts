@@ -66,7 +66,10 @@ test("kayıt, doğrulama, giriş, şifre sıfırlama ve çıkış", async ({ pag
   await page.getByLabel("E-posta").fill(email);
   await page.getByLabel("Şifre", { exact: true }).fill("ilk-uzun-sifre");
   await page.getByRole("button", { name: "Kayıt ol" }).click();
-  await expect(heading).toHaveText("E-postanı kontrol et");
+  // Sunucu jetonu Cloudflare'e sorar, dış ağ yavaş olabilir.
+  await expect(heading).toHaveText("E-postanı kontrol et", {
+    timeout: 20_000,
+  });
 
   // Doğrulamadan giriş olmaz, yeni bağlantı gelir.
   await nextLink(email);
