@@ -12,7 +12,7 @@
 - [ ] Yaş politikası kararı (kayıt için minimum yaş, +18 kilidi) ve hukukçuya soru listesi
 
 ## Blok B: Repo
-- [ ] GitHub’da private repo oluştur, `main` + `feature/*` dal kuralı
+- [ ] GitHub’da repo oluştur (herkese açık), `main` + `feature/*` dal kuralı
 - [x] `.gitignore` (node_modules, .env, .next, dist) ve boş `.env.example`
 - [x] Bu paketin dosyalarını repoya koy, ilk commit
 - [x] `docs/PROGRESS.md` ilk güncelleme
