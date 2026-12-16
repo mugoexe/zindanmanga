@@ -130,3 +130,18 @@ test("Google anahtarı yokken düğmesi görünmez", async ({ page }) => {
   await expect(page.getByLabel("E-posta")).toBeVisible();
   await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
 });
+
+test("sayfanın kodu yüklenmeden form gönderilemez, şifre adrese düşmez", async ({
+  page,
+}) => {
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  await page.goto("/giris");
+  await page.getByLabel("E-posta").fill("deniz@example.com");
+  const password = page.getByLabel("Şifre", { exact: true });
+  await password.fill("adrese-dusmemeli");
+  await expect(
+    page.getByRole("main").getByRole("button", { name: "Giriş yap" }),
+  ).toBeDisabled();
+  await password.press("Enter");
+  await expect(page).toHaveURL("/giris");
+});

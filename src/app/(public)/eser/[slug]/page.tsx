@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { z } from "zod";
+import { AgeGate } from "@/components/work/age-gate";
 import { AuthorBox } from "@/components/work/author-box";
+import { GuestReadButtons } from "@/components/work/guest-read-buttons";
 import { PublicChapterList } from "@/components/work/public-chapter-list";
+import {
+  ReadButtons,
+  type ReadButtonsProps,
+} from "@/components/work/read-buttons";
 import { WorkCover } from "@/components/work/work-cover";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button-link";
+import { getCurrentUser } from "@/lib/session";
 import tr from "@/messages/tr.json";
-import { getPublicWork, listPublicChapters } from "@/server/public-works";
+import { listPublicChapters } from "@/server/public-works";
+import { getContinueChapter, openWork } from "@/server/reading";
 
 type Props = PageProps<"/eser/[slug]">;
 
@@ -21,12 +29,12 @@ export const instant = false;
 async function loadWork({ params }: Pick<Props, "params">) {
   const { slug } = await params;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 140) notFound();
-  return (await getPublicWork(slug)) ?? notFound();
+  return { slug, ...((await openWork(slug)) ?? notFound()) };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const work = await loadWork(props);
-  if (work.isAdult) return { title: t.adultTitle, robots: { index: false } };
+  const { work, canSeeAdult } = await loadWork(props);
+  if (!work) return { title: tr.ageGate.title, robots: { index: false } };
 
   const path = `/eser/${work.slug}`;
   const description =
@@ -38,6 +46,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     title: work.title,
     description,
     alternates: { canonical: path },
+    ...(canSeeAdult && { robots: { index: false } }),
     openGraph: {
       type: "book",
       siteName: tr.site.name,
@@ -61,6 +70,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
+async function ContinueButtons(props: ReadButtonsProps) {
+  const user = await getCurrentUser();
+  if (!user) return <GuestReadButtons {...props} />;
+  const current = await getContinueChapter(user.id, props.slug);
+  return <ReadButtons {...props} current={current} />;
+}
+
 const searchSchema = z.object({
   sira: z.enum(["yeni"]).optional().catch(undefined),
   sonra: z.coerce
@@ -73,20 +89,8 @@ const searchSchema = z.object({
 });
 
 export default async function WorkPage(props: Props) {
-  const work = await loadWork(props);
-  if (work.isAdult) {
-    return (
-      <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-start justify-center px-4 py-16 sm:px-6">
-        <h1 className="text-4xl font-bold tracking-tight">{t.adultTitle}</h1>
-        <p className="mt-4 max-w-prose text-lg text-pretty text-muted-foreground">
-          {t.adultText}
-        </p>
-        <ButtonLink href="/" variant="outline" className="mt-8">
-          {tr.soon.back}
-        </ButtonLink>
-      </section>
-    );
-  }
+  const { work, gate, slug } = await loadWork(props);
+  if (!work) return <AgeGate step={gate} slug={slug} />;
 
   const { sira, sonra } = searchSchema.parse(await props.searchParams);
   const newestFirst = sira === "yeni";
@@ -121,20 +125,13 @@ export default async function WorkPage(props: Props) {
             , {tr.work.ageRating[work.ageRating].toLocaleLowerCase("tr")}
           </p>
           {first && latest && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              <ButtonLink href={`/oku/${work.slug}/${first.id}`} size="lg">
-                {t.start}
-              </ButtonLink>
-              {latest.id !== first.id && (
-                <ButtonLink
-                  href={`/oku/${work.slug}/${latest.id}`}
-                  size="lg"
-                  variant="outline"
-                >
-                  {t.latest}
-                </ButtonLink>
-              )}
-            </div>
+            <Suspense
+              fallback={
+                <ReadButtons slug={work.slug} first={first} latest={latest} />
+              }
+            >
+              <ContinueButtons slug={work.slug} first={first} latest={latest} />
+            </Suspense>
           )}
           {work.synopsis && (
             <p className="mt-8 max-w-prose text-lg leading-relaxed wrap-break-word whitespace-pre-line">

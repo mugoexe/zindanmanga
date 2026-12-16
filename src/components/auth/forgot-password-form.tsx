@@ -13,7 +13,7 @@ const t = tr.auth.forgotPage;
 
 export function ForgotPasswordForm() {
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const { errors, formError, pending, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     emailSchema,
     ({ email }) =>
       authClient.requestPasswordReset({ email, redirectTo: "/sifre-sifirla" }),
@@ -42,7 +42,7 @@ export function ForgotPasswordForm() {
           error={errors.email}
         />
         <FormError message={formError} />
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" disabled={disabled}>
           {pending ? tr.auth.working : t.submit}
         </Button>
       </form>

@@ -84,7 +84,8 @@ test("taslak gizlidir, yayımlanınca ve değişince sayfa hemen yenilenir", asy
   await expect(chapters).toContainText("Bölüm 1: Son Gece");
 
   await guest.getByRole("link", { name: "Okumaya başla" }).click();
-  await expect(heading).toHaveText("Bölüm 1: Son Gece");
+  await expect(heading).toHaveText("Son Gece");
+  await expect(guest.getByText("Deniz çekildi.")).toBeVisible();
   await guest.getByRole("link", { name: "Işık Kulesi" }).click();
   await expect(guest).toHaveURL(work.path);
 

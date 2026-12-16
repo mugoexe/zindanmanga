@@ -24,7 +24,7 @@ export function SignUpForm({
   const [token, setToken] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  const { errors, formError, pending, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     signUpSchema,
     async (values) => {
       const result = await authClient.signUp.email(
@@ -81,7 +81,7 @@ export function SignUpForm({
         />
         <Turnstile key={attempt} siteKey={siteKey} onToken={setToken} />
         <FormError message={formError} />
-        <Button type="submit" size="lg" disabled={pending || !token}>
+        <Button type="submit" size="lg" disabled={disabled || !token}>
           {pending
             ? tr.auth.working
             : token

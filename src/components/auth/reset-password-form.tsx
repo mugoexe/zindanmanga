@@ -14,7 +14,7 @@ const t = tr.auth.resetPage;
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const [done, setDone] = useState(false);
-  const { errors, formError, pending, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     resetPasswordSchema,
     ({ password }) =>
       authClient.resetPassword({ newPassword: password, token }),
@@ -45,7 +45,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           error={errors.password}
         />
         <FormError message={formError} />
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" disabled={disabled}>
           {pending ? tr.auth.working : t.submit}
         </Button>
       </form>

@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 2. Sıradaki blok: E (novel okuyucu)
+Aktif faz: 2. Sıradaki blok: F (kütüphane ve ilerleme)
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -15,6 +15,7 @@ Aktif faz: 2. Sıradaki blok: E (novel okuyucu)
 - Faz 2 Blok B: stüdyo (/studyo), eser açma, düzenleme, kapak, yumuşak silme. Yayımlama Blok C’de.
 - Faz 2 Blok C: bölüm editörü, otomatik kayıt, sürüm geçmişi, .txt/.docx aktarma, yayımlama ve zamanlama, worker süreci.
 - Faz 2 Blok D: eser sayfası (/eser/[slug]), bölüm listesi, yazar kutusu, paylaşım bilgileri, etiketli önbellek. /oku/[slug]/[bolum] şimdilik “yakında” sayfası.
+- Faz 2 Blok E: novel okuyucu (/oku), görünüm ayarları, ilerleme çubuğu, kaldığın yerden devam, yaş kapısı.
 
 ## Alınan kararlar
 - Teknoloji: Next.js + TypeScript + PostgreSQL (Prisma) + Redis, VPS + Cloudflare.
@@ -65,7 +66,10 @@ Aktif faz: 2. Sıradaki blok: E (novel okuyucu)
 - Yayın saatleri her yerde Türkiye saatidir. Silinen bölümden sonrakilerin numarası kayar, bu yüzden kalıcı bağlantıda bölüm kimliği kullanılmalı.
 - Okurun gördüğü eser verisi yalnızca src/server/public-works.ts üzerinden okunur (gizlilik koşulları orada) ve `use cache` ile önbellektedir. Eseri, bölümü veya yazarı değiştiren her yeni işlem src/server/work-cache.ts ile tazelemeli.
 - Worker, yayından sonra POST /api/internal/works ile siteyi tazeletir (AUTH_SECRET’tan türetilen anahtar). Ulaşamazsa sayfa en geç 5 dakikada yenilenir. Önbellek süreç belleğinde: birden çok site süreci olursa ortak önbellek gerekir.
-- 18 yaş ve üstü eserin sayfası yaş kapısı (Blok E) gelene kadar kapalı, adı bile görünmez.
+- Yaş kapısı: eser ve okuma sayfaları veriyi src/server/reading.ts içindeki openWork ile açar. Doğum tarihi saklanmaz, yalnızca sonuç (adultConfirmedAt veya adultRejectedAt) yazılır ve kullanıcı değiştiremez. Beyandır, kimlik doğrulaması değildir.
+- Kalınan yer bölümün binde oranıdır. Üyede ReadingProgress (eser başına tek kayıt), misafirde localStorage. Görünüm ayarı /oku yoluna bağlı çerezdedir.
+- Formlarda gönder düğmesi useForm’un `disabled` değerini kullanır: sayfanın kodu yüklenmeden gönderilen formu tarayıcı kendisi gönderip alanları (şifre dahil) adrese yazıyordu.
+- revalidatePath("/", "layout") kullanılmaz, bütün eserlerin önbelleğini siler. Yalnızca kullanıcının ekranı için refresh().
 - Bölüm adresi /oku/[eser adresi]/[bölüm kimliği].
 
 ## Açık sorunlar

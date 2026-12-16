@@ -1,0 +1,108 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { z } from "zod";
+import { ChapterNav } from "@/components/reader/chapter-nav";
+import { Reader } from "@/components/reader/reader";
+import { ChapterContent } from "@/components/work/chapter-content";
+import { READER_COOKIE } from "@/lib/reader-settings";
+import { getCurrentUser } from "@/lib/session";
+import tr from "@/messages/tr.json";
+import { getPublicChapter } from "@/server/public-works";
+import { getPosition, openWork } from "@/server/reading";
+
+type Props = PageProps<"/oku/[slug]/[bolum]">;
+
+const t = tr.reader;
+
+// Metin önbellekten gelir, görünüm ve kalınan yer okura göre değişir.
+export const instant = false;
+
+const paramsSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]{1,140}$/),
+  bolum: z.uuid(),
+});
+
+async function loadChapter({ params }: Pick<Props, "params">) {
+  const parsed = paramsSchema.safeParse(await params).data;
+  if (!parsed) notFound();
+  const opened = await openWork(parsed.slug);
+  if (!opened) notFound();
+  // Yaş kapısı eser sayfasında sorulur.
+  if (!opened.work) redirect(`/eser/${parsed.slug}`);
+
+  const { work, canSeeAdult } = opened;
+  const chapter =
+    (await getPublicChapter(parsed.slug, parsed.bolum, canSeeAdult)) ??
+    notFound();
+  const number = tr.work.chapterNumber.replace("{number}", `${chapter.number}`);
+  return { work, chapter, canSeeAdult, number };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { work, chapter, canSeeAdult, number } = await loadChapter(props);
+  const name = chapter.title ? `${number}: ${chapter.title}` : number;
+  return {
+    title: `${name}, ${work.title}`,
+    alternates: { canonical: `/oku/${work.slug}/${chapter.id}` },
+    ...(canSeeAdult && { robots: { index: false } }),
+  };
+}
+
+export default async function ReaderPage(props: Props) {
+  const { work, chapter, number } = await loadChapter(props);
+  const [user, cookieStore] = await Promise.all([getCurrentUser(), cookies()]);
+  const { next } = chapter;
+
+  return (
+    <Reader
+      // Bölüm değişince ilerleme baştan başlar.
+      key={chapter.id}
+      work={{ slug: work.slug, title: work.title }}
+      chapter={{ id: chapter.id, number: chapter.number }}
+      next={next && { id: next.id, number: next.number }}
+      isSignedIn={Boolean(user)}
+      initialPosition={user ? await getPosition(user.id, chapter.id) : 0}
+      initialSettings={cookieStore.get(READER_COOKIE)?.value ?? ""}
+      heading={
+        <header className="mb-10">
+          {chapter.title && (
+            <p className="mb-2 text-muted-foreground">{number}</p>
+          )}
+          <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance wrap-break-word sm:text-4xl">
+            {chapter.title || number}
+          </h1>
+          {(work.ageRating !== "GENERAL" || work.warnings.length > 0) && (
+            <p className="mt-5 text-sm text-pretty text-muted-foreground">
+              {work.ageRating !== "GENERAL" &&
+                t.ageNotice.replace("{age}", tr.work.ageRating[work.ageRating])}
+              {work.warnings.length > 0 &&
+                ` ${tr.workPage.warnings} ${work.warnings
+                  .map((warning) => tr.work.warning[warning])
+                  .join(", ")}`}
+            </p>
+          )}
+        </header>
+      }
+      footer={
+        <>
+          {chapter.authorNote && (
+            <aside className="mt-14 rounded-lg bg-card p-5 text-card-foreground">
+              <h2 className="font-semibold">{t.note}</h2>
+              <p className="mt-2 wrap-break-word whitespace-pre-line">
+                {chapter.authorNote}
+              </p>
+            </aside>
+          )}
+          <ChapterNav
+            slug={work.slug}
+            previous={chapter.previous}
+            next={next}
+          />
+        </>
+      }
+    >
+      <ChapterContent document={chapter.content} />
+    </Reader>
+  );
+}

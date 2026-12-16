@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { formErrorMessage } from "@/components/forms/form-error";
 import tr from "@/messages/tr.json";
@@ -16,6 +16,8 @@ function readForm(form: HTMLFormElement): Record<string, unknown> {
   );
 }
 
+const noSubscription = () => () => undefined;
+
 /** Alanları Zod ile doğrular, sunucu hatasını Türkçe gösterir. */
 export function useForm<Schema extends z.ZodObject, Sent extends Result>(
   schema: Schema,
@@ -25,6 +27,13 @@ export function useForm<Schema extends z.ZodObject, Sent extends Result>(
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // Sayfanın kodu yüklenmeden gönderilen formu tarayıcı kendisi gönderir ve
+  // alanları (şifre dahil) adrese yazar. O ana dek gönder düğmesi kapalı durur.
+  const isReady = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,5 +66,12 @@ export function useForm<Schema extends z.ZodObject, Sent extends Result>(
     }
   }
 
-  return { errors, formError, pending, onSubmit };
+  return {
+    errors,
+    formError,
+    pending,
+    /** Gönder düğmesinin `disabled` değeri. */
+    disabled: pending || !isReady,
+    onSubmit,
+  };
 }
