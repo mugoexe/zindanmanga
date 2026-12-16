@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { toAvatar } from "@/lib/avatar-image";
+import { AVATAR_SIZE, toWebp } from "@/lib/images";
 import { describeDevice } from "@/lib/device";
 import { safeNextPath } from "@/lib/next-path";
 import { profileSchema } from "@/lib/validators/account";
@@ -59,7 +59,7 @@ describe("profileSchema", () => {
   });
 });
 
-describe("toAvatar", () => {
+describe("toWebp", () => {
   const source = sharp({
     create: { width: 600, height: 300, channels: 3, background: "#3b3fd8" },
   });
@@ -72,7 +72,7 @@ describe("toAvatar", () => {
       .toBuffer();
     expect((await sharp(input).metadata()).exif).toBeDefined();
 
-    const output = await toAvatar(input);
+    const output = await toWebp(input, AVATAR_SIZE);
     const meta = await sharp(output ?? undefined).metadata();
     expect(meta).toMatchObject({ format: "webp", width: 256, height: 256 });
     expect(meta.exif).toBeUndefined();
@@ -83,10 +83,11 @@ describe("toAvatar", () => {
       '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>';
     const gif = await source.clone().gif().toBuffer();
     const png = await source.clone().png().toBuffer();
-    expect(await toAvatar(Buffer.from("<script>alert(1)</script>"))).toBeNull();
-    expect(await toAvatar(Buffer.from(svg))).toBeNull();
-    expect(await toAvatar(gif)).toBeNull();
-    expect(await toAvatar(png.subarray(0, 60))).toBeNull();
+    const script = Buffer.from("<script>alert(1)</script>");
+    const truncated = png.subarray(0, 60);
+    for (const input of [script, Buffer.from(svg), gif, truncated]) {
+      expect(await toWebp(input, AVATAR_SIZE)).toBeNull();
+    }
   });
 });
 

@@ -5,11 +5,22 @@ import tr from "@/messages/tr.json";
 
 type Result = { error: { status: number; code?: string } | null };
 
+/** Aynı adlı alanlar (işaret kutuları) dizi olur. */
+function readForm(form: HTMLFormElement): Record<string, unknown> {
+  const data = new FormData(form);
+  return Object.fromEntries(
+    [...new Set(data.keys())].map((key) => {
+      const values = data.getAll(key);
+      return [key, values.length > 1 ? values : values[0]];
+    }),
+  );
+}
+
 /** Alanları Zod ile doğrular, sunucu hatasını Türkçe gösterir. */
-export function useForm<Schema extends z.ZodObject>(
+export function useForm<Schema extends z.ZodObject, Sent extends Result>(
   schema: Schema,
-  send: (values: z.output<Schema>) => Promise<Result>,
-  onSuccess: (values: z.output<Schema>) => void,
+  send: (values: z.output<Schema>) => Promise<Sent>,
+  onSuccess: (values: z.output<Schema>, result: Sent) => void,
 ) {
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -19,7 +30,7 @@ export function useForm<Schema extends z.ZodObject>(
     event.preventDefault();
     if (pending) return;
     const form = event.currentTarget;
-    const parsed = schema.safeParse(Object.fromEntries(new FormData(form)));
+    const parsed = schema.safeParse(readForm(form));
     setFormError(null);
 
     if (!parsed.success) {
@@ -36,9 +47,9 @@ export function useForm<Schema extends z.ZodObject>(
     setErrors({});
     setPending(true);
     try {
-      const { error } = await send(parsed.data);
-      if (error) setFormError(formErrorMessage(error));
-      else onSuccess(parsed.data);
+      const result = await send(parsed.data);
+      if (result.error) setFormError(formErrorMessage(result.error));
+      else onSuccess(parsed.data, result);
     } catch {
       setFormError(tr.auth.errors.generic);
     } finally {

@@ -32,7 +32,6 @@
     "back": "Ana sayfaya dön",
     "explore": "Türe, etikete ve duruma göre arayıp yeni hikâyeler bulacağın yer.",
     "library": "Okuduğun, takip ettiğin ve sonraya bıraktığın eserler burada duracak. Kaldığın bölüm de unutulmayacak.",
-    "studio": "Eserini açacağın, bölümlerini yazacağın ve yayımlayacağın çalışma masası.",
     "shop": "Özgün karakterlerden 3D parçalar ve hediyelik eşyalar."
   },
   "devComponents": {
@@ -146,7 +145,9 @@
       "currentPassword": "Mevcut şifren hatalı.",
       "usernameSet": "Kullanıcı adın zaten seçilmiş.",
       "image": "Bu dosya okunamadı. JPEG, PNG veya WebP bir görsel seç.",
-      "imageSize": "Görsel en fazla 5 MB olabilir."
+      "imageSize": "Görsel en fazla 5 MB olabilir.",
+      "usernameRequired": "Önce hesap ayarlarından bir kullanıcı adı seç.",
+      "notFound": "Bu kayıt artık yok."
     }
   },
   "mail": {
@@ -176,9 +177,6 @@
     "avatar": {
       "title": "Profil görseli",
       "hint": "JPEG, PNG veya WebP, en fazla 5 MB.",
-      "choose": "Görsel seç",
-      "remove": "Görseli kaldır",
-      "uploading": "Yükleniyor…",
       "saved": "Görselin güncellendi",
       "removed": "Görselin kaldırıldı"
     },
@@ -245,5 +243,88 @@
     "retry": "Yeniden dene",
     "home": "Ana sayfaya dön",
     "code": "Hata kodu: {code}"
+  },
+  "image": {
+    "choose": "Görsel seç",
+    "remove": "Görseli kaldır",
+    "uploading": "Yükleniyor…"
+  },
+  "work": {
+    "status": {
+      "DRAFT": "Taslak",
+      "PUBLISHED": "Yayında"
+    },
+    "ageRating": {
+      "GENERAL": "Genel izleyici",
+      "AGE_13": "13 yaş ve üstü",
+      "AGE_16": "16 yaş ve üstü",
+      "AGE_18": "18 yaş ve üstü"
+    },
+    "warning": {
+      "VIOLENCE": "Şiddet",
+      "GORE": "Kan ve vahşet",
+      "SEXUAL_CONTENT": "Cinsel içerik",
+      "STRONG_LANGUAGE": "Ağır dil",
+      "SUBSTANCE_USE": "Alkol ve madde kullanımı",
+      "SELF_HARM": "Kendine zarar verme",
+      "ABUSE": "İstismar"
+    },
+    "chapterCount": "{count} bölüm"
+  },
+  "studio": {
+    "title": "Stüdyo",
+    "works": "Eserlerim",
+    "new": "Yeni eser",
+    "more": "Daha fazla göster",
+    "empty": "Henüz bir eserin yok.",
+    "emptyLead": "İlk eserini aç, bölümlerini sonra yazarsın. Yayımlayana kadar yalnızca sen görürsün.",
+    "needUsername": "Eser açmadan önce bir kullanıcı adı seçmelisin.",
+    "chooseUsername": "Kullanıcı adı seç",
+    "back": "Eserlerim",
+    "edit": "Eseri düzenle",
+    "info": "Eser bilgileri",
+    "create": "Eseri oluştur",
+    "created": "Eserin oluşturuldu",
+    "saved": "Kaydedildi",
+    "save": "Kaydet",
+    "form": {
+      "title": "Eserin adı",
+      "genre": "Tür",
+      "genrePlaceholder": "Tür seç",
+      "synopsis": "Özet",
+      "synopsisHint": "En fazla 2000 karakter. Sonradan da yazabilirsin.",
+      "tags": "Etiketler",
+      "tagsHint": "Virgülle ayır, en fazla 10. Örnek: deniz, kayıp şehir",
+      "ageRating": "Yaş sınıfı",
+      "ageRatingPlaceholder": "Yaş sınıfı seç",
+      "warnings": "İçerik uyarıları",
+      "warningsHint": "Eserde geçenleri işaretle. Okur, okumadan önce görür.",
+      "original": "Bu eser bana ait ve özgün. Başkasının eserinin kopyası veya izinsiz çevirisi değil."
+    },
+    "cover": {
+      "title": "Kapak",
+      "hint": "JPEG, PNG veya WebP, en fazla 5 MB. Dikey, 2:3 oranında (örneğin 800 x 1200).",
+      "saved": "Kapak güncellendi",
+      "removed": "Kapak kaldırıldı"
+    },
+    "delete": {
+      "title": "Eseri sil",
+      "lead": "Eser ve bölümleri herkesten gizlenir, listenden çıkar.",
+      "button": "Eseri sil",
+      "confirmTitle": "“{title}” silinsin mi?",
+      "confirmText": "Bunu kendin geri alamazsın.",
+      "cancel": "Vazgeç",
+      "deleted": "Eser silindi"
+    },
+    "validation": {
+      "title": "1-120 karakter olmalı.",
+      "genre": "Bir tür seç.",
+      "synopsis": "En fazla 2000 karakter olabilir.",
+      "tag": "Her etiket 1-30 karakter olmalı ve harf ya da rakam içermeli.",
+      "tagCount": "En fazla 10 etiket ekleyebilirsin.",
+      "ageRating": "Bir yaş sınıfı seç.",
+      "adultOnly": "Cinsel içerik uyarısı olan eser 18 yaş ve üstü olmalı.",
+      "original": "Devam etmek için eserin özgün olduğunu onayla."
+    }
   }
 }

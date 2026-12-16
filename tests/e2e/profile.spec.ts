@@ -1,64 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { appEnv } from "../../playwright.config";
-import { PrismaClient } from "../../src/generated/prisma/client";
-import { hashPassword } from "../../src/lib/security/password";
+import { createBucket, createUser, db, fillSignIn, PASSWORD } from "./helpers";
 
-const PASSWORD = "uzun-bir-sifre";
-const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: appEnv.DATABASE_URL }),
-});
-
-async function createUser(data: { username?: string | null; role?: "ADMIN" }) {
-  const unique = `u_${randomUUID().slice(0, 8)}`;
-  const user = await db.user.create({
-    data: {
-      name: "Deniz",
-      email: `${unique}@example.com`,
-      username: unique,
-      emailVerified: true,
-      ...data,
-    },
-  });
-  await db.account.create({
-    data: {
-      userId: user.id,
-      providerId: "credential",
-      accountId: user.id,
-      password: await hashPassword(PASSWORD),
-    },
-  });
-  return user;
-}
-
-async function fillSignIn(page: Page, email: string) {
-  await page.getByLabel("E-posta").fill(email);
-  await page.getByLabel("Şifre", { exact: true }).fill(PASSWORD);
-  await page
-    .getByRole("main")
-    .getByRole("button", { name: "Giriş yap" })
-    .click();
-}
-
-test.beforeAll(async () => {
-  const storage = new S3Client({
-    endpoint: appEnv.STORAGE_ENDPOINT,
-    region: "auto",
-    forcePathStyle: true,
-    credentials: {
-      accessKeyId: appEnv.STORAGE_ACCESS_KEY,
-      secretAccessKey: appEnv.STORAGE_SECRET_KEY,
-    },
-  });
-  await storage
-    .send(new CreateBucketCommand({ Bucket: appEnv.STORAGE_BUCKET }))
-    .catch((error: Error) => {
-      if (!error.name.startsWith("BucketAlready")) throw error;
-    });
-});
+test.beforeAll(createBucket);
 
 test.afterAll(async () => {
   await db.$disconnect();
