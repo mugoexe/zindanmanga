@@ -1,0 +1,98 @@
+// Her faz yalnızca kendi tablolarını ekler (docs/ARCHITECTURE.md, bölüm 6).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Misafir, oturumu olmayan kişidir; burada yer almaz.
+enum Role {
+  READER
+  AUTHOR
+  MODERATOR
+  EDITOR
+  SHOP_MANAGER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model User {
+  id               String     @id @default(uuid(7)) @db.Uuid
+  // citext: büyük/küçük harf farkı tekilliği bozmaz.
+  email            String     @unique @db.Citext
+  emailVerified    DateTime?  @db.Timestamptz(3)
+  // Google ile gelen kullanıcı adını sonradan seçer.
+  username         String?    @unique @db.Citext
+  // Yalnızca argon2 özeti. Google ile gelenlerde boştur.
+  passwordHash     String?
+  role             Role       @default(READER)
+  status           UserStatus @default(ACTIVE)
+  // 18 yaş onayının zamanı. Boşsa +18 içerik gösterilmez. Doğum tarihi tutulmaz.
+  adultConfirmedAt DateTime?  @db.Timestamptz(3)
+  createdAt        DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
+  deletedAt        DateTime?  @db.Timestamptz(3)
+
+  profile  Profile?
+  accounts Account[]
+  sessions Session[]
+}
+
+model Profile {
+  userId      String   @id @db.Uuid
+  displayName String   @db.VarChar(50)
+  bio         String?  @db.VarChar(500)
+  avatarUrl   String?
+  socialLinks Json     @default("{}")
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Auth.js tabloları. Alan adları bağdaştırıcının beklediği gibidir.
+
+model Account {
+  userId            String  @db.Uuid
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @id
+  userId       String   @db.Uuid
+  expires      DateTime @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime @db.Timestamptz(3)
+
+  @@id([identifier, token])
+}

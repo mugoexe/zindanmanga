@@ -12,6 +12,9 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 
+# prisma generate üretir
+src/generated/
+
 # sırlar
 .env
 .env.*

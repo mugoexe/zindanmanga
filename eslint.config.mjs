@@ -28,5 +28,6 @@ export default defineConfig([
     "test-results/**",
     "next-env.d.ts",
     "reference/**",
+    "src/generated/**",
   ]),
 ]);

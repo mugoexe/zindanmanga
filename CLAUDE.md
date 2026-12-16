@@ -40,7 +40,8 @@ Auth.js + argon2, Zod, Vitest + Playwright, R2/S3 uyumlu depolama, iyzico veya P
 - `pnpm lint`, `pnpm typecheck`, `pnpm format` (denetim: `format:check`)
 - `pnpm test`: birim (tests/unit). `pnpm test:e2e`: Playwright (tests/e2e, derlemeyi de yapar)
 - Bileşen ekleme: `npx shadcn@latest add <ad>`
-- Veritabanı komutları Faz 1 Blok C’de eklenecek.
+- `pnpm db:migrate` (şema değişince, `--name <ad>` ile), `db:seed` (örnek kullanıcılar), `db:studio`, canlıda `db:deploy`
+- `pnpm test:db`: veritabanı testleri (tests/integration, `TEST_DATABASE_URL`, servisler açık olmalı)
 - Next.js 16 API’leri eski sürümlerden farklı, emin değilsen node_modules/next/dist/docs içine bak.
 
 ## Compact talimatı

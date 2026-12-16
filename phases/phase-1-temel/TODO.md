@@ -17,9 +17,9 @@
 - [x] messages/tr.json ile metinleri tek yerde topla
 
 ## Blok C: Veritabanı
-- [ ] Prisma kurulumu, `User`, `Profile`, rol enum’u, Auth.js tabloları
-- [ ] İlk migrasyon ve `seed.ts` (admin + birkaç örnek kullanıcı)
-- [ ] `lib/db.ts` tekil istemci
+- [x] Prisma kurulumu, `User`, `Profile`, rol enum’u, Auth.js tabloları
+- [x] İlk migrasyon ve `seed.ts` (admin + birkaç örnek kullanıcı)
+- [x] `lib/db.ts` tekil istemci
 
 ## Blok D: Kimlik doğrulama
 - [ ] Kayıt, giriş, çıkış (e-posta + şifre, argon2)
