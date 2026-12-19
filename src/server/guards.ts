@@ -1,5 +1,7 @@
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Role } from "@/generated/prisma/enums";
+import { env } from "@/lib/env";
 import { signInPath } from "@/lib/next-path";
 import { getCurrentUser, type CurrentUser } from "@/lib/session";
 
@@ -34,5 +36,32 @@ export async function requireOwner(
 ): Promise<CurrentUser> {
   const user = await requireUser(returnTo);
   if (user.id !== ownerId) notFound();
+  return user;
+}
+
+const allowedIps = (env.STAFF_ALLOWED_IPS ?? "")
+  .split(",")
+  .map((ip) => ip.trim())
+  .filter(Boolean);
+
+/** Ters vekil x-forwarded-for başlığını gerçek istemci IP'siyle ezmelidir. */
+async function isAllowedIp(): Promise<boolean> {
+  if (allowedIps.length === 0) return true;
+  const forwarded = (await headers()).get("x-forwarded-for") ?? "";
+  const ip = forwarded.split(",")[0]?.trim() ?? "";
+  return allowedIps.includes(ip);
+}
+
+/**
+ * Yönetim ve moderasyon ekranları: rol, izinli IP ve iki aşamalı giriş ister.
+ * İki aşamalı girişi kapalı olan, kurması için güvenlik sayfasına gider.
+ */
+export async function requireStaff(
+  returnTo: string,
+  ...allowed: Role[]
+): Promise<CurrentUser> {
+  const user = await requireRole(returnTo, ...allowed);
+  if (!(await isAllowedIp())) notFound();
+  if (!user.twoFactorEnabled) redirect("/hesap/guvenlik?iki-asama=gerekli");
   return user;
 }

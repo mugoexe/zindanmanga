@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Browser } from "@playwright/test";
-import { createUser, db, fillSignIn } from "./helpers";
+import { createUser, db, fillSignIn, openAsStaff } from "./helpers";
 
 test.afterAll(async () => {
   await db.$disconnect();
@@ -56,7 +56,7 @@ test("şikâyet, kaldırma, bildirim, itiraz ve geri getirme", async ({
   await expect(r.page.getByText("Şikâyetin alındı")).toBeVisible();
 
   // Moderatör kaldırır.
-  const m = await openAs(browser, mod.email, "/moderasyon");
+  const m = await openAsStaff(browser, mod.email, "/moderasyon");
   const row = m.main.getByRole("listitem").filter({ hasText: body });
   await expect(row.getByText("Taciz veya zorbalık")).toBeVisible();
   await row.getByRole("link", { name: "İncele" }).click();
@@ -89,7 +89,7 @@ test("şikâyet, kaldırma, bildirim, itiraz ve geri getirme", async ({
     .getByRole("listitem")
     .filter({ hasText: `Şaka yapıyordum ${body}` });
   await expect(own.getByText(/başka bir moderatör/)).toBeVisible();
-  const m2 = await openAs(browser, mod2.email, "/moderasyon/itirazlar");
+  const m2 = await openAsStaff(browser, mod2.email, "/moderasyon/itirazlar");
   const item = m2.main
     .getByRole("listitem")
     .filter({ hasText: `Şaka yapıyordum ${body}` });

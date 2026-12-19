@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { createBucket, createUser, db, fillSignIn, PASSWORD } from "./helpers";
+import {
+  PASSWORD,
+  createBucket,
+  createUser,
+  db,
+  fillSignIn,
+  openAsStaff,
+} from "./helpers";
 
 test.beforeAll(createBucket);
 
@@ -92,9 +99,8 @@ test("admin sayfası yalnızca admine açılır", async ({ page, browser }) => {
   expect(denied).not.toContain("Yönetim araçları");
   await expect(page.getByRole("heading", { name: "Yönetim" })).toHaveCount(0);
 
-  const adminPage = await (await browser.newContext()).newPage();
-  await adminPage.goto("/admin");
-  await fillSignIn(adminPage, admin.email);
+  // Yönetici de iki aşamalı girişi kurmadan giremez.
+  const { page: adminPage } = await openAsStaff(browser, admin.email, "/admin");
   await expect(
     adminPage.getByRole("heading", { level: 1, name: "Yönetim" }),
   ).toBeVisible();

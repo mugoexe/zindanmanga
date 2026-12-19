@@ -22,6 +22,8 @@ const schema = z
     SENTRY_DSN: optional.pipe(z.url().optional()),
     TURNSTILE_SITE_KEY: z.string().min(1),
     TURNSTILE_SECRET_KEY: z.string().min(1),
+    // Ekip ekranlarının açılabileceği IP adresleri, virgülle. Boşsa her yerden.
+    STAFF_ALLOWED_IPS: optional,
   })
   // Geliştirmede e-postalar konsola yazılır, canlıda gerçekten gitmeli.
   .refine(

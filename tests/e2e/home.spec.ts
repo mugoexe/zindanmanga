@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { createUser, db, fillSignIn } from "./helpers";
+import { createUser, db, fillSignIn, openAsStaff } from "./helpers";
 
 test.afterAll(async () => {
   await db.$disconnect();
@@ -48,7 +48,6 @@ async function createWork() {
 }
 
 test("editörün seçtiği eser ana sayfada görünür ve çıkarılınca kaybolur", async ({
-  page,
   browser,
 }) => {
   // Dolu raf: ekranın dışında kalan kartlar sayfayı genişletmemeli.
@@ -64,10 +63,13 @@ test("editörün seçtiği eser ana sayfada görünür ve çıkarılınca kaybol
   const picks = guest.getByRole("region", { name: "Editörün seçtikleri" });
   const picked = picks.getByRole("link", { name: work.title });
 
-  await page.goto(`/giris?sonra=${path}`);
-  await fillSignIn(page, editor.email);
-  await page.getByRole("button", { name: "Editör seçimine ekle" }).click();
-  const remove = page.getByRole("button", { name: "Editör seçiminden çıkar" });
+  const { page: editorPage } = await openAsStaff(browser, editor.email, path);
+  await editorPage
+    .getByRole("button", { name: "Editör seçimine ekle" })
+    .click();
+  const remove = editorPage.getByRole("button", {
+    name: "Editör seçiminden çıkar",
+  });
   await expect(remove).toBeVisible();
   await guest.setViewportSize({ width: 375, height: 740 });
   await guest.goto("/");
@@ -81,7 +83,7 @@ test("editörün seçtiği eser ana sayfada görünür ve çıkarılınca kaybol
 
   await remove.click();
   await expect(
-    page.getByRole("button", { name: "Editör seçimine ekle" }),
+    editorPage.getByRole("button", { name: "Editör seçimine ekle" }),
   ).toBeVisible();
   await guest.reload();
   await expect(guest.getByRole("heading", { level: 1 })).toBeVisible();

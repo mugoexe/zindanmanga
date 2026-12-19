@@ -1,21 +1,85 @@
 import type { Metadata } from "next";
-import { SiteShell } from "@/components/layout/site-shell";
+import Link from "next/link";
 import tr from "@/messages/tr.json";
-import { requireRole } from "@/server/guards";
+import { getDashboard } from "@/server/admin";
+import { requireStaff } from "@/server/guards";
 
-export const metadata: Metadata = { robots: { index: false } };
+const t = tr.admin;
+
+export const metadata: Metadata = { title: t.title };
 export const instant = false;
 
 export default async function AdminPage() {
-  // Ek rol verilmedi: yalnızca admin.
-  await requireRole("/admin");
-
+  // Ek rol verilmedi: yalnızca yönetici.
+  await requireStaff("/admin");
+  const stats = await getDashboard();
+  const cards = [
+    { label: t.stats.users, value: stats.users },
+    { label: t.stats.newUsers, value: stats.newUsers },
+    { label: t.stats.activeUsers, value: stats.activeUsers },
+    { label: t.stats.works, value: stats.works },
+    {
+      label: t.stats.openReports,
+      value: stats.openReports,
+      href: "/moderasyon",
+    },
+    {
+      label: t.stats.openAppeals,
+      value: stats.openAppeals,
+      href: "/moderasyon/itirazlar",
+    },
+  ];
+  const actions: Partial<Record<string, string>> = t.actions;
   return (
-    <SiteShell>
-      <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-        <h1 className="text-4xl font-bold tracking-tight">{tr.admin.title}</h1>
-        <p className="mt-3 text-muted-foreground">{tr.admin.lead}</p>
-      </div>
-    </SiteShell>
+    <>
+      <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {cards.map(({ label, value, href }) => (
+          <div
+            key={label}
+            className="flex flex-col-reverse rounded-lg bg-card p-5 text-card-foreground"
+          >
+            <dt className="text-sm text-muted-foreground">
+              {href ? (
+                <Link href={href} className="underline underline-offset-4">
+                  {label}
+                </Link>
+              ) : (
+                label
+              )}
+            </dt>
+            <dd className="text-3xl font-bold tracking-tight tabular-nums">
+              {value.toLocaleString("tr-TR")}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <section className="mt-12">
+        <h2 className="text-xl font-semibold tracking-tight">{t.recent}</h2>
+        {stats.recent.length === 0 ? (
+          <p className="mt-3 text-muted-foreground">{t.noRecent}</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-border text-sm">
+            {stats.recent.map((item) => (
+              <li key={item.id} className="flex flex-wrap gap-x-3 py-2">
+                <span className="font-medium">
+                  {actions[item.action] ?? item.action}
+                </span>
+                <span className="text-muted-foreground">
+                  {item.actor.name}, {item.date}
+                </span>
+                {item.targetType === "USER" && item.targetId && (
+                  <Link
+                    href={`/admin/kullanicilar/${item.targetId}`}
+                    className="text-primary underline underline-offset-4"
+                  >
+                    {t.users.open}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }

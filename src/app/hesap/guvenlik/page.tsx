@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PasswordForm } from "@/components/account/password-form";
 import { SessionList } from "@/components/account/session-list";
+import { TwoFactorSection } from "@/components/account/two-factor-section";
 import { SettingsSection } from "@/components/account/settings-section";
 import { ButtonLink } from "@/components/ui/button-link";
 import { describeDevice } from "@/lib/device";
@@ -19,8 +20,11 @@ const dateFormat = new Intl.DateTimeFormat("tr-TR", {
   timeZone: "Europe/Istanbul",
 });
 
-export default async function SecurityPage() {
+export default async function SecurityPage({
+  searchParams,
+}: PageProps<"/hesap/guvenlik">) {
   const user = await requireUser("/hesap/guvenlik");
+  const isRequired = (await searchParams)["iki-asama"] === "gerekli";
   const [sessions, withPassword] = await Promise.all([
     listSessions(user.id),
     hasPassword(user.id),
@@ -39,6 +43,12 @@ export default async function SecurityPage() {
             {t.password.set}
           </ButtonLink>
         )}
+      </SettingsSection>
+      <SettingsSection title={tr.twoFactor.title} lead={tr.twoFactor.lead}>
+        <TwoFactorSection
+          isEnabled={user.twoFactorEnabled}
+          isRequired={isRequired}
+        />
       </SettingsSection>
       <SettingsSection title={t.sessions.title} lead={t.sessions.lead}>
         <SessionList

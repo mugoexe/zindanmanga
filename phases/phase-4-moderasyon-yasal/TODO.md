@@ -11,11 +11,11 @@
 - [x] Uyarı → susturma → ban kademeleri, itiraz formu
 
 ## Blok B: Admin paneli
-- [ ] Dashboard: kayıt, aktif kullanıcı, açık rapor sayısı
-- [ ] Kullanıcı ve rol yönetimi, eser yönetimi
-- [ ] Tür/etiket yönetimi, duyurular, öne çıkarma
-- [ ] `AuditLog` ile hassas işlemlerin kaydı
-- [ ] Admin için 2FA ve IP kısıtı
+- [x] Dashboard: kayıt, aktif kullanıcı, açık rapor sayısı
+- [x] Kullanıcı ve rol yönetimi, eser yönetimi
+- [x] Tür/etiket yönetimi, duyurular, öne çıkarma
+- [x] `AuditLog` ile hassas işlemlerin kaydı
+- [x] Admin için 2FA ve IP kısıtı
 
 ## Blok C: Otomatik koruma
 - [ ] Yasaklı kelime ve basit spam filtresi (yorum ve eser metadatası)

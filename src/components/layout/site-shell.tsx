@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { AnnouncementBanner } from "@/components/layout/announcement-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import tr from "@/messages/tr.json";
@@ -11,6 +13,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       >
         {tr.layout.skipToContent}
       </a>
+      <Suspense>
+        <AnnouncementBanner />
+      </Suspense>
       <SiteHeader />
       <main
         id="icerik"
