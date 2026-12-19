@@ -1,5 +1,11 @@
 import type { Prisma } from "@/generated/prisma/client";
-import { ChapterStatus, UserStatus } from "@/generated/prisma/enums";
+import {
+  ChapterStatus,
+  ModerationKind,
+  NotificationType,
+  Role,
+  UserStatus,
+} from "@/generated/prisma/enums";
 import {
   cleanDocument,
   countWords,
@@ -15,6 +21,9 @@ import type {
   SaveChapterInput,
 } from "@/lib/validators/chapter";
 import { refreshListings } from "@/server/listings";
+import { canModerate, STAFF } from "@/server/moderation-rules";
+import { getSettings } from "@/server/settings";
+import { expireWorks } from "@/server/work-cache";
 import { failure, success, type ActionResult } from "@/server/result";
 
 // Yazarın kendi bölümleri. Her sorguda sahiplik koşulu (own) vardır.
@@ -65,6 +74,18 @@ async function lockChapter(tx: Tx, userId: string, chapterId: string) {
   });
   if (!found || !(await lockWork(tx, userId, found.workId))) return null;
   return tx.chapter.findFirst({ where });
+}
+
+/** Ayar açıksa, hiç bölümü yayımlanmamış ekip dışı yazar onaydan geçer. */
+async function needsReview(tx: Tx, userId: string): Promise<boolean> {
+  if (!(await getSettings()).firstChapterReview) return false;
+  const [user, published] = await Promise.all([
+    tx.user.findUnique({ where: { id: userId }, select: { role: true } }),
+    tx.chapter.count({
+      where: { publishedAt: { not: null }, work: { authorId: userId } },
+    }),
+  ]);
+  return published === 0 && !STAFF.includes(user?.role ?? Role.READER);
 }
 
 /** Yayında bölümü olan eser yayındadır, kalmayınca taslağa döner. */
@@ -247,7 +268,7 @@ export async function setChapterStatus(
   userId: string,
   chapterId: string,
   input: ChapterStatusInput,
-): Promise<ActionResult> {
+): Promise<ActionResult & { status?: ChapterStatus }> {
   let workId: string | undefined;
   const result = await db.$transaction(async (tx) => {
     const chapter = await lockChapter(tx, userId, chapterId);
@@ -258,6 +279,16 @@ export async function setChapterStatus(
     // Yayındaki bölüm zamanlanırsa okurun önünden kaybolurdu.
     if (input.status === "SCHEDULED" && chapter.status === "PUBLISHED") {
       return failure(409, "ALREADY_PUBLISHED");
+    }
+    // Yeni yazarın ilk bölümü önce moderatöre gider; zamanlama da beklemez.
+    const goesLive =
+      input.status !== "DRAFT" && chapter.status !== ChapterStatus.PUBLISHED;
+    if (goesLive && (await needsReview(tx, userId))) {
+      await tx.chapter.update({
+        where: { id: chapterId },
+        data: { status: ChapterStatus.PENDING_REVIEW, publishAt: null },
+      });
+      return { error: null, status: ChapterStatus.PENDING_REVIEW };
     }
     await tx.chapter.update({
       where: { id: chapterId },
@@ -448,4 +479,112 @@ export async function restoreVersion(
     });
     return success;
   });
+}
+
+// ---------------------------------------------------------------- onay
+
+const pending = { status: ChapterStatus.PENDING_REVIEW, deletedAt: null };
+
+/** Onay bekleyen bölümler, en uzun bekleyen üstte. */
+export function listPendingChapters() {
+  return db.chapter.findMany({
+    where: pending,
+    orderBy: { updatedAt: "asc" },
+    take: 50,
+    select: {
+      id: true,
+      number: true,
+      title: true,
+      wordCount: true,
+      work: {
+        select: { title: true, author: { select: { name: true } } },
+      },
+    },
+  });
+}
+
+export async function getPendingChapter(id: string) {
+  const chapter = await db.chapter.findFirst({
+    where: { id, ...pending },
+    select: {
+      id: true,
+      number: true,
+      title: true,
+      authorNote: true,
+      text: { select: { content: true } },
+      work: {
+        select: {
+          title: true,
+          ageRating: true,
+          warnings: true,
+          author: { select: { id: true, name: true, username: true } },
+        },
+      },
+    },
+  });
+  if (!chapter) return null;
+  const { text, ...rest } = chapter;
+  return { ...rest, content: cleanDocument(text?.content) ?? emptyDocument() };
+}
+
+/**
+ * Moderatör kararı: onayda bölüm hemen yayımlanır (takipçilere worker duyurur),
+ * rette taslağa döner. Yazar iki durumda da bildirim alır.
+ */
+export async function reviewChapter(
+  moderator: { id: string; role: Role },
+  chapterId: string,
+  isApproved: boolean,
+  note: string,
+): Promise<ActionResult> {
+  const found = await db.chapter.findFirst({
+    where: { id: chapterId, ...pending },
+    select: {
+      workId: true,
+      work: { select: { author: { select: { id: true, role: true } } } },
+    },
+  });
+  if (!found) return NOT_FOUND;
+  const author = found.work.author;
+  if (!canModerate(moderator, author)) return failure(403, "FORBIDDEN");
+
+  const done = await db.$transaction(async (tx) => {
+    const { count } = await tx.chapter.updateMany({
+      where: { id: chapterId, ...pending },
+      data: isApproved
+        ? { status: ChapterStatus.PUBLISHED, publishedAt: new Date() }
+        : { status: ChapterStatus.DRAFT },
+    });
+    // Aynı anda başka bir moderatör karar verdiyse ikincisi bir şey yapmaz.
+    if (count === 0) return false;
+    if (isApproved) await syncWorkStatus(tx, found.workId);
+    const action = await tx.moderationAction.create({
+      data: {
+        moderatorId: moderator.id,
+        kind: isApproved
+          ? ModerationKind.CHAPTER_APPROVED
+          : ModerationKind.CHAPTER_DECLINED,
+        targetType: "CHAPTER",
+        targetId: chapterId,
+        userId: author.id,
+        note,
+      },
+      select: { id: true },
+    });
+    await tx.notification.create({
+      data: {
+        userId: author.id,
+        type: NotificationType.MODERATION,
+        key: `moderation:${action.id}`,
+        actionId: action.id,
+      },
+    });
+    return true;
+  });
+  if (!done) return NOT_FOUND;
+  if (isApproved) {
+    await refreshListings([found.workId]);
+    await expireWorks({ id: found.workId });
+  }
+  return success;
 }

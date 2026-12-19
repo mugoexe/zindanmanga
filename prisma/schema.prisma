@@ -74,6 +74,7 @@ model User {
   twoFactors           TwoFactor[]
   auditLogs            AuditLog[]
   announcements        Announcement[]
+  blockedTerms         BlockedTerm[]
 }
 
 model Profile {
@@ -258,6 +259,8 @@ enum ChapterStatus {
   DRAFT
   SCHEDULED
   PUBLISHED
+  // Yeni yazarın ilk bölümü: moderatör onaylayınca yayımlanır.
+  PENDING_REVIEW
 }
 
 // Metin burada durmaz: bölüm listeleri metni hiç okumasın.
@@ -579,6 +582,8 @@ enum ReportReason {
   COPYRIGHT
   SPAM
   OTHER
+  // Yasaklı ifade listesinin işaretlediği, kimsenin şikâyet etmediği.
+  FILTER
 }
 
 enum ReportStatus {
@@ -591,7 +596,8 @@ enum ReportStatus {
 /// metni (snapshot) saklanır. Kişi aynı şeyi bir kez şikâyet edebilir.
 model Report {
   id         String       @id @default(uuid(7)) @db.Uuid
-  reporterId String       @db.Uuid
+  // Otomatik filtrede boştur.
+  reporterId String?      @db.Uuid
   targetType ReportTarget
   targetId   String       @db.Uuid
   // İçeriğin sahibi, kararın etkileyeceği kişi.
@@ -608,7 +614,7 @@ model Report {
   closedAt   DateTime?    @db.Timestamptz(3)
   closedById String?      @db.Uuid
 
-  reporter User  @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reporter User? @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
   closedBy User? @relation("ReportCloser", fields: [closedById], references: [id], onDelete: SetNull)
 
   @@unique([reporterId, targetType, targetId])
@@ -625,13 +631,18 @@ enum ModerationKind {
   REJECT
   APPEAL_ACCEPTED
   APPEAL_REJECTED
+  // Çocuk istismarı şikâyeti üzerine, moderatör bakana dek otomatik gizleme.
+  AUTO_HIDDEN
+  CHAPTER_APPROVED
+  CHAPTER_DECLINED
 }
 
 /// Moderasyon kararlarının kaydı. Veritabanı değiştirilmesine ve silinmesine
 /// izin vermez (migrasyondaki tetikleyici).
 model ModerationAction {
   id          String         @id @default(uuid(7)) @db.Uuid
-  moderatorId String         @db.Uuid
+  // Sistemin kendi işlemlerinde (otomatik gizleme) boştur.
+  moderatorId String?        @db.Uuid
   kind        ModerationKind
   targetType  ReportTarget?
   targetId    String?        @db.Uuid
@@ -645,7 +656,7 @@ model ModerationAction {
   appealedId  String?        @db.Uuid
   createdAt   DateTime       @default(now()) @db.Timestamptz(3)
 
-  moderator     User               @relation("Moderator", fields: [moderatorId], references: [id], onDelete: Restrict)
+  moderator     User?              @relation("Moderator", fields: [moderatorId], references: [id], onDelete: Restrict)
   user          User?              @relation("ModeratedUser", fields: [userId], references: [id], onDelete: Restrict)
   appealed      ModerationAction?  @relation("AppealDecision", fields: [appealedId], references: [id], onDelete: Restrict)
   decisions     ModerationAction[] @relation("AppealDecision")
@@ -733,4 +744,31 @@ model Announcement {
 
   @@index([endedAt, createdAt])
   @@index([createdById])
+}
+
+enum FilterAction {
+  // Metin kaydedilmez, kişiye kural hatırlatılır.
+  BLOCK
+  // Metin kaydedilir, moderatör kuyruğuna düşer.
+  REVIEW
+}
+
+/// Yasaklı ifade. `term` sadeleştirilmiş hâlidir (src/lib/content-filter.ts).
+model BlockedTerm {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  term        String       @unique @db.VarChar(100)
+  action      FilterAction
+  createdById String       @db.Uuid
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([createdById])
+}
+
+/// Yöneticinin değiştirdiği site ayarları. Satır yoksa koddaki varsayılan geçer.
+model SiteSetting {
+  key       String   @id @db.VarChar(50)
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }

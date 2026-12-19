@@ -18,9 +18,9 @@
 - [x] Admin için 2FA ve IP kısıtı
 
 ## Blok C: Otomatik koruma
-- [ ] Yasaklı kelime ve basit spam filtresi (yorum ve eser metadatası)
-- [ ] Yeni yazarın ilk bölümü için onay modu (ayarlanabilir)
-- [ ] Reşit olmayan kişi içeren cinsel içeriğe karşı kurallar ve anında kaldırma akışı
+- [x] Yasaklı kelime ve basit spam filtresi (yorum ve eser metadatası)
+- [x] Yeni yazarın ilk bölümü için onay modu (ayarlanabilir)
+- [x] Reşit olmayan kişi içeren cinsel içeriğe karşı kurallar ve anında kaldırma akışı
 
 ## Blok D: Telif akışı
 - [ ] Telif bildirim formu (`CopyrightClaim`), kanıt alanı

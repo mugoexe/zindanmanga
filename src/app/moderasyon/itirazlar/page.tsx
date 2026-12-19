@@ -35,7 +35,7 @@ export default async function AppealsPage() {
               <span className="text-muted-foreground">
                 {t.appeal.decidedBy.replace(
                   "{name}",
-                  item.action.moderator.name,
+                  item.action.moderator?.name ?? t.system,
                 )}
                 , {item.action.date}
               </span>

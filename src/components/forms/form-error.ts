@@ -24,6 +24,8 @@ const messages: Record<string, string> = {
   REVIEW_REPEATED: tr.rating.repeated,
   NOT_READ: tr.rating.notRead,
   MUTED: t.muted,
+  BLOCKED_TERMS: t.blockedTerms,
+  NEW_ACCOUNT_LINKS: t.newAccountLinks,
   LAST_ADMIN: t.lastAdmin,
   ALREADY_EXISTS: t.alreadyExists,
   TAG_SLUG_CHANGED: t.tagSlugChanged,

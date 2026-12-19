@@ -8,6 +8,7 @@ const t = tr.moderation;
 
 const items = [
   { href: "/moderasyon", label: t.queue },
+  { href: "/moderasyon/onay", label: t.review.tab },
   { href: "/moderasyon/itirazlar", label: t.appeals },
 ];
 

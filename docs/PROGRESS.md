@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 4. Sıradaki blok: C (otomatik koruma). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
+Aktif faz: 4. Sıradaki blok: D (telif akışı). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -25,8 +25,13 @@ Aktif faz: 4. Sıradaki blok: C (otomatik koruma). Faz 3 Blok F (isteğe bağlı
 - Faz 3 Blok E: ana sayfa rafları (devam et, editör seçimi, haftanın popülerleri, yeni, tamamlananlar), editör düğmesi.
 - Faz 4 Blok A: şikâyet (eser, bölüm, yorum, inceleme, kullanıcı), moderatör kuyruğu, kaldırma, uyarı, susturma, hesap kapatma, itiraz, değiştirilemez karar kaydı. Faz 3 sorgu sayısı denetimi.
 - Faz 4 Blok B: iki aşamalı giriş (ekip için zorunlu), isteğe bağlı IP kısıtı, yönetim paneli (özet, kullanıcı ve rol, tür, etiket, editör seçimi, duyuru), değiştirilemez yönetim kaydı.
+- Faz 4 Blok C: yasaklı ifade filtresi (engelle veya moderatöre gönder), yeni hesap sınırları, ilk bölüm onayı (ayarlanabilir), çocuk istismarı şikâyetinde anında gizleme, içerik kuralları sayfası (/kurallar).
 
 ## Alınan kararlar
+- Yasaklı ifadeler (src/lib/content-filter.ts, src/server/content-filter.ts) sadeleştirilmiş hâlleriyle saklanır; Türkçe harf, boşluk, rakam ve yinelenen harf oyunları yakalanır, 4 harften kısalar yalnızca tam kelime aranır. Liste süreçlerde Redis sürüm numarasıyla eşitlenir. Filtrenin işaretlediği içerik `FILTER` nedenli, şikâyetçisiz bir şikâyet olarak kuyruğa düşer.
+- Yeni hesap (ilk 3 gün): bağlantı paylaşamaz, dakikada 2 ve günde 30 yorum.
+- İlk bölüm onayı `SiteSetting.firstChapterReview` ile açılır (varsayılan kapalı, yayından önce açılmalı). Açıkken hiç bölümü yayımlanmamış ekip dışı yazarın bölümü `PENDING_REVIEW` olur, zamanlama beklemez; onayda hemen yayımlanır.
+- Çocuk istismarı şikâyeti, en az 1 günlük ve e-postası doğrulanmış hesaptan geldiyse içeriği hemen gizler (hesap başına günde 3). Sistem kararı `AUTO_HIDDEN`, karar vereni boş. Ret kararı otomatik gizlemeyi geri alır, kişiye bildirim gitmez.
 - Ekip ekranları ve işlemleri `requireStaff` ile korunur: rol, STAFF_ALLOWED_IPS (boşsa her yer) ve iki aşamalı giriş. İki aşamalı giriş Better Auth twoFactor eklentisiyle (TOTP ve yedek kodlar, şifreli saklanır). "Bu cihaza güven" yok. Açılınca öteki oturumlar kapanır.
 - Yönetim işlemleri `AuditLog` tablosuna yazılır (src/lib/audit.ts), tetikleyici değiştirtmez. Rol yalnızca yönetici verir; yönetici kendi rolünü değiştiremez, son yönetici düşürülemez.
 - Site duyurusu en yeni açık duyurudur, bağlantısı yalnızca site içi yol veya https olabilir.
@@ -117,6 +122,7 @@ Aktif faz: 4. Sıradaki blok: C (otomatik koruma). Faz 3 Blok F (isteğe bağlı
 - Şikâyetteki içerik kopyaları (snapshot) süresiz duruyor; saklama süresi Faz 4 Blok E’de (saklama ve imha politikası) belirlenmeli.
 - Sentry gerçek hesapla denenmedi, kaynak haritası yüklenmiyor (canlı hatalarda kod adları kısaltılmış görünür).
 - Yayına çıkarken: ters vekil `x-forwarded-for` başlığını gerçek istemci IP’siyle ezmeli, yoksa IP bazlı deneme sınırı aşılabilir. Turnstile, Google ve SMTP için gerçek anahtarlar gerekir (şu an Cloudflare test anahtarları).
+- Yayından önce: yönetim panelinden “ilk bölüm onayı” açılmalı ve yasaklı ifade listesi doldurulmalı. İçerik kuralları metni hukukçuya gösterilmeli.
 - Kayıt formunda kullanım koşulları ve KVKK aydınlatma bağlantısı yok, metinler hazır olunca eklenecek (yayından önce zorunlu).
 - shvazar.com’da iletişim bilgisi yok, http’den https’e otomatik yönlendirme kapalı.
 - Faz 0 Blok A (alan adı, marka sorgusu, politikalar) ve Blok D (wireframe) bekliyor.

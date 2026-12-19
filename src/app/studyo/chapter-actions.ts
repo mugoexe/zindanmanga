@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { ChapterStatus } from "@/generated/prisma/enums";
 import {
   CHAPTER_TITLE_MAX,
   chapterStatusSchema,
@@ -70,7 +71,7 @@ export async function importChapterAction(
 export async function setChapterStatusAction(
   chapterId: unknown,
   input: unknown,
-): Promise<ActionResult> {
+): Promise<ActionResult & { status?: ChapterStatus }> {
   const user = await requireUser("/studyo");
   const id = idSchema.safeParse(chapterId);
   const parsed = chapterStatusSchema.safeParse(input);

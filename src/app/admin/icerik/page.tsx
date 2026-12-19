@@ -6,7 +6,10 @@ import {
   GenreRow,
   NewGenreForm,
   RemovePickButton,
+  RemoveTermButton,
+  SettingsForm,
   TagRow,
+  TermForm,
 } from "@/components/admin/admin-forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +21,9 @@ import {
   searchTags,
   searchWorksForAdmin,
 } from "@/server/admin";
+import { listTerms } from "@/server/content-filter";
 import { requireStaff } from "@/server/guards";
+import { getSettings } from "@/server/settings";
 
 const t = tr.admin.content;
 
@@ -59,14 +64,45 @@ export default async function ContentPage({
 }: PageProps<"/admin/icerik">) {
   await requireStaff("/admin/icerik");
   const { etiket, eser } = searchSchema.parse(await searchParams);
-  const [genres, tags, works, picks] = await Promise.all([
+  const [genres, tags, works, picks, terms, settings] = await Promise.all([
     listGenresForAdmin(),
     searchTags(etiket),
     searchWorksForAdmin(eser),
     listPicks(),
+    listTerms(),
+    getSettings(),
   ]);
+  const f = tr.admin.filter;
   return (
     <>
+      <SettingsSection title={tr.admin.settings.title}>
+        <SettingsForm firstChapterReview={settings.firstChapterReview} />
+      </SettingsSection>
+      <SettingsSection title={f.title} lead={f.lead}>
+        <TermForm />
+        {terms.length === 0 ? (
+          <p className="mt-4 text-muted-foreground">{f.empty}</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-border">
+            {terms.map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-wrap items-center gap-x-3 py-2"
+              >
+                <code className="min-w-32 flex-1 font-mono">{item.term}</code>
+                <Badge
+                  variant={
+                    item.action === "BLOCK" ? "destructive" : "secondary"
+                  }
+                >
+                  {f.actions[item.action]}
+                </Badge>
+                <RemoveTermButton id={item.id} term={item.term} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </SettingsSection>
       <SettingsSection title={t.works}>
         <Search name="eser" value={eser} label={t.workSearch} />
         <ul className="divide-y divide-border">
