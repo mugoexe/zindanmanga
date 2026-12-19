@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { CommentSection } from "@/components/comments/comment-section";
 import { EditorPickControl } from "@/components/home/editor-pick-control";
+import { ReportControl } from "@/components/moderation/report-control";
 import { FollowControl } from "@/components/follow/follow-control";
 import { LibraryControl } from "@/components/library/library-control";
 import { RatingSection } from "@/components/rating/rating-section";
@@ -179,6 +180,12 @@ export default async function WorkPage(props: Props) {
                 .join(", ")}
             </p>
           )}
+          <ReportControl
+            target={{ type: "WORK", id: work.id }}
+            ownerId={author.id}
+            path={`/eser/${work.slug}`}
+            className="mt-6 -ml-2.5"
+          />
           {work.tags.length > 0 && (
             <ul aria-label={t.tags} className="mt-6 flex flex-wrap gap-2">
               {work.tags.map(({ slug, name }) => (

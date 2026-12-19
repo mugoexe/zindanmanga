@@ -13,7 +13,7 @@ export const db = new PrismaClient({
 
 export async function createUser(data: {
   username?: string | null;
-  role?: "ADMIN" | "EDITOR";
+  role?: "ADMIN" | "EDITOR" | "MODERATOR";
 }) {
   const unique = `u_${randomUUID().slice(0, 8)}`;
   const user = await db.user.create({

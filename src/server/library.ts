@@ -10,6 +10,7 @@ import type { CurrentUser } from "@/lib/session";
 import { flushProgress } from "@/server/progress-buffer";
 import { visibleAge, visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
+import { publicChapter } from "@/server/visibility";
 
 // Okurun kendi kütüphanesi. Her sorgu oturumdaki kullanıcıyla sınırlıdır,
 // listeyi sahibinden başkası görmez.
@@ -18,8 +19,6 @@ const PAGE_SIZE = 20;
 
 type Reader = Pick<CurrentUser, "id" | "adultConfirmedAt">;
 
-const publicChapter = { status: ChapterStatus.PUBLISHED, deletedAt: null };
-
 const workFields = {
   id: true,
   slug: true,
@@ -27,6 +26,7 @@ const workFields = {
   coverKey: true,
   status: true,
   deletedAt: true,
+  hiddenAt: true,
   author: {
     select: { name: true, username: true, status: true, deletedAt: true },
   },
@@ -36,7 +36,13 @@ const placeFields = {
   workId: true,
   position: true,
   chapter: {
-    select: { id: true, number: true, status: true, deletedAt: true },
+    select: {
+      id: true,
+      number: true,
+      status: true,
+      deletedAt: true,
+      hiddenAt: true,
+    },
   },
 } as const;
 
@@ -47,6 +53,7 @@ interface WorkRow {
   coverKey: string | null;
   status: WorkStatus;
   deletedAt: Date | null;
+  hiddenAt: Date | null;
   author: {
     name: string;
     username: string | null;
@@ -63,12 +70,14 @@ interface PlaceRow {
     number: number;
     status: ChapterStatus;
     deletedAt: Date | null;
+    hiddenAt: Date | null;
   };
 }
 
-const isPublic = ({ status, deletedAt, author }: WorkRow) =>
+const isPublic = ({ status, deletedAt, hiddenAt, author }: WorkRow) =>
   status === WorkStatus.PUBLISHED &&
   !deletedAt &&
+  !hiddenAt &&
   author.status === UserStatus.ACTIVE &&
   !author.deletedAt &&
   author.username !== null;
@@ -120,7 +129,8 @@ async function describe(works: WorkRow[], places: PlaceRow[]) {
     const { count = 0, next } = upcoming.get(id) ?? {};
     const isReadable =
       place?.chapter.status === ChapterStatus.PUBLISHED &&
-      !place.chapter.deletedAt;
+      !place.chapter.deletedAt &&
+      !place.chapter.hiddenAt;
     const isFinished = !isReadable || place.position >= FINISHED;
     const current = isFinished ? next : undefined;
     return {

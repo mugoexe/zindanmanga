@@ -1,8 +1,9 @@
-import { ChapterStatus, UserStatus } from "@/generated/prisma/enums";
+import { UserStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { turkeyDate } from "@/lib/format-date";
 import { log } from "@/lib/log";
 import { foldText } from "@/lib/search";
+import { publicChapter } from "@/server/visibility";
 
 // Keşfet sayfasının hazır değerleri. Eser, bölüm veya puan değişince o eserinki
 // yenilenir. Worker saatte bir hepsini baştan hesaplar: popülerlik günle
@@ -38,13 +39,14 @@ async function buildListings(workIds: string[], now: Date) {
     }),
     db.chapter.groupBy({
       by: ["workId"],
-      where: { workId, status: ChapterStatus.PUBLISHED, deletedAt: null },
+      where: { workId, ...publicChapter },
       _count: { _all: true },
     }),
     db.rating.groupBy({
       by: ["workId"],
       where: {
         workId,
+        hiddenAt: null,
         user: { status: UserStatus.ACTIVE, deletedAt: null },
       },
       _count: { _all: true },

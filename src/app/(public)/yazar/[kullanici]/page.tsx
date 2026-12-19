@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { z } from "zod";
 import { Avatar } from "@/components/account/avatar";
+import { ReportControl } from "@/components/moderation/report-control";
 import { FollowControl } from "@/components/follow/follow-control";
 import { ButtonLink } from "@/components/ui/button-link";
 import { WorkCard, WorkGrid } from "@/components/work/work-grid";
@@ -83,6 +84,11 @@ export default async function ProfilePage(props: Props) {
         )}
         <FollowControl
           target={{ kind: "author", id: user.id }}
+          ownerId={user.id}
+          path={`/yazar/${user.username}`}
+        />
+        <ReportControl
+          target={{ type: "USER", id: user.id }}
           ownerId={user.id}
           path={`/yazar/${user.username}`}
         />

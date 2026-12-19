@@ -160,7 +160,11 @@
       "alreadyPublished": "Bu bölüm zaten yayında.",
       "file": "Dosya okunamadı. Dolu bir .txt veya .docx dosyası seç.",
       "fileSize": "Dosya en fazla 5 MB olabilir.",
-      "notSaved": "Son yazdıkların kaydedilemediği için işlem yapılmadı."
+      "notSaved": "Son yazdıkların kaydedilemediği için işlem yapılmadı.",
+      "muted": "Şu an yorum ve inceleme yazamazsın. Ayrıntısı Hesap ayarları, Kararlar sayfasında.",
+      "forbidden": "Bu işlem için yetkin yok.",
+      "sameModerator": "Kendi kararına gelen itirazı başka bir moderatör sonuçlandırmalı.",
+      "alreadyAppealed": "Bu karara zaten itiraz ettin."
     }
   },
   "mail": {
@@ -183,7 +187,8 @@
       "chapters": "- {work}: {count} yeni bölüm",
       "moreChapters": "- {count} eserde daha yeni bölüm var",
       "replies": "- {count} yorum yanıtı",
-      "followers": "- {count} yeni takipçi"
+      "followers": "- {count} yeni takipçi",
+      "moderation": "- {count} moderasyon kararı"
     }
   },
   "account": {
@@ -242,7 +247,8 @@
       "bio": "En fazla 500 karakter olabilir.",
       "link": "Her satır https:// ile başlayan geçerli bir adres olmalı.",
       "linkCount": "En fazla 5 bağlantı ekleyebilirsin."
-    }
+    },
+    "moderation": "Moderasyon"
   },
   "profile": {
     "joined": "{date} tarihinde katıldı",
@@ -371,7 +377,9 @@
       "views": "görüntülenme",
       "readers": "kütüphaneye ekleyen",
       "hint": "Aynı okur bir bölümde günde bir kez sayılır, kendi ziyaretlerin sayılmaz. Bu sayıları yalnızca sen görürsün."
-    }
+    },
+    "hidden": "Kaldırıldı",
+    "hiddenLead": "Bu eser kurallara aykırı bulunduğu için okurlardan gizlendi. Ayrıntı ve itiraz için Hesap ayarları, Kararlar sayfasına bak."
   },
   "chapter": {
     "title": "Bölümler",
@@ -661,6 +669,14 @@
       "doneLead": "Fikrini değiştirirsen hesap ayarlarından yeniden açabilirsin.",
       "invalid": "Bağlantı geçersiz",
       "invalidLead": "E-posta özetini hesap ayarlarından kapatabilirsin."
+    },
+    "moderation": {
+      "REMOVE": "İçeriğin kurallara aykırı bulunduğu için kaldırıldı",
+      "WARN": "Bir moderatör seni uyardı",
+      "MUTE": "{date} tarihine kadar yorum ve inceleme yazamazsın",
+      "BAN": "Hesabın kapatıldı",
+      "APPEAL_ACCEPTED": "İtirazın kabul edildi, karar geri alındı",
+      "APPEAL_REJECTED": "İtirazın reddedildi"
     }
   },
   "explore": {
@@ -698,5 +714,133 @@
     "remove": "Editör seçiminden çıkar",
     "added": "Ana sayfada editör seçimlerine eklendi",
     "removed": "Editör seçimlerinden çıkarıldı"
+  },
+  "report": {
+    "button": "Şikâyet et",
+    "signIn": "Şikâyet etmek için giriş yap",
+    "title": "Neden şikâyet ediyorsun?",
+    "lead": "Şikâyetini moderatörler görür, kimin şikâyet ettiğini içeriğin sahibi görmez.",
+    "reason": "Neden",
+    "details": "Açıklama (isteğe bağlı)",
+    "detailsHint": "Moderatörün neye bakması gerektiğini kısaca yaz. En fazla 1000 karakter.",
+    "send": "Şikâyeti gönder",
+    "cancel": "Vazgeç",
+    "sent": "Şikâyetin alındı, teşekkürler",
+    "reasons": {
+      "SEXUAL_MINOR": "Çocukları içeren cinsel içerik",
+      "HATE": "Nefret söylemi",
+      "HARASSMENT": "Taciz veya zorbalık",
+      "VIOLENCE": "Şiddete çağrı veya tehdit",
+      "SEXUAL": "Uygun etiketlenmemiş cinsel içerik",
+      "IMPERSONATION": "Başkası gibi davranma",
+      "COPYRIGHT": "Telif hakkı ihlali",
+      "SPAM": "Spam veya reklam",
+      "OTHER": "Başka bir neden"
+    },
+    "targets": {
+      "WORK": "Eser",
+      "CHAPTER": "Bölüm",
+      "COMMENT": "Yorum",
+      "RATING": "İnceleme",
+      "USER": "Kullanıcı"
+    },
+    "validation": {
+      "reason": "Bir neden seç.",
+      "details": "Açıklama en fazla 1000 karakter olabilir."
+    }
+  },
+  "moderation": {
+    "title": "Moderasyon",
+    "nav": "Moderasyon menüsü",
+    "queue": "Şikâyetler",
+    "appeals": "İtirazlar",
+    "emptyQueue": "Bekleyen şikâyet yok.",
+    "emptyAppeals": "Bekleyen itiraz yok.",
+    "reports": "{count} şikâyet",
+    "since": "İlk şikâyet: {date}",
+    "open": "İncele",
+    "back": "Şikâyetler",
+    "case": {
+      "content": "İçerik",
+      "snapshot": "Şikâyet anındaki hâli",
+      "current": "Şu anki hâli",
+      "gone": "İçerik artık yok (sahibi silmiş).",
+      "hidden": "Kaldırıldı",
+      "view": "Sayfasında aç",
+      "reportsTitle": "Şikâyetler",
+      "owner": "İçeriğin sahibi",
+      "history": "Önceki kararlar",
+      "noHistory": "Daha önce karar verilmemiş.",
+      "suggest": "Önerilen adım: {step}",
+      "by": "{name} şikâyet etti",
+      "staff": "Bu kişi ekipten. Kararı yalnızca yönetici verebilir."
+    },
+    "decision": {
+      "title": "Karar",
+      "kind": "Ne yapılsın?",
+      "days": "Süre",
+      "daysOption": "{count} gün",
+      "note": "Kişiye gösterilecek açıklama",
+      "noteHint": "Neden bu kararı verdiğini sade bir dille yaz. Kişi bunu bildiriminde ve itiraz ederken görür.",
+      "send": "Kararı uygula",
+      "done": "Karar uygulandı"
+    },
+    "kinds": {
+      "REMOVE": "İçeriği kaldır",
+      "WARN": "Uyar",
+      "MUTE": "Sustur (yorum ve inceleme yazamaz)",
+      "BAN": "Hesabı kapat",
+      "REJECT": "Şikâyeti reddet",
+      "APPEAL_ACCEPTED": "İtiraz kabul edildi",
+      "APPEAL_REJECTED": "İtiraz reddedildi"
+    },
+    "steps": {
+      "WARN": "uyarı",
+      "MUTE": "susturma",
+      "BAN": "hesap kapatma"
+    },
+    "appeal": {
+      "from": "{name} itiraz etti",
+      "decision": "İtiraz edilen karar",
+      "decidedBy": "Kararı veren: {name}",
+      "accept": "Kabul et, kararı geri al",
+      "reject": "Reddet",
+      "note": "Kişiye gösterilecek açıklama",
+      "send": "Uygula",
+      "done": "İtiraz sonuçlandı"
+    },
+    "validation": {
+      "kind": "Bir karar seç.",
+      "days": "Bir süre seç.",
+      "note": "Açıklama boş olamaz, en fazla 2000 karakter olabilir.",
+      "decision": "Kabul veya ret seç."
+    }
+  },
+  "decisions": {
+    "tab": "Kararlar",
+    "title": "Hakkındaki kararlar",
+    "lead": "Moderatörlerin hesabın veya içeriğin hakkında verdiği kararlar. Her karara bir kez itiraz edebilirsin.",
+    "empty": "Hakkında verilmiş bir karar yok.",
+    "note": "Açıklama",
+    "until": "{date} tarihine kadar",
+    "appeal": "İtiraz et",
+    "appealLabel": "İtirazın",
+    "appealHint": "Kararın neden yanlış olduğunu düşündüğünü yaz. Başka bir moderatör bakar.",
+    "send": "İtirazı gönder",
+    "sent": "İtirazın alındı",
+    "status": {
+      "OPEN": "İtirazın inceleniyor",
+      "ACCEPTED": "İtirazın kabul edildi",
+      "REJECTED": "İtirazın reddedildi"
+    },
+    "validation": "İtiraz boş olamaz, en fazla 2000 karakter olabilir."
+  },
+  "roles": {
+    "READER": "Okur",
+    "AUTHOR": "Yazar",
+    "MODERATOR": "Moderatör",
+    "EDITOR": "Editör",
+    "SHOP_MANAGER": "Mağaza yöneticisi",
+    "ADMIN": "Yönetici"
   }
 }

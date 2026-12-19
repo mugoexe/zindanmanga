@@ -1,5 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
-import { ChapterStatus, UserStatus } from "@/generated/prisma/enums";
+import { UserStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format-date";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
@@ -9,9 +9,11 @@ import {
   type CommentInput,
   type CommentTarget,
 } from "@/lib/validators/comment";
+import { isMuted } from "@/server/moderation-rules";
 import { notifyReply } from "@/server/notifications";
 import { visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
+import { publicChapter } from "@/server/visibility";
 
 const PAGE_SIZE = 20;
 const REPLY_PAGE_SIZE = 50;
@@ -20,15 +22,16 @@ const REPLY_PREVIEW = 3;
 const REPLY_SCAN = 500;
 const DAY = 24 * 60 * 60;
 
-type Reader = Pick<CurrentUser, "id" | "adultConfirmedAt">;
+type Reader = Pick<CurrentUser, "id" | "adultConfirmedAt"> & {
+  mutedUntil?: Date | null;
+};
 
 const NOT_FOUND = failure(404, "NOT_FOUND");
-
-const publicChapter = { status: ChapterStatus.PUBLISHED, deletedAt: null };
 
 /** Silinmemiş ve yazanın hesabı açık olan yorum. */
 const alive = {
   deletedAt: null,
+  hiddenAt: null,
   user: { status: UserStatus.ACTIVE, deletedAt: null },
 };
 
@@ -57,6 +60,7 @@ const commentFields = {
   createdAt: true,
   editedAt: true,
   deletedAt: true,
+  hiddenAt: true,
   user: {
     select: {
       name: true,
@@ -101,6 +105,7 @@ async function describe(
     // Silinen veya hesabı kapanan kişinin yorumundan hiçbir bilgi çıkmaz.
     const isGone =
       row.deletedAt !== null ||
+      row.hiddenAt !== null ||
       user.status !== UserStatus.ACTIVE ||
       user.deletedAt !== null;
     if (isGone) return { id, isGone: true as const };
@@ -322,6 +327,7 @@ export async function addComment(
   { body, isSpoiler }: CommentInput,
 ): Promise<ActionResult> {
   if (!user.username) return failure(409, "USERNAME_REQUIRED");
+  if (isMuted(user)) return failure(403, "MUTED");
   if (await isTooFast(user.id)) return failure(429);
   const place = await findPlace(user, target);
   if (!place) return NOT_FOUND;
@@ -351,6 +357,7 @@ export async function editComment(
   id: string,
   { body, isSpoiler }: CommentInput,
 ): Promise<ActionResult> {
+  if (isMuted(user)) return failure(403, "MUTED");
   if (await isTooFast(user.id)) return failure(429);
   const { count } = await db.comment.updateMany({
     where: { id, userId: user.id, ...reachable(user) },

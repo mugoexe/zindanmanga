@@ -42,6 +42,8 @@ model User {
   adultConfirmedAt DateTime?  @db.Timestamptz(3)
   // Verdiği tarihe göre 18 yaşından küçük. Aynı hesapla yeniden deneyemez.
   adultRejectedAt  DateTime?  @db.Timestamptz(3)
+  // Bu zamana dek yorum ve inceleme yazamaz.
+  mutedUntil       DateTime?  @db.Timestamptz(3)
   createdAt        DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
   deletedAt        DateTime?  @db.Timestamptz(3)
@@ -61,6 +63,12 @@ model User {
   notifications        Notification[]        @relation("Recipient")
   caused               Notification[]        @relation("Actor")
   notificationSettings NotificationSettings?
+  reports              Report[]              @relation("Reporter")
+  reportsClosed        Report[]              @relation("ReportCloser")
+  moderationsMade      ModerationAction[]    @relation("Moderator")
+  moderationsReceived  ModerationAction[]    @relation("ModeratedUser")
+  appeals              Appeal[]              @relation("Appellant")
+  appealsDecided       Appeal[]              @relation("AppealDecider")
 }
 
 model Profile {
@@ -202,6 +210,8 @@ model Work {
   // Hikâyenin durumu. Yazar seçer, yayın durumundan (status) ayrıdır.
   stage               WorkStage        @default(ONGOING)
   deletedAt           DateTime?        @db.Timestamptz(3)
+  // Moderasyonla kaldırıldığı an. Yazarı görür, okur görmez; itirazla geri gelir.
+  hiddenAt            DateTime?        @db.Timestamptz(3)
 
   // Restrict: eseri olan kullanıcı satırı kazara silinip okurların kütüphanesini
   // boşaltmasın. Hesap silmede eserlere ne olacağı Faz 4'te açıkça yazılır.
@@ -260,6 +270,8 @@ model Chapter {
   createdAt   DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
   deletedAt   DateTime?     @db.Timestamptz(3)
+  // Moderasyonla kaldırıldığı an. Yazarı görür, okur görmez; itirazla geri gelir.
+  hiddenAt    DateTime?     @db.Timestamptz(3)
   // Takipçilere haber verildiği an. Bir bölüm yalnızca bir kez duyurulur.
   announcedAt DateTime?     @db.Timestamptz(3)
 
@@ -362,6 +374,8 @@ model Comment {
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
   editedAt  DateTime? @db.Timestamptz(3)
   deletedAt DateTime? @db.Timestamptz(3)
+  // Moderasyonla kaldırıldığı an. Yazarı görür, okur görmez; itirazla geri gelir.
+  hiddenAt  DateTime? @db.Timestamptz(3)
 
   work          Work           @relation(fields: [workId], references: [id], onDelete: Cascade)
   chapter       Chapter?       @relation(fields: [chapterId, workId], references: [id, workId], onDelete: Cascade)
@@ -393,16 +407,18 @@ model Reaction {
 
 /// Esere verilen puan ve isteğe bağlı inceleme. Kişi başına bir tane.
 model Rating {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  userId    String   @db.Uuid
-  workId    String   @db.Uuid
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  workId    String    @db.Uuid
   // 1-5
-  score     Int      @db.SmallInt
+  score     Int       @db.SmallInt
   // Düz metin. İnceleme yazılmadıysa null.
-  review    String?  @db.VarChar(4000)
-  isSpoiler Boolean  @default(false)
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  review    String?   @db.VarChar(4000)
+  isSpoiler Boolean   @default(false)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  // Moderasyonla kaldırıldığı an. Yazarı görür, okur görmez; itirazla geri gelir.
+  hiddenAt  DateTime? @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   work Work @relation(fields: [workId], references: [id], onDelete: Cascade)
@@ -433,6 +449,7 @@ enum NotificationType {
   NEW_CHAPTER
   REPLY
   FOLLOWER
+  MODERATION
 }
 
 /// Site içi bildirim. Metin saklanmaz, gösterilirken bağlı kayıtlardan kurulur.
@@ -446,16 +463,18 @@ model Notification {
   workId    String?          @db.Uuid
   chapterId String?          @db.Uuid
   commentId String?          @db.Uuid
+  actionId  String?          @db.Uuid
   // Aynı anda çıkan bölüm sayısı.
   count     Int              @default(1) @db.SmallInt
   readAt    DateTime?        @db.Timestamptz(3)
   createdAt DateTime         @default(now()) @db.Timestamptz(3)
 
-  user    User     @relation("Recipient", fields: [userId], references: [id], onDelete: Cascade)
-  actor   User?    @relation("Actor", fields: [actorId], references: [id], onDelete: Cascade)
-  work    Work?    @relation(fields: [workId], references: [id], onDelete: Cascade)
-  chapter Chapter? @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  comment Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User              @relation("Recipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor   User?             @relation("Actor", fields: [actorId], references: [id], onDelete: Cascade)
+  work    Work?             @relation(fields: [workId], references: [id], onDelete: Cascade)
+  chapter Chapter?          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  comment Comment?          @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  action  ModerationAction? @relation(fields: [actionId], references: [id], onDelete: Cascade)
 
   @@unique([userId, key])
   @@index([userId, id])
@@ -465,6 +484,7 @@ model Notification {
   @@index([workId])
   @@index([chapterId])
   @@index([commentId])
+  @@index([actionId])
 }
 
 /// Satır yoksa varsayılanlar geçerlidir. E-posta özeti isteyene açılır.
@@ -534,4 +554,127 @@ model EditorPick {
 
   @@index([createdAt])
   @@index([editorId])
+}
+
+enum ReportTarget {
+  WORK
+  CHAPTER
+  COMMENT
+  RATING
+  USER
+}
+
+enum ReportReason {
+  SEXUAL_MINOR
+  HATE
+  HARASSMENT
+  VIOLENCE
+  SEXUAL
+  IMPERSONATION
+  COPYRIGHT
+  SPAM
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  REJECTED
+}
+
+/// Okurun şikâyeti. İçerik sonradan silinse de kanıt kalsın diye o anki
+/// metni (snapshot) saklanır. Kişi aynı şeyi bir kez şikâyet edebilir.
+model Report {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  reporterId String       @db.Uuid
+  targetType ReportTarget
+  targetId   String       @db.Uuid
+  // İçeriğin sahibi, kararın etkileyeceği kişi.
+  ownerId    String       @db.Uuid
+  reason     ReportReason
+  details    String?      @db.VarChar(1000)
+  snapshot   String       @db.VarChar(4000)
+  // Şikâyet anında içeriğin adresi.
+  path       String       @db.VarChar(300)
+  // Büyük olan önce bakılır (nedenden gelir).
+  priority   Int          @db.SmallInt
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
+  closedAt   DateTime?    @db.Timestamptz(3)
+  closedById String?      @db.Uuid
+
+  reporter User  @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  closedBy User? @relation("ReportCloser", fields: [closedById], references: [id], onDelete: SetNull)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, targetType, targetId])
+  @@index([ownerId])
+  @@index([closedById])
+}
+
+enum ModerationKind {
+  REMOVE
+  WARN
+  MUTE
+  BAN
+  REJECT
+  APPEAL_ACCEPTED
+  APPEAL_REJECTED
+}
+
+/// Moderasyon kararlarının kaydı. Veritabanı değiştirilmesine ve silinmesine
+/// izin vermez (migrasyondaki tetikleyici).
+model ModerationAction {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  moderatorId String         @db.Uuid
+  kind        ModerationKind
+  targetType  ReportTarget?
+  targetId    String?        @db.Uuid
+  // Kararın etkilediği kişi.
+  userId      String?        @db.Uuid
+  // Kişiye de gösterilir.
+  note        String         @db.VarChar(2000)
+  // Susturmanın bittiği an.
+  until       DateTime?      @db.Timestamptz(3)
+  // İtiraz kararıysa, itirazın konusu olan karar.
+  appealedId  String?        @db.Uuid
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+
+  moderator     User               @relation("Moderator", fields: [moderatorId], references: [id], onDelete: Restrict)
+  user          User?              @relation("ModeratedUser", fields: [userId], references: [id], onDelete: Restrict)
+  appealed      ModerationAction?  @relation("AppealDecision", fields: [appealedId], references: [id], onDelete: Restrict)
+  decisions     ModerationAction[] @relation("AppealDecision")
+  appeal        Appeal?
+  notifications Notification[]
+
+  @@index([userId, createdAt])
+  @@index([targetType, targetId])
+  @@index([moderatorId])
+  @@index([appealedId])
+}
+
+enum AppealStatus {
+  OPEN
+  ACCEPTED
+  REJECTED
+}
+
+/// Karara itiraz. Her karara bir kez.
+model Appeal {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  actionId    String       @unique @db.Uuid
+  userId      String       @db.Uuid
+  text        String       @db.VarChar(2000)
+  status      AppealStatus @default(OPEN)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  decidedAt   DateTime?    @db.Timestamptz(3)
+  decidedById String?      @db.Uuid
+
+  action    ModerationAction @relation(fields: [actionId], references: [id], onDelete: Restrict)
+  user      User             @relation("Appellant", fields: [userId], references: [id], onDelete: Cascade)
+  decidedBy User?            @relation("AppealDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@index([decidedById])
 }

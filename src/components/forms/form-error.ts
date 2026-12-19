@@ -23,6 +23,10 @@ const messages: Record<string, string> = {
   FILE_TOO_LARGE: t.fileSize,
   REVIEW_REPEATED: tr.rating.repeated,
   NOT_READ: tr.rating.notRead,
+  MUTED: t.muted,
+  FORBIDDEN: t.forbidden,
+  SAME_MODERATOR: t.sameModerator,
+  ALREADY_APPEALED: t.alreadyAppealed,
   COMMENT_REPEATED: tr.comments.repeated,
 };
 

@@ -1,5 +1,5 @@
-import { ChapterStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { publicChapter } from "@/server/visibility";
 
 /** Yazarın kendi sayıları. `workId` verilirse yalnızca o eserinki. */
 export async function getStudioStats(userId: string, workId?: string) {
@@ -11,7 +11,7 @@ export async function getStudioStats(userId: string, workId?: string) {
   const [works, chapters, views, readers] = await Promise.all([
     db.work.count({ where: work }),
     db.chapter.count({
-      where: { work, status: ChapterStatus.PUBLISHED, deletedAt: null },
+      where: { work, ...publicChapter },
     }),
     db.chapterView.aggregate({ where: { work }, _sum: { count: true } }),
     // Yazarın kendi eklediği sayılmaz.

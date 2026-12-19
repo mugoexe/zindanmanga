@@ -1,4 +1,4 @@
-import { AgeRating, ChapterStatus } from "@/generated/prisma/enums";
+import { AgeRating } from "@/generated/prisma/enums";
 import { ADULT_AGE, ageOn } from "@/lib/age";
 import { db } from "@/lib/db";
 import { FINISHED } from "@/lib/reading-position";
@@ -8,6 +8,7 @@ import type { MergeInput, ProgressInput } from "@/lib/validators/reading";
 import { bufferPlaces, flushProgress } from "@/server/progress-buffer";
 import { getPublicWork, publicWorkFilter } from "@/server/public-works";
 import { failure, success, type ActionResult } from "@/server/result";
+import { publicChapter } from "@/server/visibility";
 
 /** 18 yaş ve üstü eserde okurdan ne isteneceği. */
 export type AgeGateStep = "signIn" | "ask" | "rejected";
@@ -71,8 +72,7 @@ const readableChapters = (user: Reader, ids: string[]) =>
   db.chapter.findMany({
     where: {
       id: { in: ids },
-      status: ChapterStatus.PUBLISHED,
-      deletedAt: null,
+      ...publicChapter,
       work: visibleWork(user),
     },
     select: { id: true, workId: true },
@@ -162,7 +162,7 @@ export async function getContinueChapter(userId: string, slug: string) {
     where: {
       userId,
       work: { slug },
-      chapter: { status: ChapterStatus.PUBLISHED, deletedAt: null },
+      chapter: publicChapter,
     },
     select: {
       position: true,
@@ -177,8 +177,7 @@ export async function getContinueChapter(userId: string, slug: string) {
   const next = await db.chapter.findFirst({
     where: {
       workId,
-      status: ChapterStatus.PUBLISHED,
-      deletedAt: null,
+      ...publicChapter,
       number: { gt: chapter.number },
     },
     orderBy: { number: "asc" },

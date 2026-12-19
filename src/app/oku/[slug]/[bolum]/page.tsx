@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { CommentSection } from "@/components/comments/comment-section";
+import { ReportControl } from "@/components/moderation/report-control";
 import { ChapterNav } from "@/components/reader/chapter-nav";
 import { Reader } from "@/components/reader/reader";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -101,6 +102,12 @@ export default async function ReaderPage(props: Props) {
             slug={work.slug}
             previous={chapter.previous}
             next={next}
+          />
+          <ReportControl
+            target={{ type: "CHAPTER", id: chapter.id }}
+            ownerId={work.author.id}
+            path={`/oku/${work.slug}/${chapter.id}`}
+            className="mt-6 -ml-2.5"
           />
           <div id="yorumlar" className="mt-16 scroll-mt-20">
             <Suspense fallback={<Skeleton className="h-64" />}>

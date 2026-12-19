@@ -1,5 +1,4 @@
 import { createHmac } from "node:crypto";
-import { ChapterStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { turkeyDate } from "@/lib/format-date";
@@ -8,6 +7,7 @@ import { consumeRateLimit } from "@/lib/security/rate-limit";
 import type { CurrentUser } from "@/lib/session";
 import { visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
+import { publicChapter } from "@/server/visibility";
 
 // Görüntülenme sayımı. Aynı okur aynı bölümde günde bir kez sayılır. Kimin
 // okuduğu yalnızca Redis'te, geri çevrilemeyen günlük bir özetle ve en fazla
@@ -47,8 +47,7 @@ export async function countView(
   const chapter = await db.chapter.findFirst({
     where: {
       id: chapterId,
-      status: ChapterStatus.PUBLISHED,
-      deletedAt: null,
+      ...publicChapter,
       work: visibleWork(user ?? { adultConfirmedAt: null }),
     },
     select: { work: { select: { authorId: true } } },

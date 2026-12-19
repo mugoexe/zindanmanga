@@ -66,8 +66,10 @@ test("eser açılır, kapak yüklenir, düzenlenir ve silinir", async ({
   await expect(page.getByText("Kapak güncellendi")).toBeVisible();
   const image = page.getByRole("main").locator("img");
   await expect
-    .poll(() =>
-      image.evaluate((element: HTMLImageElement) => element.naturalWidth),
+    .poll(
+      () => image.evaluate((element: HTMLImageElement) => element.naturalWidth),
+      // Görsel küçültme bütün testler koşarken yavaşlayabilir.
+      { timeout: 15_000 },
     )
     .toBeGreaterThan(0);
 
