@@ -1,13 +1,9 @@
 import { cacheLife, cacheTag } from "next/cache";
-import {
-  AgeRating,
-  ChapterStatus,
-  UserStatus,
-  WorkStatus,
-} from "@/generated/prisma/enums";
+import { AgeRating, UserStatus, WorkStatus } from "@/generated/prisma/enums";
 import { cleanDocument, emptyDocument } from "@/lib/chapter-document";
 import { db } from "@/lib/db";
 import { authorTag, authorWorksTag, workTag } from "@/server/work-cache";
+import { publicChapter } from "@/server/visibility";
 
 // Okurların gördüğü veriler. Taslak, silinmiş ve hesabı kapalı yazarın eseri
 // buradan hiç çıkmaz. Sonuçlar önbellektedir, değişince work-cache.ts tazeler.
@@ -20,6 +16,8 @@ const LIFE = { stale: 60, revalidate: 300, expire: 3600 };
 export const publicWorkFilter = {
   status: WorkStatus.PUBLISHED,
   deletedAt: null,
+  // Moderasyonca kaldırılmış.
+  hiddenAt: null,
   author: {
     status: UserStatus.ACTIVE,
     deletedAt: null,
@@ -28,8 +26,6 @@ export const publicWorkFilter = {
 };
 
 const publicWork = (slug: string) => ({ slug, ...publicWorkFilter });
-
-const publicChapter = { status: ChapterStatus.PUBLISHED, deletedAt: null };
 
 const chapterFields = {
   id: true,

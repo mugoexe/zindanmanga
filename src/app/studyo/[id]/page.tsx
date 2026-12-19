@@ -54,6 +54,14 @@ export default async function EditWorkPage({
       >
         {tr.work.status[work.status]}
       </Badge>
+      {work.hiddenAt && (
+        <p
+          role="status"
+          className="mt-4 rounded-lg bg-destructive/10 p-4 text-destructive"
+        >
+          <strong>{t.hidden}.</strong> {t.hiddenLead}
+        </p>
+      )}
       {work.status === "PUBLISHED" && (
         <p className="mt-4">
           <AuthLink href={`/eser/${work.slug}`}>{t.openPage}</AuthLink>

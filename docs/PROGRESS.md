@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 3. Sıradaki blok: F (küçük eklentiler, isteğe bağlı), ardından Faz 4 (moderasyon ve yasal). Faz 2 bitti.
+Aktif faz: 4. Sıradaki blok: B (admin paneli, 2FA). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -23,8 +23,13 @@ Aktif faz: 3. Sıradaki blok: F (küçük eklentiler, isteğe bağlı), ardında
 - Faz 3 Blok C: yazar ve eser takibi, site içi bildirimler, günlük e-posta özeti, bildirim ayarları.
 - Faz 3 Blok D: keşfet sayfası, filtreler, sıralama, yazım hatasını hoş gören arama, eser durumu (devam ediyor, tamamlandı, ara verildi).
 - Faz 3 Blok E: ana sayfa rafları (devam et, editör seçimi, haftanın popülerleri, yeni, tamamlananlar), editör düğmesi.
+- Faz 4 Blok A: şikâyet (eser, bölüm, yorum, inceleme, kullanıcı), moderatör kuyruğu, kaldırma, uyarı, susturma, hesap kapatma, itiraz, değiştirilemez karar kaydı. Faz 3 sorgu sayısı denetimi.
 
 ## Alınan kararlar
+- Moderasyonla kaldırma `hiddenAt` ile yapılır (Work, Chapter, Comment, Rating), sahibinin silmesi `deletedAt` ile. Okura bölüm gösteren her sorgu src/server/visibility.ts içindeki `publicChapter` filtresini, eser sorguları `publicWorkFilter`ı kullanmalı.
+- Kararlar `ModerationAction` tablosunda; veritabanı tetikleyicisi değiştirilmesine ve silinmesine izin vermez (testler TRUNCATE ile boşaltır). Şikâyet, içeriğin o anki metnini saklar.
+- Moderatör ekibe (MODERATOR, EDITOR, SHOP_MANAGER, ADMIN) ve kendine karar veremez, bunları yalnızca yönetici yapar. Kararı veren moderatör o karara gelen itirazı sonuçlandıramaz (yönetici hariç).
+- Kademe önerisi: uyarı, susturma, hesap kapatma. Geri alınan kararlar sayılmaz. Öneridir, moderatör seçer.
 - Ana sayfa rafları src/server/shelves.ts içinde, `SHELVES_TAG` ile önbellekte (eser sayfalarıyla aynı yöntem, Redis değil). expireWorks ve expireAuthor rafları da tazeler. 18 yaş ve üstü eser ana sayfada kimseye gösterilmez.
 - Editör seçimi eser sayfasındaki düğmeyle yapılır, EDITOR ve ADMIN rolü görür.
 - Formsuz düğmeler useAction’ın `disabled` değerini kullanır: sayfanın kodu yüklenmeden basılan düğme tıklamayı yutuyordu (useIsReady).
@@ -102,6 +107,9 @@ Aktif faz: 3. Sıradaki blok: F (küçük eklentiler, isteğe bağlı), ardında
 - Geliştirmede girişten sonra ara sıra “unstable value new Date()” uyarısı çıkıyor (site başlığındaki oturum okuması, 404 sayfası üzerinden). Testlerde bozulan bir şey görülmedi.
 - Kayıt formunda bot koruması kutusu (Cloudflare) yüklenemezse düğme açıklamasız bekliyor.
 - Admin için 2FA ve IP kısıtı yok (Faz 4 Blok B). O zamana kadar /admin’e gerçek araç eklenmemeli.
+- Moderatör ekranı (/moderasyon) gerçek yetki taşıyor ama moderatör hesaplarında 2FA yok (Faz 4 Blok B). Canlıya o zamana dek açılmamalı.
+- Hesabı kapatılan kişi giriş yapamadığı için itiraz edemez. İtiraz için e-posta yolu Faz 4’te (Blok E veya G) düşünülmeli.
+- Şikâyetteki içerik kopyaları (snapshot) süresiz duruyor; saklama süresi Faz 4 Blok E’de (saklama ve imha politikası) belirlenmeli.
 - Sentry gerçek hesapla denenmedi, kaynak haritası yüklenmiyor (canlı hatalarda kod adları kısaltılmış görünür).
 - Yayına çıkarken: ters vekil `x-forwarded-for` başlığını gerçek istemci IP’siyle ezmeli, yoksa IP bazlı deneme sınırı aşılabilir. Turnstile, Google ve SMTP için gerçek anahtarlar gerekir (şu an Cloudflare test anahtarları).
 - Kayıt formunda kullanım koşulları ve KVKK aydınlatma bağlantısı yok, metinler hazır olunca eklenecek (yayından önce zorunlu).

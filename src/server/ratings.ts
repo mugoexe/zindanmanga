@@ -7,6 +7,7 @@ import type { CurrentUser } from "@/lib/session";
 import { repeatKey } from "@/lib/validators/comment";
 import type { RatingInput } from "@/lib/validators/rating";
 import { MIN_RATINGS, refreshListings } from "@/server/listings";
+import { isMuted } from "@/server/moderation-rules";
 import { flushProgress } from "@/server/progress-buffer";
 import { visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
@@ -15,10 +16,15 @@ import { expireRating, ratingTag } from "@/server/work-cache";
 const PAGE_SIZE = 10;
 const DAY = 24 * 60 * 60 * 1000;
 
-type Reader = Pick<CurrentUser, "id" | "adultConfirmedAt">;
+type Reader = Pick<CurrentUser, "id" | "adultConfirmedAt"> & {
+  mutedUntil?: Date | null;
+};
 
 /** Kapalı hesabın puanı ortalamaya girmez, incelemesi görünmez. */
-const counted = { user: { status: UserStatus.ACTIVE, deletedAt: null } };
+const counted = {
+  hiddenAt: null,
+  user: { status: UserStatus.ACTIVE, deletedAt: null },
+};
 
 /** Ortalama, yeterli puan yoksa null. */
 export async function getRatingSummary(workId: string) {
@@ -119,6 +125,7 @@ export async function saveRating(
   { score, review, isSpoiler }: RatingInput,
 ): Promise<ActionResult> {
   if (!user.username) return failure(409, "USERNAME_REQUIRED");
+  if (isMuted(user)) return failure(403, "MUTED");
   const limit = { window: 60, max: 10 };
   if (!(await consumeRateLimit(`rating:${user.id}`, limit)).allowed) {
     return failure(429);

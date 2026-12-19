@@ -39,7 +39,7 @@
 - [x] Yeni bölüm yayınlanınca takipçiye bildirim gidiyor
 - [x] Filtre + arama + sıralama 1000 eserlik test verisinde hızlı (liste sorgusu p95 < 300 ms)
 - [x] Yorum ve puanlarda kullanıcı başına kuralları ihlal etmek mümkün değil
-- [ ] N+1 sorgu yok (Prisma log ile kontrol)
+- [x] N+1 sorgu yok (tests/integration/query-count.test.ts) (Prisma log ile kontrol)
 
 ## Bitiriş
 PROGRESS.md güncelle, commit at, `/clear`.

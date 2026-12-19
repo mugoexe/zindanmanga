@@ -5,10 +5,10 @@
 **Not:** Yasal metinleri Claude taslak olarak yazar, **yayına almadan önce hukukçu onaylamalı**. Metin taslaklarını normal sohbette yazdırmak limiti korur.
 
 ## Blok A: Rapor ve moderasyon
-- [ ] Prisma: `Report`, `ModerationAction`
-- [ ] “Rapor et” butonu (eser, bölüm, yorum, kullanıcı) ve neden listesi
-- [ ] Moderatör kuyruğu: karar (kaldır, uyar, reddet), not
-- [ ] Uyarı → susturma → ban kademeleri, itiraz formu
+- [x] Prisma: `Report`, `ModerationAction`
+- [x] “Rapor et” butonu (eser, bölüm, yorum, kullanıcı) ve neden listesi
+- [x] Moderatör kuyruğu: karar (kaldır, uyar, reddet), not
+- [x] Uyarı → susturma → ban kademeleri, itiraz formu
 
 ## Blok B: Admin paneli
 - [ ] Dashboard: kayıt, aktif kullanıcı, açık rapor sayısı

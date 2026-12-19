@@ -69,6 +69,7 @@ async function buildItems({ userId, digestedUntil, user }: Recipient) {
     ),
     ...line(t.replies, counts.get(NotificationType.REPLY)),
     ...line(t.followers, counts.get(NotificationType.FOLLOWER)),
+    ...line(t.moderation, counts.get(NotificationType.MODERATION)),
   ];
 }
 

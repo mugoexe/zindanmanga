@@ -12,6 +12,7 @@ import {
 } from "@/app/yorumlar/actions";
 import { Avatar } from "@/components/account/avatar";
 import { CommentForm } from "@/components/comments/comment-form";
+import { ReportButton } from "@/components/moderation/report-button";
 import { SpoilerText } from "@/components/comments/spoiler-text";
 import { ConfirmDelete } from "@/components/forms/confirm-delete";
 import { useAction } from "@/components/forms/use-action";
@@ -142,6 +143,9 @@ export function CommentCard({
             >
               {t.reply}
             </Button>
+          )}
+          {!isMine && (
+            <ReportButton target={{ type: "COMMENT", id }} signIn={signIn} />
           )}
           {isMine && (
             <>

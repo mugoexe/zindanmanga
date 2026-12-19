@@ -3,6 +3,7 @@ import { UserMenu } from "@/components/layout/user-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Role } from "@/generated/prisma/enums";
+import { hasRole } from "@/server/guards";
 import { getCurrentUser } from "@/lib/session";
 import tr from "@/messages/tr.json";
 
@@ -25,6 +26,7 @@ export async function AccountMenu() {
         email={user.email}
         username={user.username}
         isAdmin={user.role === Role.ADMIN}
+        isModerator={hasRole(user.role, [Role.MODERATOR])}
       />
     </>
   );

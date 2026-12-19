@@ -1,7 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import {
   AgeRating,
-  ChapterStatus,
   NotificationType,
   UserStatus,
 } from "@/generated/prisma/enums";
@@ -14,6 +13,7 @@ import tr from "@/messages/tr.json";
 import { publicWorkFilter } from "@/server/public-works";
 import { visibleWork } from "@/server/reading";
 import { success, type ActionResult } from "@/server/result";
+import { publicChapter } from "@/server/visibility";
 
 // Site içi bildirimler. Olay başına kişiye tek satır yazılır: `key` tekildir ve
 // hepsi `skipDuplicates` ile eklenir, bu yüzden her iş güvenle yinelenebilir.
@@ -27,7 +27,6 @@ export const UNREAD_MAX = 99;
 type Reader = Pick<CurrentUser, "id" | "adultConfirmedAt">;
 
 const active = { status: UserStatus.ACTIVE, deletedAt: null };
-const publicChapter = { status: ChapterStatus.PUBLISHED, deletedAt: null };
 
 /** Ayar satırı yoksa bildirim açıktır. */
 const wants = (
@@ -194,10 +193,12 @@ export const visibleNotification = (
       actor: active,
       comment: {
         deletedAt: null,
+        hiddenAt: null,
         OR: [{ chapterId: null }, { chapter: publicChapter }],
       },
     },
     { type: NotificationType.FOLLOWER, actor: active },
+    { type: NotificationType.MODERATION },
   ],
 });
 
@@ -231,10 +232,11 @@ export async function listNotifications(user: Reader, before?: string) {
       work: { select: { title: true, slug: true } },
       chapter: { select: { id: true, number: true } },
       comment: { select: { parentId: true, chapterId: true } },
+      action: { select: { kind: true, until: true } },
     },
   });
   const items = rows.slice(0, PAGE_SIZE).map((row) => {
-    const { actor, work, chapter, comment } = row;
+    const { actor, work, chapter, comment, action } = row;
     const base = {
       id: row.id,
       isUnread: row.readAt === null,
@@ -242,6 +244,16 @@ export async function listNotifications(user: Reader, before?: string) {
     };
     const name = actor?.name ?? "";
     const title = work?.title ?? "";
+    if (action) {
+      const texts: Partial<Record<string, string>> = t.moderation;
+      return {
+        ...base,
+        href: "/hesap/kararlar",
+        text: (texts[action.kind] ?? "").replace("{date}", () =>
+          action.until ? formatDateTime(action.until) : "",
+        ),
+      };
+    }
     if (comment && work) {
       const page = comment.chapterId
         ? `/oku/${work.slug}/${comment.chapterId}`

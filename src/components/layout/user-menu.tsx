@@ -1,6 +1,12 @@
 "use client";
 
-import { LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from "lucide-react";
+import {
+  FlagIcon,
+  LogOutIcon,
+  SettingsIcon,
+  ShieldIcon,
+  UserIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -20,11 +26,13 @@ export function UserMenu({
   email,
   username,
   isAdmin,
+  isModerator,
 }: {
   name: string;
   email: string;
   username: string | null;
   isAdmin: boolean;
+  isModerator: boolean;
 }) {
   const router = useRouter();
 
@@ -67,6 +75,12 @@ export function UserMenu({
           <SettingsIcon />
           {tr.account.settings}
         </DropdownMenuItem>
+        {isModerator && (
+          <DropdownMenuItem render={<Link href="/moderasyon" />}>
+            <FlagIcon />
+            {tr.account.moderation}
+          </DropdownMenuItem>
+        )}
         {isAdmin && (
           <DropdownMenuItem render={<Link href="/admin" />}>
             <ShieldIcon />

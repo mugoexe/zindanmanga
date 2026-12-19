@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { z } from "zod";
 import { Avatar } from "@/components/account/avatar";
+import { ReportButton } from "@/components/moderation/report-button";
 import { SpoilerText } from "@/components/comments/spoiler-text";
 import { OwnRating } from "@/components/rating/rating-form";
 import { formatAverage } from "@/components/rating/rating-summary";
@@ -121,6 +122,11 @@ export async function RatingSection({
                     <span className="text-muted-foreground">{item.date}</span>
                   </p>
                   <SpoilerText body={item.review} isSpoiler={item.isSpoiler} />
+                  <ReportButton
+                    target={{ type: "RATING", id: item.id }}
+                    signIn={user ? null : signInPath(path)}
+                    className="mt-1 -ml-2.5"
+                  />
                 </div>
               </li>
             ))}
