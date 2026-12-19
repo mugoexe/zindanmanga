@@ -22,6 +22,8 @@ export async function createUser(data: {
       email: `${unique}@example.com`,
       username: unique,
       emailVerified: true,
+      // Yerleşik hesap: yeni hesap sınırları (ilk 3 gün) ayrı testte denenir.
+      createdAt: new Date(Date.now() - 10 * 86_400_000),
       ...data,
     },
   });

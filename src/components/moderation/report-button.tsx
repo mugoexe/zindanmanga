@@ -45,20 +45,22 @@ function ReportForm({
       <fieldset aria-describedby={errors.reason ? errorId : undefined}>
         <legend className="text-sm font-medium">{t.reason}</legend>
         <div className="mt-2 grid gap-1">
-          {Object.values(ReportReason).map((reason) => (
-            <label
-              key={reason}
-              className="flex min-h-9 items-center gap-3 rounded-md px-2 text-sm has-checked:bg-muted"
-            >
-              <input
-                type="radio"
-                name="reason"
-                value={reason}
-                className="size-4 accent-primary"
-              />
-              {t.reasons[reason]}
-            </label>
-          ))}
+          {Object.values(ReportReason)
+            .filter((reason) => reason !== ReportReason.FILTER)
+            .map((reason) => (
+              <label
+                key={reason}
+                className="flex min-h-9 items-center gap-3 rounded-md px-2 text-sm has-checked:bg-muted"
+              >
+                <input
+                  type="radio"
+                  name="reason"
+                  value={reason}
+                  className="size-4 accent-primary"
+                />
+                {t.reasons[reason]}
+              </label>
+            ))}
         </div>
         {errors.reason && (
           <p id={errorId} className="mt-2 text-sm text-destructive">
@@ -128,7 +130,16 @@ export function ReportButton({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t.title}</DialogTitle>
-          <DialogDescription>{t.lead}</DialogDescription>
+          <DialogDescription>
+            {t.lead}{" "}
+            <a
+              href="/kurallar"
+              target="_blank"
+              className="underline underline-offset-4"
+            >
+              {t.rules}
+            </a>
+          </DialogDescription>
         </DialogHeader>
         <ReportForm target={target} onDone={() => setOpen(false)} />
       </DialogContent>

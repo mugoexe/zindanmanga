@@ -40,20 +40,25 @@ export function PublishDialog({
   const [dateError, setDateError] = useState<string | null>(null);
   const { pending, disabled, run } = useAction();
 
-  function change(input: { status: ChapterStatus; publishAt?: string }) {
+  function change(input: {
+    status: Exclude<ChapterStatus, "PENDING_REVIEW">;
+    publishAt?: string;
+  }) {
     const messages = {
       PUBLISHED: t.published,
       SCHEDULED: t.scheduled,
       DRAFT: t.unpublished,
+      PENDING_REVIEW: t.pending,
     };
     run(
       async () =>
         (await flush())
           ? setChapterStatusAction(chapterId, input)
-          : { error: { status: 409, code: "NOT_SAVED" } },
-      () => {
+          : { error: { status: 409, code: "NOT_SAVED" }, status: undefined },
+      (result) => {
         setOpen(false);
-        toast.success(messages[input.status]);
+        // Yeni yazarın bölümü yayımlanmak yerine onaya gidebilir.
+        toast.success(messages[result.status ?? input.status]);
       },
     );
   }
@@ -68,6 +73,24 @@ export function PublishDialog({
     const isValid = chapterStatusSchema.safeParse(input).success;
     setDateError(isValid ? null : tr.chapter.validation.publishAt);
     if (isValid) change(input);
+  }
+
+  if (status === "PENDING_REVIEW") {
+    return (
+      <div className="grid gap-2">
+        <p className="max-w-prose text-sm text-pretty text-muted-foreground">
+          {t.pendingLead}
+        </p>
+        <Button
+          variant="outline"
+          disabled={disabled}
+          className="justify-self-start"
+          onClick={() => change({ status: "DRAFT" })}
+        >
+          {pending ? tr.auth.working : t.withdraw}
+        </Button>
+      </div>
+    );
   }
 
   if (status === "PUBLISHED") {

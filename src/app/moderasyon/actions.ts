@@ -6,12 +6,15 @@ import { Role } from "@/generated/prisma/enums";
 import {
   appealDecisionSchema,
   appealSchema,
+  chapterReviewSchema,
   decisionSchema,
   reportSchema,
   targetSchema,
 } from "@/lib/validators/moderation";
+import { reviewChapter } from "@/server/chapters";
 import { requireStaff, requireUser } from "@/server/guards";
 import { appeal, decide, decideAppeal, report } from "@/server/moderation";
+import tr from "@/messages/tr.json";
 import { failure, type ActionResult } from "@/server/result";
 
 const INVALID = failure(400, "INVALID_INPUT");
@@ -65,5 +68,24 @@ export async function decideAppealAction(
   if (!id.success || !values.success) return INVALID;
   const result = await decideAppeal(user, id.data, values.data);
   refresh();
+  return result;
+}
+
+export async function reviewChapterAction(
+  chapterId: unknown,
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await requireStaff("/moderasyon/onay", Role.MODERATOR);
+  const id = z.uuid().safeParse(chapterId);
+  const values = chapterReviewSchema.safeParse(input);
+  if (!id.success || !values.success) return INVALID;
+  const { decision, note } = values.data;
+  const result = await reviewChapter(
+    user,
+    id.data,
+    decision === "approve",
+    note || tr.moderation.review.approved,
+  );
+  revalidatePath("/moderasyon/onay");
   return result;
 }

@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { UserStatus } from "@/generated/prisma/enums";
+import { UserStatus, ReportTarget } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/format-date";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
@@ -7,7 +7,8 @@ import type { CurrentUser } from "@/lib/session";
 import { repeatKey } from "@/lib/validators/comment";
 import type { RatingInput } from "@/lib/validators/rating";
 import { MIN_RATINGS, refreshListings } from "@/server/listings";
-import { isMuted } from "@/server/moderation-rules";
+import { BLOCKED, checkTexts, flagForReview } from "@/server/content-filter";
+import { hasLink, isMuted, isNewAccount } from "@/server/moderation-rules";
 import { flushProgress } from "@/server/progress-buffer";
 import { visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
@@ -18,6 +19,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 type Reader = Pick<CurrentUser, "id" | "adultConfirmedAt"> & {
   mutedUntil?: Date | null;
+  createdAt?: Date;
 };
 
 /** Kapalı hesabın puanı ortalamaya girmez, incelemesi görünmez. */
@@ -141,6 +143,11 @@ export async function saveRating(
   if (await isRepeated(user.id, workId, review)) {
     return failure(409, "REVIEW_REPEATED");
   }
+  if (isNewAccount(user) && hasLink(review)) {
+    return failure(400, "NEW_ACCOUNT_LINKS");
+  }
+  const screened = await checkTexts([review]);
+  if (screened === "BLOCK") return BLOCKED;
 
   const data = {
     score,
@@ -148,11 +155,21 @@ export async function saveRating(
     isSpoiler: review !== "" && isSpoiler,
   };
   // Tekil anahtar, aynı anda gelen iki istekte de tek satır bırakır.
-  await db.rating.upsert({
+  const saved = await db.rating.upsert({
     where: { userId_workId: { userId: user.id, workId } },
     create: { userId: user.id, workId, ...data },
     update: data,
+    select: { id: true },
   });
+  if (screened === "REVIEW") {
+    await flagForReview({
+      type: ReportTarget.RATING,
+      id: saved.id,
+      ownerId: user.id,
+      snapshot: review,
+      path: "",
+    });
+  }
   expireRating(workId);
   await refreshListings([workId]);
   return success;

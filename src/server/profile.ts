@@ -1,9 +1,10 @@
 import { cache } from "react";
 import type { z } from "zod";
-import { UserStatus } from "@/generated/prisma/enums";
+import { ReportTarget, UserStatus } from "@/generated/prisma/enums";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { profileSchema } from "@/lib/validators/account";
+import { BLOCKED, checkTexts, flagForReview } from "@/server/content-filter";
 import { refreshAuthorListings } from "@/server/listings";
 import { failure, success, type ActionResult } from "@/server/result";
 
@@ -33,6 +34,8 @@ export async function updateProfile(
   userId: string,
   { name, bio, links }: z.output<typeof profileSchema>,
 ): Promise<ActionResult> {
+  const screened = await checkTexts([name, bio]);
+  if (screened === "BLOCK") return BLOCKED;
   const profile = { bio: bio || null, links };
   await db.user.update({
     where: { id: userId },
@@ -42,6 +45,15 @@ export async function updateProfile(
     },
   });
   await refreshAuthorListings(userId);
+  if (screened === "REVIEW") {
+    await flagForReview({
+      type: ReportTarget.USER,
+      id: userId,
+      ownerId: userId,
+      snapshot: `${name}\n\n${bio}`,
+      path: "",
+    });
+  }
   return success;
 }
 

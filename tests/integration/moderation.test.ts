@@ -66,7 +66,10 @@ async function createWork(title = "Kule") {
   return { ...work, chapter: work.chapters[0]?.id ?? "" };
 }
 
-const reason = (value: ReportReason) => ({ reason: value, details: "" });
+const reason = (value: Exclude<ReportReason, "FILTER">) => ({
+  reason: value,
+  details: "",
+});
 const note = "Kurallara aykırı.";
 const status = async (result: Promise<{ error: { status: number } | null }>) =>
   (await result).error?.status ?? 200;

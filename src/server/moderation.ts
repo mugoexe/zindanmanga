@@ -12,6 +12,7 @@ import {
 import { cleanDocument, documentText } from "@/lib/chapter-document";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format-date";
+import tr from "@/messages/tr.json";
 import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import type { CurrentUser } from "@/lib/session";
@@ -55,6 +56,7 @@ const PRIORITY: Record<ReportReason, number> = {
   COPYRIGHT: 20,
   SPAM: 10,
   OTHER: 10,
+  FILTER: 15,
 };
 
 const active = { status: UserStatus.ACTIVE, deletedAt: null };
@@ -256,8 +258,50 @@ export async function report(
   });
   if (reason === ReportReason.SEXUAL_MINOR) {
     log.warn("report.urgent", { targetType: target.type, targetId: target.id });
+    await autoHide(user.id, target, found);
   }
   return success;
+}
+
+/**
+ * Çocuk istismarı şikâyetinde içerik, moderatör bakana dek hemen gizlenir.
+ * Kötüye kullanılmasın diye yalnızca en az bir günlük, e-postası doğrulanmış
+ * hesaplar ve hesap başına günde 3 kez. Kişiye bildirim gitmez.
+ */
+async function autoHide(
+  reporterId: string,
+  target: Target,
+  found: Found,
+): Promise<void> {
+  if (target.type === ReportTarget.USER || found.hiddenAt) return;
+  const reporter = await db.user.findUnique({
+    where: { id: reporterId },
+    select: { createdAt: true, emailVerified: true },
+  });
+  if (!reporter?.emailVerified) return;
+  if (Date.now() - reporter.createdAt.getTime() < DAY) return;
+  const limit = { window: DAY / 1000, max: 3 };
+  if (!(await consumeRateLimit(`auto-hide:${reporterId}`, limit)).allowed) {
+    return;
+  }
+  await db.$transaction(async (tx) => {
+    await setHidden(tx, target, new Date());
+    await tx.moderationAction.create({
+      data: {
+        moderatorId: null,
+        kind: ModerationKind.AUTO_HIDDEN,
+        targetType: target.type,
+        targetId: target.id,
+        userId: found.ownerId,
+        note: tr.moderation.autoHidden,
+      },
+    });
+  });
+  log.warn("report.auto_hidden", {
+    targetType: target.type,
+    targetId: target.id,
+  });
+  await expireTarget(found, target.type, found.ownerId);
 }
 
 /** Açık şikâyetler hedef başına tek satır, en acil ve en eski üstte. */
@@ -462,12 +506,25 @@ export async function decide(
   }
 
   const now = new Date();
+  let restored = false;
   const until =
     kind === ModerationKind.MUTE && days
       ? new Date(now.getTime() + days * DAY)
       : null;
   await db.$transaction(async (tx) => {
     if (kind === ModerationKind.REMOVE) await setHidden(tx, target, now);
+    // Otomatik gizlenen içerik, şikâyet yersizse geri gelir.
+    if (kind === ModerationKind.REJECT && found?.hiddenAt) {
+      const last = await tx.moderationAction.findFirst({
+        where: { targetType: target.type, targetId: target.id },
+        orderBy: { createdAt: "desc" },
+        select: { kind: true },
+      });
+      if (last?.kind === ModerationKind.AUTO_HIDDEN) {
+        await setHidden(tx, target, null);
+        restored = true;
+      }
+    }
     if (until) {
       await tx.user.update({
         where: { id: ownerId },
@@ -520,7 +577,7 @@ export async function decide(
   });
   if (
     found &&
-    (kind === ModerationKind.REMOVE || kind === ModerationKind.BAN)
+    (kind === ModerationKind.REMOVE || kind === ModerationKind.BAN || restored)
   ) {
     await expireTarget(
       found,
@@ -543,7 +600,10 @@ const APPEALABLE: ModerationKind[] = [
 /** Kişinin hakkındaki kararlar ve itiraz durumları. */
 export async function listOwnDecisions(userId: string) {
   const actions = await db.moderationAction.findMany({
-    where: { userId, kind: { not: ModerationKind.REJECT } },
+    where: {
+      userId,
+      kind: { notIn: [ModerationKind.REJECT, ModerationKind.AUTO_HIDDEN] },
+    },
     orderBy: { createdAt: "desc" },
     take: 50,
     select: {

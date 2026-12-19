@@ -14,7 +14,8 @@
     "openMenu": "Menüyü aç",
     "menu": "Menü",
     "toggleTheme": "Açık veya koyu temaya geç",
-    "company": "Bir Shvazar projesi"
+    "company": "Bir Shvazar projesi",
+    "rules": "İçerik kuralları"
   },
   "nav": {
     "explore": "Keşfet",
@@ -169,7 +170,9 @@
       "tooManyCodes": "Çok fazla hatalı kod girildi. Biraz bekleyip tekrar dene.",
       "lastAdmin": "Son yöneticinin rolü düşürülemez.",
       "alreadyExists": "Bu ad zaten kullanılıyor.",
-      "tagSlugChanged": "Etiketin yalnızca yazılışı düzeltilebilir, başka bir etikete dönüştürülemez."
+      "tagSlugChanged": "Etiketin yalnızca yazılışı düzeltilebilir, başka bir etikete dönüştürülemez.",
+      "blockedTerms": "Metinde içerik kurallarımıza uymayan bir ifade var. Düzeltip tekrar dene.",
+      "newAccountLinks": "Yeni hesaplar ilk 3 gün bağlantı paylaşamaz."
     }
   },
   "mail": {
@@ -295,7 +298,10 @@
       "ANNOUNCEMENT_CREATED": "Duyuru yayımlandı",
       "ANNOUNCEMENT_ENDED": "Duyuru kaldırıldı",
       "TWO_FACTOR_ENABLED": "İki aşamalı giriş açıldı",
-      "TWO_FACTOR_DISABLED": "İki aşamalı giriş kapatıldı"
+      "TWO_FACTOR_DISABLED": "İki aşamalı giriş kapatıldı",
+      "FILTER_TERM_ADDED": "Yasaklı ifade eklendi",
+      "FILTER_TERM_REMOVED": "Yasaklı ifade kaldırıldı",
+      "SETTING_CHANGED": "Site ayarı değişti"
     },
     "users": {
       "search": "E-posta, kullanıcı adı veya ad",
@@ -377,7 +383,30 @@
       "genre": "Tür adı 1-40 karakter olmalı.",
       "tag": "Etiket adı 1-30 karakter olmalı.",
       "href": "Site içi yol veya https adresi yaz.",
-      "announcement": "Duyuru 1-300 karakter olmalı."
+      "announcement": "Duyuru 1-300 karakter olmalı.",
+      "term": "İfade 2-100 karakter olmalı, en az iki harf içermeli.",
+      "filterAction": "Ne yapılacağını seç."
+    },
+    "filter": {
+      "title": "Yasaklı ifadeler",
+      "lead": "Yorum, inceleme, eser bilgileri ve profilde aranır. Türkçe harf farkı, araya konan boşluk ve harf yerine rakam (s1k gibi) da yakalanır. 4 harften kısa ifadeler yalnızca tam kelime olarak aranır.",
+      "term": "İfade",
+      "action": "Ne yapılsın?",
+      "actions": {
+        "BLOCK": "Engelle (kaydedilmez)",
+        "REVIEW": "Moderatöre gönder (kaydedilir)"
+      },
+      "add": "Listeye ekle",
+      "added": "Eklendi",
+      "remove": "{term}: kaldır",
+      "removed": "Kaldırıldı",
+      "empty": "Liste boş."
+    },
+    "settings": {
+      "title": "Ayarlar",
+      "firstChapterReview": "Yeni yazarların ilk bölümü moderatör onayından geçsin",
+      "save": "Kaydet",
+      "saved": "Ayarlar kaydedildi"
     }
   },
   "notFound": {
@@ -421,7 +450,8 @@
     "chapterStatus": {
       "DRAFT": "Taslak",
       "SCHEDULED": "Zamanlandı",
-      "PUBLISHED": "Yayında"
+      "PUBLISHED": "Yayında",
+      "PENDING_REVIEW": "Onay bekliyor"
     },
     "wordCount": "{count} kelime",
     "chapterNumber": "Bölüm {number}",
@@ -566,7 +596,10 @@
       "published": "Bölüm yayımlandı",
       "scheduled": "Yayın zamanlandı",
       "unpublished": "Bölüm taslağa alındı",
-      "live": "Bu bölüm yayında. Değişiklikler okura hemen yansır."
+      "live": "Bu bölüm yayında. Değişiklikler okura hemen yansır.",
+      "pending": "Bölümün moderatör onayına gönderildi. Onaylanınca yayımlanır.",
+      "pendingLead": "Yeni yazarların ilk bölümü yayımlanmadan önce bir moderatör tarafından okunur. Genellikle bir gün içinde sonuçlanır.",
+      "withdraw": "Onaydan geri çek"
     },
     "history": {
       "open": "Sürüm geçmişi",
@@ -794,7 +827,9 @@
       "MUTE": "{date} tarihine kadar yorum ve inceleme yazamazsın",
       "BAN": "Hesabın kapatıldı",
       "APPEAL_ACCEPTED": "İtirazın kabul edildi, karar geri alındı",
-      "APPEAL_REJECTED": "İtirazın reddedildi"
+      "APPEAL_REJECTED": "İtirazın reddedildi",
+      "CHAPTER_APPROVED": "Bölümün onaylandı ve yayımlandı",
+      "CHAPTER_DECLINED": "Bölümün onaylanmadı, açıklamayı oku"
     }
   },
   "explore": {
@@ -853,7 +888,8 @@
       "IMPERSONATION": "Başkası gibi davranma",
       "COPYRIGHT": "Telif hakkı ihlali",
       "SPAM": "Spam veya reklam",
-      "OTHER": "Başka bir neden"
+      "OTHER": "Başka bir neden",
+      "FILTER": "Otomatik filtre"
     },
     "targets": {
       "WORK": "Eser",
@@ -865,7 +901,8 @@
     "validation": {
       "reason": "Bir neden seç.",
       "details": "Açıklama en fazla 1000 karakter olabilir."
-    }
+    },
+    "rules": "İçerik kuralları"
   },
   "moderation": {
     "title": "Moderasyon",
@@ -910,7 +947,10 @@
       "BAN": "Hesabı kapat",
       "REJECT": "Şikâyeti reddet",
       "APPEAL_ACCEPTED": "İtiraz kabul edildi",
-      "APPEAL_REJECTED": "İtiraz reddedildi"
+      "APPEAL_REJECTED": "İtiraz reddedildi",
+      "AUTO_HIDDEN": "Otomatik gizlendi (inceleniyor)",
+      "CHAPTER_APPROVED": "Bölüm onaylandı",
+      "CHAPTER_DECLINED": "Bölüm onaylanmadı"
     },
     "steps": {
       "WARN": "uyarı",
@@ -932,6 +972,23 @@
       "days": "Bir süre seç.",
       "note": "Açıklama boş olamaz, en fazla 2000 karakter olabilir.",
       "decision": "Kabul veya ret seç."
+    },
+    "system": "Sistem",
+    "autoHidden": "Çocuk istismarı şikâyeti üzerine, bir moderatör bakana dek otomatik olarak gizlendi.",
+    "review": {
+      "tab": "Onay bekleyenler",
+      "empty": "Onay bekleyen bölüm yok.",
+      "lead": "Yeni yazarların ilk bölümü yayımlanmadan önce burada okunur.",
+      "open": "Oku ve karar ver",
+      "by": "{author}, {work}",
+      "approve": "Onayla ve yayımla",
+      "decline": "Onaylama",
+      "note": "Yazara gösterilecek açıklama",
+      "noteHint": "Onaylamıyorsan neyi düzeltmesi gerektiğini yaz.",
+      "approved": "Bölüm yayımlandı",
+      "declined": "Bölüm yazara geri gönderildi",
+      "decision": "Karar",
+      "back": "Onay bekleyenler"
     }
   },
   "decisions": {
@@ -996,5 +1053,48 @@
   },
   "announcement": {
     "label": "Duyuru"
+  },
+  "rules": {
+    "title": "İçerik kuralları",
+    "lead": "Zindan’da herkesin güvenle okuyup yazabilmesi için bu kurallara uyulur. Kurala aykırı içerik kaldırılır, tekrarında hesap kısıtlanır veya kapatılır. Her karara itiraz edilebilir.",
+    "draft": "Bu metin taslaktır; yayından önce hukukçu tarafından gözden geçirilecektir.",
+    "sections": [
+      {
+        "title": "Çocukların korunması",
+        "items": [
+          "Reşit olmayan birini içeren her türlü cinsel içerik kesinlikle yasaktır. Kurgu, çizim veya “yaşı aslında büyük” açıklaması bunu değiştirmez.",
+          "Bu türden bir şikâyet geldiğinde içerik, moderatör bakana dek hemen gizlenir. İhlal kesinleşirse hesap kapatılır ve yasal yükümlülükler yerine getirilir.",
+          "18 yaş ve üstü içerik yalnızca yaşını onaylamış üyelere gösterilir ve doğru etiketlenmek zorundadır."
+        ]
+      },
+      {
+        "title": "Özgün içerik",
+        "items": [
+          "Yalnızca kendi yazdığın veya yayımlama izni aldığın eserleri paylaş.",
+          "Başkasının eserini, çevirisini veya karakterini izinsiz yayımlamak yasaktır."
+        ]
+      },
+      {
+        "title": "Saygı",
+        "items": [
+          "Nefret söylemi, taciz, tehdit ve kişisel bilgileri ifşa etmek yasaktır.",
+          "Kurgudaki karanlık temalar serbesttir; gerçek kişilere yönelik saldırı değildir."
+        ]
+      },
+      {
+        "title": "Spam ve dolandırıcılık",
+        "items": [
+          "Reklam, tekrarlanan mesaj ve yanıltıcı bağlantı paylaşma.",
+          "Yeni hesaplar ilk 3 gün bağlantı paylaşamaz, yorum sınırları daha sıkıdır."
+        ]
+      },
+      {
+        "title": "Şikâyet ve itiraz",
+        "items": [
+          "Kurala aykırı gördüğün içeriği “Şikâyet et” düğmesiyle bildir. Kimin şikâyet ettiğini içeriğin sahibi görmez.",
+          "Hakkında verilen karara Hesap ayarları, Kararlar sayfasından bir kez itiraz edebilirsin; itirazına kararı veren moderatör değil, bir başkası bakar."
+        ]
+      }
+    ]
   }
 }

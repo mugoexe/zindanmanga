@@ -13,8 +13,12 @@ import {
   renameTagAction,
   setRoleAction,
   setStatusAction,
+  addTermAction,
+  removeTermAction,
+  saveSettingsAction,
 } from "@/app/admin/actions";
 import {
+  CheckboxField,
   FormError,
   FormField,
   SelectField,
@@ -22,12 +26,14 @@ import {
 import { useAction } from "@/components/forms/use-action";
 import { useForm } from "@/components/forms/use-form";
 import { Button } from "@/components/ui/button";
-import { Role, UserStatus } from "@/generated/prisma/enums";
+import { FilterAction, Role, UserStatus } from "@/generated/prisma/enums";
 import {
   announcementSchema,
   genreSchema,
   roleSchema,
+  settingsSchema,
   statusSchema,
+  termSchema,
   tagSchema,
 } from "@/lib/validators/admin";
 import tr from "@/messages/tr.json";
@@ -330,5 +336,95 @@ export function EndAnnouncementButton({ id }: { id: string }) {
     >
       {t.announcements.end}
     </Button>
+  );
+}
+
+export function TermForm() {
+  const form = useRef<HTMLFormElement>(null);
+  const f = t.filter;
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
+    termSchema,
+    addTermAction,
+    () => {
+      form.current?.reset();
+      toast.success(f.added);
+    },
+  );
+  return (
+    <form
+      ref={form}
+      onSubmit={onSubmit}
+      noValidate
+      className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
+    >
+      <FormField
+        name="term"
+        label={f.term}
+        autoComplete="off"
+        error={errors.term}
+      />
+      <SelectField
+        name="action"
+        label={f.action}
+        defaultValue={FilterAction.BLOCK}
+        error={errors.action}
+      >
+        {Object.values(FilterAction).map((value) => (
+          <option key={value} value={value}>
+            {f.actions[value]}
+          </option>
+        ))}
+      </SelectField>
+      <Button type="submit" disabled={disabled}>
+        {pending ? tr.auth.working : f.add}
+      </Button>
+      <div className="sm:col-span-3">
+        <FormError message={formError} />
+      </div>
+    </form>
+  );
+}
+
+export function RemoveTermButton({ id, term }: { id: string; term: string }) {
+  const { disabled, run } = useAction();
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      disabled={disabled}
+      onClick={() =>
+        run(
+          () => removeTermAction(id),
+          () => toast(t.filter.removed),
+        )
+      }
+    >
+      {t.filter.remove.replace("{term}", () => term)}
+    </Button>
+  );
+}
+
+export function SettingsForm({
+  firstChapterReview,
+}: {
+  firstChapterReview: boolean;
+}) {
+  const { formError, pending, disabled, onSubmit } = useForm(
+    settingsSchema,
+    saveSettingsAction,
+    () => toast.success(t.settings.saved),
+  );
+  return (
+    <form onSubmit={onSubmit} noValidate className="grid gap-4">
+      <CheckboxField
+        name="firstChapterReview"
+        label={t.settings.firstChapterReview}
+        defaultChecked={firstChapterReview}
+      />
+      <FormError message={formError} />
+      <Button type="submit" disabled={disabled} className="justify-self-start">
+        {pending ? tr.auth.working : t.settings.save}
+      </Button>
+    </form>
   );
 }

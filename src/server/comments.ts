@@ -1,5 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
-import { UserStatus } from "@/generated/prisma/enums";
+import { UserStatus, ReportTarget } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format-date";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
@@ -9,7 +9,8 @@ import {
   type CommentInput,
   type CommentTarget,
 } from "@/lib/validators/comment";
-import { isMuted } from "@/server/moderation-rules";
+import { BLOCKED, checkTexts, flagForReview } from "@/server/content-filter";
+import { hasLink, isMuted, isNewAccount } from "@/server/moderation-rules";
 import { notifyReply } from "@/server/notifications";
 import { visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
@@ -24,6 +25,7 @@ const DAY = 24 * 60 * 60;
 
 type Reader = Pick<CurrentUser, "id" | "adultConfirmedAt"> & {
   mutedUntil?: Date | null;
+  createdAt?: Date;
 };
 
 const NOT_FOUND = failure(404, "NOT_FOUND");
@@ -254,13 +256,26 @@ export function countComments({
 
 // ---------------------------------------------------------------- yazma
 
-async function isTooFast(userId: string): Promise<boolean> {
-  const minute = { window: 60, max: 6 };
-  const day = { window: DAY, max: 200 };
+async function isTooFast(user: Reader): Promise<boolean> {
+  const isNew = isNewAccount(user);
+  const minute = { window: 60, max: isNew ? 2 : 6 };
+  const day = { window: DAY, max: isNew ? 30 : 200 };
   return (
-    !(await consumeRateLimit(`comment:${userId}`, minute)).allowed ||
-    !(await consumeRateLimit(`comment-day:${userId}`, day)).allowed
+    !(await consumeRateLimit(`comment:${user.id}`, minute)).allowed ||
+    !(await consumeRateLimit(`comment-day:${user.id}`, day)).allowed
   );
+}
+
+/** Kurala uymayan ve yeni hesabın bağlantılı metni kaydedilmez. */
+async function screen(
+  user: Reader,
+  body: string,
+): Promise<ActionResult | "REVIEW" | null> {
+  if (isNewAccount(user) && hasLink(body)) {
+    return failure(400, "NEW_ACCOUNT_LINKS");
+  }
+  const found = await checkTexts([body]);
+  return found === "BLOCK" ? BLOCKED : found;
 }
 
 /** Yer istemciden alınmaz: yanıtın eseri ve bölümü ana yorumdan gelir. */
@@ -328,14 +343,16 @@ export async function addComment(
 ): Promise<ActionResult> {
   if (!user.username) return failure(409, "USERNAME_REQUIRED");
   if (isMuted(user)) return failure(403, "MUTED");
-  if (await isTooFast(user.id)) return failure(429);
+  if (await isTooFast(user)) return failure(429);
+  const screened = await screen(user, body);
+  if (typeof screened === "object" && screened) return screened;
   const place = await findPlace(user, target);
   if (!place) return NOT_FOUND;
   if (await isRepeated(user.id, body)) {
     return failure(409, "COMMENT_REPEATED");
   }
   const { parentUserId, ...data } = place;
-  await db.$transaction(async (tx) => {
+  const created = await db.$transaction(async (tx) => {
     const { id } = await tx.comment.create({
       data: { ...data, userId: user.id, body, isSpoiler },
       select: { id: true },
@@ -348,7 +365,17 @@ export async function addComment(
         workId: data.workId,
       });
     }
+    return id;
   });
+  if (screened === "REVIEW") {
+    await flagForReview({
+      type: ReportTarget.COMMENT,
+      id: created,
+      ownerId: user.id,
+      snapshot: body,
+      path: "",
+    });
+  }
   return success;
 }
 
@@ -358,12 +385,24 @@ export async function editComment(
   { body, isSpoiler }: CommentInput,
 ): Promise<ActionResult> {
   if (isMuted(user)) return failure(403, "MUTED");
-  if (await isTooFast(user.id)) return failure(429);
+  if (await isTooFast(user)) return failure(429);
+  const screened = await screen(user, body);
+  if (typeof screened === "object" && screened) return screened;
   const { count } = await db.comment.updateMany({
     where: { id, userId: user.id, ...reachable(user) },
     data: { body, isSpoiler, editedAt: new Date() },
   });
-  return count ? success : NOT_FOUND;
+  if (!count) return NOT_FOUND;
+  if (screened === "REVIEW") {
+    await flagForReview({
+      type: ReportTarget.COMMENT,
+      id,
+      ownerId: user.id,
+      snapshot: body,
+      path: "",
+    });
+  }
+  return success;
 }
 
 /** Yanıtı olmayan yorumun satırını siler. Yanıtı varsa false döner. */

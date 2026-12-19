@@ -6,9 +6,13 @@ import {
   announcementSchema,
   genreSchema,
   roleSchema,
+  settingsSchema,
   statusSchema,
   tagSchema,
+  termSchema,
 } from "@/lib/validators/admin";
+import { addTerm, removeTerm } from "@/server/content-filter";
+import { saveSettings } from "@/server/settings";
 import {
   createAnnouncement,
   createGenre,
@@ -131,4 +135,31 @@ export async function endAnnouncementAction(
   const id = uuid.safeParse(announcementId);
   if (!id.success) return INVALID;
   return done(await endAnnouncement(admin, id.data), "/admin/duyurular");
+}
+
+export async function addTermAction(input: unknown): Promise<ActionResult> {
+  const admin = await requireStaff("/admin/icerik");
+  const values = termSchema.safeParse(input);
+  if (!values.success) return INVALID;
+  return done(
+    await addTerm(admin.id, values.data.term, values.data.action),
+    "/admin/icerik",
+  );
+}
+
+export async function removeTermAction(termId: unknown): Promise<ActionResult> {
+  const admin = await requireStaff("/admin/icerik");
+  const id = uuid.safeParse(termId);
+  if (!id.success) return INVALID;
+  return done(await removeTerm(admin.id, id.data), "/admin/icerik");
+}
+
+export async function saveSettingsAction(
+  input: unknown,
+): Promise<ActionResult> {
+  const admin = await requireStaff("/admin/icerik");
+  const values = settingsSchema.safeParse(input);
+  if (!values.success) return INVALID;
+  await saveSettings(admin.id, values.data);
+  return done({ error: null }, "/admin/icerik");
 }

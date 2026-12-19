@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
-import { Role } from "@/generated/prisma/enums";
+import { ReportTarget, Role } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { COVER_SIZE } from "@/lib/images";
 import { log } from "@/lib/log";
@@ -8,6 +8,7 @@ import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { slugify } from "@/lib/slug";
 import type { WorkInput } from "@/lib/validators/work";
 import { discardImage, storeImage } from "@/server/images";
+import { BLOCKED, checkTexts, flagForReview } from "@/server/content-filter";
 import { refreshListings } from "@/server/listings";
 import { failure, success, type ActionResult } from "@/server/result";
 
@@ -118,11 +119,25 @@ async function withFreshSlug<T>(
   }
 }
 
+const screenWork = (input: WorkInput) =>
+  checkTexts([input.title, input.synopsis, ...input.tags]);
+
+const flagWork = (ownerId: string, id: string, input: WorkInput) =>
+  flagForReview({
+    type: ReportTarget.WORK,
+    id,
+    ownerId,
+    snapshot: `${input.title}\n\n${input.synopsis}\n\n${input.tags.join(", ")}`,
+    path: "",
+  });
+
 export async function createWork(
   user: { id: string; username: string | null },
   input: WorkInput,
 ): Promise<ActionResult & { workId?: string }> {
   if (!user.username) return failure(409, "USERNAME_REQUIRED");
+  const screened = await screenWork(input);
+  if (screened === "BLOCK") return BLOCKED;
   const limit = { window: 24 * 60 * 60, max: 20 };
   if (!(await consumeRateLimit(`work:${user.id}`, limit)).allowed) {
     return failure(429);
@@ -149,6 +164,7 @@ export async function createWork(
         });
       }),
     );
+    if (screened === "REVIEW") await flagWork(user.id, work.id, input);
     return { error: null, workId: work.id };
   } catch (error) {
     // Listede olmayan tür.
@@ -167,6 +183,8 @@ export async function updateWork(
     select: { title: true, slug: true, publishedAt: true },
   });
   if (!current) return NOT_FOUND;
+  const screened = await screenWork(input);
+  if (screened === "BLOCK") return BLOCKED;
 
   const tags = await connectTags(input.tags);
   const write = (slug: string) =>
@@ -182,6 +200,7 @@ export async function updateWork(
   try {
     await (keepSlug ? write(current.slug) : withFreshSlug(input.title, write));
     await refreshListings([workId]);
+    if (screened === "REVIEW") await flagWork(userId, workId, input);
     return success;
   } catch (error) {
     if (isCode(error, "P2003")) return failure(400, "INVALID_INPUT");

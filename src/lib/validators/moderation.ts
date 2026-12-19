@@ -16,8 +16,13 @@ export const targetSchema = z.object({
 
 export type Target = z.output<typeof targetSchema>;
 
+/** Okurun seçebileceği nedenler: "FILTER" yalnızca sistemindir. */
+const REPORT_REASONS = Object.values(ReportReason).filter(
+  (reason) => reason !== ReportReason.FILTER,
+) as [Exclude<ReportReason, "FILTER">, ...Exclude<ReportReason, "FILTER">[]];
+
 export const reportSchema = z.object({
-  reason: z.enum(ReportReason, tr.report.validation.reason),
+  reason: z.enum(REPORT_REASONS, tr.report.validation.reason),
   details: publicText(1000, tr.report.validation.details),
 });
 
@@ -64,3 +69,14 @@ export const appealDecisionSchema = z.object({
 });
 
 export type AppealDecisionInput = z.output<typeof appealDecisionSchema>;
+
+/** Onay bekleyen bölüm: onayda açıklama isteğe bağlı, retde zorunlu. */
+export const chapterReviewSchema = z
+  .object({
+    decision: z.enum(["approve", "decline"], v.decision),
+    note: publicText(2000, v.note),
+  })
+  .refine((value) => value.decision === "approve" || !isBlank(value.note), {
+    path: ["note"],
+    error: v.note,
+  });

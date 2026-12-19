@@ -29,6 +29,7 @@ export const getCurrentUser = cache(async () => {
       adultRejectedAt: true,
       mutedUntil: true,
       twoFactorEnabled: true,
+      createdAt: true,
     },
   });
   return user && { ...user, sessionId: session.session.id };

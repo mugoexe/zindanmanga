@@ -93,7 +93,8 @@ export default async function CasePage({
                   {tr.report.reasons[item.reason]}
                 </Badge>
                 <span className="text-muted-foreground">
-                  {t.case.by.replace("{name}", item.reporter.name)}, {item.date}
+                  {t.case.by.replace("{name}", item.reporter?.name ?? t.system)}
+                  , {item.date}
                 </span>
               </div>
               {item.details && (
