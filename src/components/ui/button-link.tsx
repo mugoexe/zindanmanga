@@ -1,7 +1,7 @@
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 // Düğme görünümlü bağlantı. buttonVariants doğrudan kullanılırsa
 // çakışan sınıflar birleşmez (örneğin çerçeve rengi kaybolur).

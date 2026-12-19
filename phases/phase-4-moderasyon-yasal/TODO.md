@@ -23,9 +23,9 @@
 - [x] Reşit olmayan kişi içeren cinsel içeriğe karşı kurallar ve anında kaldırma akışı
 
 ## Blok D: Telif akışı
-- [ ] Telif bildirim formu (`CopyrightClaim`), kanıt alanı
-- [ ] Hızlı kaldırma ve yazara bildirim akışı
-- [ ] Tekrarlayan ihlalde hesap kapatma politikası
+- [x] Telif bildirim formu (`CopyrightClaim`), kanıt alanı
+- [x] Hızlı kaldırma ve yazara bildirim akışı
+- [x] Tekrarlayan ihlalde hesap kapatma politikası
 
 ## Blok E: Yasal sayfalar ve KVKK
 - [ ] Aydınlatma metni, gizlilik politikası, çerez bildirimi ve bandı

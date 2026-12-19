@@ -141,7 +141,14 @@ export function AppealDecisionForm({ appealId }: { appealId: string }) {
   );
 }
 
-export function AppealForm({ actionId }: { actionId: string }) {
+export function AppealForm({
+  actionId,
+  isCounter = false,
+}: {
+  actionId: string;
+  /** Telif kaldırmasına itiraz: karşı bildirim. */
+  isCounter?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const d = tr.decisions;
   const { errors, formError, pending, disabled, onSubmit } = useForm(
@@ -152,7 +159,7 @@ export function AppealForm({ actionId }: { actionId: string }) {
   if (!open) {
     return (
       <Button variant="outline" onClick={() => setOpen(true)}>
-        {d.appeal}
+        {isCounter ? d.counter : d.appeal}
       </Button>
     );
   }
@@ -160,8 +167,8 @@ export function AppealForm({ actionId }: { actionId: string }) {
     <form onSubmit={onSubmit} noValidate className="grid gap-4">
       <TextareaField
         name="text"
-        label={d.appealLabel}
-        hint={d.appealHint}
+        label={isCounter ? d.counterLabel : d.appealLabel}
+        hint={isCounter ? d.counterHint : d.appealHint}
         error={errors.text}
         rows={4}
         autoFocus

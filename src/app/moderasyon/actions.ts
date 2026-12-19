@@ -12,6 +12,8 @@ import {
   targetSchema,
 } from "@/lib/validators/moderation";
 import { reviewChapter } from "@/server/chapters";
+import { claimDecisionSchema } from "@/lib/validators/copyright";
+import { decideClaim } from "@/server/copyright";
 import { requireStaff, requireUser } from "@/server/guards";
 import { appeal, decide, decideAppeal, report } from "@/server/moderation";
 import tr from "@/messages/tr.json";
@@ -87,5 +89,23 @@ export async function reviewChapterAction(
     note || tr.moderation.review.approved,
   );
   revalidatePath("/moderasyon/onay");
+  return result;
+}
+
+export async function decideClaimAction(
+  claimId: unknown,
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await requireStaff("/moderasyon/telif", Role.MODERATOR);
+  const id = z.uuid().safeParse(claimId);
+  const values = claimDecisionSchema.safeParse(input);
+  if (!id.success || !values.success) return INVALID;
+  const result = await decideClaim(
+    user,
+    id.data,
+    values.data.decision === "remove",
+    values.data.note,
+  );
+  revalidatePath("/moderasyon/telif");
   return result;
 }

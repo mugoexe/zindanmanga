@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 4. Sıradaki blok: D (telif akışı). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
+Aktif faz: 4. Sıradaki blok: E (yasal sayfalar ve KVKK). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -26,8 +26,10 @@ Aktif faz: 4. Sıradaki blok: D (telif akışı). Faz 3 Blok F (isteğe bağlı)
 - Faz 4 Blok A: şikâyet (eser, bölüm, yorum, inceleme, kullanıcı), moderatör kuyruğu, kaldırma, uyarı, susturma, hesap kapatma, itiraz, değiştirilemez karar kaydı. Faz 3 sorgu sayısı denetimi.
 - Faz 4 Blok B: iki aşamalı giriş (ekip için zorunlu), isteğe bağlı IP kısıtı, yönetim paneli (özet, kullanıcı ve rol, tür, etiket, editör seçimi, duyuru), değiştirilemez yönetim kaydı.
 - Faz 4 Blok C: yasaklı ifade filtresi (engelle veya moderatöre gönder), yeni hesap sınırları, ilk bölüm onayı (ayarlanabilir), çocuk istismarı şikâyetinde anında gizleme, içerik kuralları sayfası (/kurallar).
+- Faz 4 Blok D: telif bildirimi (/telif, giriş gerekmez, IP ve e-posta sınırı), moderatör telif sekmesi, tek adımda kaldırma (yazara bildirim, bildirene e-posta), karşı bildirim (itirazla geri getirme, bildirene e-posta), 3 kesinleşmiş ihlalde hesap kapatma önerisi.
 
 ## Alınan kararlar
+- `Button` tarayıcı kodu yüklenmeden `onClick` alan düğmeleri kapalı tutar (yutulan tıklamalar). Stiller `button-variants.ts` içinde, sunucu bileşenleri oradan alır.
 - Yasaklı ifadeler (src/lib/content-filter.ts, src/server/content-filter.ts) sadeleştirilmiş hâlleriyle saklanır; Türkçe harf, boşluk, rakam ve yinelenen harf oyunları yakalanır, 4 harften kısalar yalnızca tam kelime aranır. Liste süreçlerde Redis sürüm numarasıyla eşitlenir. Filtrenin işaretlediği içerik `FILTER` nedenli, şikâyetçisiz bir şikâyet olarak kuyruğa düşer.
 - Yeni hesap (ilk 3 gün): bağlantı paylaşamaz, dakikada 2 ve günde 30 yorum.
 - İlk bölüm onayı `SiteSetting.firstChapterReview` ile açılır (varsayılan kapalı, yayından önce açılmalı). Açıkken hiç bölümü yayımlanmamış ekip dışı yazarın bölümü `PENDING_REVIEW` olur, zamanlama beklemez; onayda hemen yayımlanır.
@@ -112,6 +114,7 @@ Aktif faz: 4. Sıradaki blok: D (telif akışı). Faz 3 Blok F (isteğe bağlı)
 - Bölüm adresi /oku/[eser adresi]/[bölüm kimliği].
 
 ## Açık sorunlar
+- Telif: karşı bildirimde hak sahibine yazarın açıklaması iletilmiyor, yalnızca sonuç gidiyor. Hukukçu görüşüyle süre (ör. 10 gün bekleme) eklenebilir.
 - Yorum ve inceleme şikâyeti, moderatör silmesi yok (Faz 4). Site herkese açılmadan önce zorunlu.
 - Stüdyo ve yazar sayfasındaki bölüm sayısı `_count` ile hesaplanıyor, çok büyük veride yavaşlayabilir (keşfet hazır değeri kullanıyor).
 - Geliştirmede girişten sonra ara sıra “unstable value new Date()” uyarısı çıkıyor (site başlığındaki oturum okuması, 404 sayfası üzerinden). Testlerde bozulan bir şey görülmedi.

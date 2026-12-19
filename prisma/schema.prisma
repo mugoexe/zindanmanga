@@ -75,6 +75,8 @@ model User {
   auditLogs            AuditLog[]
   announcements        Announcement[]
   blockedTerms         BlockedTerm[]
+  copyrightClaims      CopyrightClaim[]      @relation("Claimant")
+  copyrightDecided     CopyrightClaim[]      @relation("ClaimDecider")
 }
 
 model Profile {
@@ -635,6 +637,8 @@ enum ModerationKind {
   AUTO_HIDDEN
   CHAPTER_APPROVED
   CHAPTER_DECLINED
+  // Telif bildirimi üzerine kaldırma. Karşı bildirim itiraz yoluyla yapılır.
+  COPYRIGHT_REMOVED
 }
 
 /// Moderasyon kararlarının kaydı. Veritabanı değiştirilmesine ve silinmesine
@@ -656,12 +660,13 @@ model ModerationAction {
   appealedId  String?        @db.Uuid
   createdAt   DateTime       @default(now()) @db.Timestamptz(3)
 
-  moderator     User?              @relation("Moderator", fields: [moderatorId], references: [id], onDelete: Restrict)
-  user          User?              @relation("ModeratedUser", fields: [userId], references: [id], onDelete: Restrict)
-  appealed      ModerationAction?  @relation("AppealDecision", fields: [appealedId], references: [id], onDelete: Restrict)
-  decisions     ModerationAction[] @relation("AppealDecision")
-  appeal        Appeal?
-  notifications Notification[]
+  moderator      User?              @relation("Moderator", fields: [moderatorId], references: [id], onDelete: Restrict)
+  user           User?              @relation("ModeratedUser", fields: [userId], references: [id], onDelete: Restrict)
+  appealed       ModerationAction?  @relation("AppealDecision", fields: [appealedId], references: [id], onDelete: Restrict)
+  decisions      ModerationAction[] @relation("AppealDecision")
+  appeal         Appeal?
+  notifications  Notification[]
+  copyrightClaim CopyrightClaim?
 
   @@index([userId, createdAt])
   @@index([targetType, targetId])
@@ -771,4 +776,46 @@ model SiteSetting {
   key       String   @id @db.VarChar(50)
   value     Json
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+enum CopyrightStatus {
+  OPEN
+  REMOVED
+  REJECTED
+  // Karşı bildirim kabul edildi, içerik geri geldi.
+  RESTORED
+}
+
+/// Telif bildirimi. Hak sahibi üye olmak zorunda değildir.
+model CopyrightClaim {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  // Yalnızca eser veya bölüm.
+  targetType     ReportTarget
+  targetId       String          @db.Uuid
+  ownerId        String          @db.Uuid
+  url            String          @db.VarChar(500)
+  claimantName   String          @db.VarChar(100)
+  claimantEmail  String          @db.VarChar(200)
+  claimantUserId String?         @db.Uuid
+  // Asıl eserin nerede yayımlandığı.
+  original       String          @db.VarChar(1000)
+  evidence       String          @db.VarChar(4000)
+  // Bildirim anındaki içerik.
+  snapshot       String          @db.VarChar(4000)
+  status         CopyrightStatus @default(OPEN)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  decidedAt      DateTime?       @db.Timestamptz(3)
+  decidedById    String?         @db.Uuid
+  // Kaldırma kararı. Karşı bildirim bu karara itirazdır.
+  actionId       String?         @unique @db.Uuid
+
+  claimant  User?             @relation("Claimant", fields: [claimantUserId], references: [id], onDelete: SetNull)
+  decidedBy User?             @relation("ClaimDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  action    ModerationAction? @relation(fields: [actionId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([ownerId])
+  @@index([claimantUserId])
+  @@index([decidedById])
 }

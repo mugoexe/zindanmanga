@@ -180,12 +180,19 @@ export default async function WorkPage(props: Props) {
                 .join(", ")}
             </p>
           )}
-          <ReportControl
-            target={{ type: "WORK", id: work.id }}
-            ownerId={author.id}
-            path={`/eser/${work.slug}`}
-            className="mt-6 -ml-2.5"
-          />
+          <p className="mt-6 -ml-2.5 flex flex-wrap items-center gap-x-2">
+            <ReportControl
+              target={{ type: "WORK", id: work.id }}
+              ownerId={author.id}
+              path={`/eser/${work.slug}`}
+            />
+            <Link
+              href={`/telif?adres=${encodeURIComponent(`/eser/${work.slug}`)}`}
+              className="rounded-sm px-2.5 text-[0.8rem] text-muted-foreground underline-offset-4 hover:underline"
+            >
+              {tr.copyright.pageLink}
+            </Link>
+          </p>
           {work.tags.length > 0 && (
             <ul aria-label={t.tags} className="mt-6 flex flex-wrap gap-2">
               {work.tags.map(({ slug, name }) => (

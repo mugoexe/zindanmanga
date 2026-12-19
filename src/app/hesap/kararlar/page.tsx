@@ -41,7 +41,12 @@ export default async function DecisionsPage() {
                     {t.status[item.appeal]}
                   </p>
                 ) : (
-                  item.canAppeal && <AppealForm actionId={item.id} />
+                  item.canAppeal && (
+                    <AppealForm
+                      actionId={item.id}
+                      isCounter={item.kind === "COPYRIGHT_REMOVED"}
+                    />
+                  )
                 )}
               </div>
             </li>
