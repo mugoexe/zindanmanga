@@ -16,7 +16,11 @@
     "toggleTheme": "Açık veya koyu temaya geç",
     "company": "Bir Shvazar projesi",
     "rules": "İçerik kuralları",
-    "copyright": "Telif bildirimi"
+    "copyright": "Telif bildirimi",
+    "privacy": "Gizlilik",
+    "notice": "Aydınlatma metni",
+    "terms": "Kullanım şartları",
+    "cookies": "Çerezler"
   },
   "nav": {
     "explore": "Keşfet",
@@ -109,7 +113,11 @@
       "hasAccount": "Zaten hesabın var mı?",
       "captchaWaiting": "Robot olmadığın doğrulanıyor…",
       "doneTitle": "E-postanı kontrol et",
-      "doneText": "{email} adresine bir bağlantı gönderdik. Hesabını açmak için bağlantıya tıkla. Gelmediyse istenmeyen klasörüne bak."
+      "doneText": "{email} adresine bir bağlantı gönderdik. Hesabını açmak için bağlantıya tıkla. Gelmediyse istenmeyen klasörüne bak.",
+      "consent": "Hesap oluşturarak {terms} ve {rules} kabul etmiş, {notice} okumuş olursun.",
+      "consentTerms": "Kullanım şartlarını",
+      "consentRules": "İçerik kurallarını",
+      "consentNotice": "Aydınlatma metnini"
     },
     "forgotPage": {
       "title": "Şifreni sıfırla",
@@ -173,7 +181,8 @@
       "alreadyExists": "Bu ad zaten kullanılıyor.",
       "tagSlugChanged": "Etiketin yalnızca yazılışı düzeltilebilir, başka bir etikete dönüştürülemez.",
       "blockedTerms": "Metinde içerik kurallarımıza uymayan bir ifade var. Düzeltip tekrar dene.",
-      "newAccountLinks": "Yeni hesaplar ilk 3 gün bağlantı paylaşamaz."
+      "newAccountLinks": "Yeni hesaplar ilk 3 gün bağlantı paylaşamaz.",
+      "passwordNotSet": "Google ile giriş yaptığın için önce bir şifre belirlemelisin."
     }
   },
   "mail": {
@@ -263,7 +272,25 @@
       "link": "Her satır https:// ile başlayan geçerli bir adres olmalı.",
       "linkCount": "En fazla 5 bağlantı ekleyebilirsin."
     },
-    "moderation": "Moderasyon"
+    "moderation": "Moderasyon",
+    "dataTab": "Verilerim",
+    "data": {
+      "deletedName": "Silinmiş kullanıcı",
+      "exportTitle": "Verilerini indir",
+      "exportLead": "Profilin, eserlerin ve bölümlerin, yorumların, puanların, kütüphanen, takiplerin ve ayarların tek bir JSON dosyasında. Günde en fazla 5 kez indirebilirsin.",
+      "export": "Verilerimi indir",
+      "deleteTitle": "Hesabını sil",
+      "deleteLead": "Hesabın hemen kapanır, profilin ve eserlerin görünmez olur. 30 gün içinde yeniden giriş yaparsan hesabın geri açılır. Bu süre dolunca eserlerin, bölümlerin, yorumların, puanların ve kişisel bilgilerin kalıcı olarak silinir; geri alınamaz.",
+      "deleteNoPassword": "Google ile giriş yaptığın için önce bir şifre belirlemelisin.",
+      "password": "Şifren",
+      "confirm": "Hesabımın ve bütün içeriğimin 30 gün sonra kalıcı olarak silineceğini anlıyorum.",
+      "delete": "Hesabımı sil",
+      "deleted": "Hesabın kapatıldı. 30 gün içinde giriş yaparsan geri açılır.",
+      "validation": {
+        "password": "Şifreni yaz.",
+        "confirm": "Silmeyi onaylamalısın."
+      }
+    }
   },
   "profile": {
     "joined": "{date} tarihinde katıldı",
@@ -1165,5 +1192,193 @@
       "done": "Karar uygulandı",
       "back": "Telif bildirimleri"
     }
+  },
+  "legal": {
+    "nav": "Yasal metinler",
+    "draft": "Bu metin taslaktır; yayından önce hukukçu tarafından gözden geçirilecektir.",
+    "updated": "Son güncelleme: 19 Aralık 2026",
+    "contact": "Sorular ve başvurular için: [başvuru e-posta adresi yayından önce eklenecek]",
+    "pages": {
+      "aydinlatma": {
+        "title": "Kişisel verilerin işlenmesine ilişkin aydınlatma metni",
+        "lead": "6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca Zindan (veri sorumlusu: [işletme unvanı, adresi ve MERSİS numarası yayından önce eklenecek]), kişisel verilerini aşağıda açıklanan şekilde işler.",
+        "sections": [
+          {
+            "title": "Hangi verileri işliyoruz?",
+            "items": [
+              "Hesap bilgileri: ad, kullanıcı adı, e-posta adresi, şifrenin geri çözülemeyen özeti, profil fotoğrafı, kısa tanıtım ve bağlantılar.",
+              "Yaş bilgisi: +18 içeriğe erişim için verdiğin yaş beyanı ve tarihi. Doğum tarihi saklanmaz.",
+              "İçerik: yazdığın eserler, bölümler, yorumlar, puanlar ve incelemeler.",
+              "Kullanım bilgileri: kütüphane, okuma ilerlemesi, takipler, bildirim ayarları.",
+              "Güvenlik kayıtları: oturumların tarayıcı bilgisi ve IP adresi, iki aşamalı giriş durumu, hata kayıtları.",
+              "Şikâyet, itiraz ve telif bildirimlerinde verdiğin bilgiler."
+            ]
+          },
+          {
+            "title": "Hangi amaçla ve hangi hukuki sebeple?",
+            "items": [
+              "Hesabını açmak ve hizmeti sunmak: sözleşmenin kurulması ve ifası (KVKK m.5/2-c).",
+              "Reşit olmayanları +18 içerikten korumak, kötüye kullanımı ve dolandırıcılığı önlemek, güvenliği sağlamak: hukuki yükümlülük ve meşru menfaat (m.5/2-ç, f).",
+              "Şikâyet, telif ve moderasyon süreçlerini yürütmek, yasal taleplere yanıt vermek: hukuki yükümlülük ve bir hakkın tesisi, kullanılması veya korunması (m.5/2-ç, e).",
+              "Bildirim ve özet e-postaları göndermek: sözleşmenin ifası; özet e-postalarını ayarlardan kapatabilirsin."
+            ]
+          },
+          {
+            "title": "Verileri kimlere aktarıyoruz?",
+            "items": [
+              "Barındırma, veritabanı ve dosya depolama hizmeti aldığımız sağlayıcılar.",
+              "E-posta gönderim sağlayıcısı (doğrulama, şifre sıfırlama ve bildirim e-postaları).",
+              "Bot korumasında Cloudflare Turnstile, hata takibinde Sentry. Bu sağlayıcıların bir kısmı yurt dışındadır; yurt dışına aktarım KVKK m.9 kapsamında yapılır.",
+              "Yetkili kamu kurum ve kuruluşları, yalnızca kanuni talep olduğunda."
+            ]
+          },
+          {
+            "title": "Toplama yöntemi",
+            "items": [
+              "Veriler, formlar ve site kullanımı sırasında elektronik ortamda, doğrudan senden toplanır. Google ile girişte Google yalnızca adını ve e-posta adresini iletir."
+            ]
+          },
+          {
+            "title": "Hakların (KVKK m.11)",
+            "items": [
+              "Verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, amaca uygun kullanılıp kullanılmadığını öğrenme.",
+              "Aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, şartlar oluştuğunda silinmesini isteme.",
+              "Otomatik sistemlerle analiz sonucu aleyhine bir sonuca itiraz etme, kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme.",
+              "Verilerinin bir kopyasını hesap ayarlarındaki Verilerim sayfasından indirebilir, hesabını aynı sayfadan silebilirsin. Hesap silinince 30 gün içinde geri açılabilir, sonra kalıcı silinir."
+            ]
+          }
+        ]
+      },
+      "gizlilik": {
+        "title": "Gizlilik politikası",
+        "lead": "Zindan, okurların ve yazarların verilerini yalnızca hizmeti sunmak için gereken ölçüde işler. Verilerini satmayız, reklam amacıyla kimseyle paylaşmayız.",
+        "sections": [
+          {
+            "title": "Temel ilkeler",
+            "items": [
+              "Gereğinden fazla veri istemeyiz: doğum tarihi, telefon numarası veya adres sormayız.",
+              "Şifreler geri çözülemeyecek şekilde (argon2) saklanır. Kart bilgisi hiçbir zaman sunucularımıza gelmez.",
+              "Profilinde yalnızca senin herkese açık olarak girdiğin bilgiler görünür. E-posta adresin başka kullanıcılara gösterilmez.",
+              "Personel yalnızca görevi için gereken verilere erişir; moderasyon ve yönetim işlemleri silinemez kayıtlarla izlenir."
+            ]
+          },
+          {
+            "title": "Güvenlik",
+            "items": [
+              "Bağlantılar şifrelidir (HTTPS). Oturumlar hesap ayarlarından görülüp kapatılabilir; iki aşamalı giriş açılabilir.",
+              "Bir veri ihlali olursa KVKK’nın öngördüğü sürede Kurul’a ve etkilenen kişilere bildirim yapılır."
+            ]
+          },
+          {
+            "title": "Çocuklar",
+            "items": [
+              "+18 içerik, yetişkin olduğunu beyan etmeyen kullanıcılara ve misafirlere gösterilmez. Reşit olmayanları içeren cinsel içerik hiçbir koşulda yayımlanamaz."
+            ]
+          },
+          {
+            "title": "Değişiklikler",
+            "items": [
+              "Bu politika değiştiğinde güncelleme tarihi yenilenir; önemli değişiklikler site içinde duyurulur."
+            ]
+          }
+        ]
+      },
+      "kullanim-sartlari": {
+        "title": "Kullanım şartları",
+        "lead": "Zindan’ı kullanarak bu şartları ve İçerik kurallarını kabul etmiş olursun.",
+        "sections": [
+          {
+            "title": "Hesap",
+            "items": [
+              "Hesabının güvenliğinden sen sorumlusun; şifreni kimseyle paylaşma.",
+              "Bir kişi tek hesap kullanır. Yasaklanan bir hesabın yerine yenisini açmak yasaktır.",
+              "Hesabını istediğin zaman Verilerim sayfasından silebilirsin."
+            ]
+          },
+          {
+            "title": "İçeriğin",
+            "items": [
+              "Yayımladığın eserin hakları sende kalır. Zindan’a yalnızca eseri sitede yayımlamak, göstermek ve tanıtmak için, haklarını devretmeyen, ücretsiz bir kullanım izni verirsin. Eseri sildiğinde bu izin sona erer.",
+              "Yalnızca kendine ait veya yayımlama iznin olan içerik paylaşabilirsin. Telif hakkını ihlal eden içerik kaldırılır, tekrarında hesap kapatılır.",
+              "İçerik kurallarına aykırı içerik bildirimde bulunmadan kaldırılabilir; her karara itiraz edebilirsin."
+            ]
+          },
+          {
+            "title": "Yasak davranışlar",
+            "items": [
+              "Siteyi bozmaya, güvenlik önlemlerini aşmaya, otomatik araçlarla toplu veri çekmeye çalışmak.",
+              "Başkalarını taciz etmek, kimliğe bürünmek, yanıltıcı şikâyet veya telif bildirimi yapmak."
+            ]
+          },
+          {
+            "title": "Sorumluluk",
+            "items": [
+              "Zindan hizmeti olduğu gibi sunar; kesintisiz çalışacağını garanti etmez. Kullanıcıların yayımladığı içerikten öncelikle kullanıcının kendisi sorumludur.",
+              "Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir."
+            ]
+          }
+        ]
+      },
+      "cerezler": {
+        "title": "Çerez politikası",
+        "lead": "Zindan yalnızca sitenin çalışması için gereken çerezleri ve tarayıcı depolamasını kullanır. Reklam ve izleme çerezi kullanılmaz, bu yüzden onay istenmez.",
+        "sections": [
+          {
+            "title": "Kullandığımız çerezler",
+            "items": [
+              "Oturum çerezleri: giriş yaptığını hatırlar ve hesabını korur. Çıkış yapınca veya süresi dolunca silinir.",
+              "Güvenlik çerezleri: form saldırılarına ve bota karşı koruma (Cloudflare Turnstile yalnızca kayıt ve giriş sayfalarında yüklenir).",
+              "Okuyucu ayarı: yazı boyutu ve görünüm tercihin. Yalnızca okuma sayfalarına gönderilir."
+            ]
+          },
+          {
+            "title": "Tarayıcı depolaması",
+            "items": [
+              "Tema tercihi (açık veya koyu), çerez bildiriminin kapatıldığı bilgisi ve misafir okurken kaldığın yer tarayıcında saklanır; sunucuya gönderilmez."
+            ]
+          },
+          {
+            "title": "Nasıl silinir?",
+            "items": [
+              "Tarayıcı ayarlarından çerezleri ve site verilerini silebilirsin. Oturum çerezini silersen yeniden giriş yapman gerekir."
+            ]
+          }
+        ]
+      },
+      "saklama": {
+        "title": "Saklama ve imha politikası",
+        "lead": "Kişisel veriler, işlenme amacı için gereken süre boyunca saklanır; süre dolunca otomatik olarak silinir veya anonim hâle getirilir.",
+        "sections": [
+          {
+            "title": "Saklama süreleri",
+            "items": [
+              "Hesap verileri: hesap açık kaldığı sürece. Hesap silinince 30 günlük geri alma süresi sonunda kalıcı olarak silinir.",
+              "Eserler ve bölümler: yazar silene veya hesap kalıcı silinene dek.",
+              "Yorumlar, puanlar ve incelemeler: hesap kalıcı silinirken birlikte silinir.",
+              "Oturum kayıtları: süresi dolduktan sonra en geç 30 gün.",
+              "Bildirimler: 90 gün.",
+              "Kapanmış şikâyetlerin içerik kopyası: kapanıştan 1 yıl sonra silinir.",
+              "Sonuçlanmış telif bildirimlerinde bildirenin adı ve e-postası: karardan 2 yıl sonra silinir.",
+              "Moderasyon ve yönetim kararlarının kaydı: hukuki uyuşmazlıklarda delil olarak 10 yıl (TBK genel zamanaşımı); hesap silinse de kişi bilgisi olmadan saklanır.",
+              "Sunucu ve hata kayıtları: en fazla 90 gün."
+            ]
+          },
+          {
+            "title": "İmha yöntemi",
+            "items": [
+              "Silme, veritabanından kalıcı kaldırma; dosyalar için depolamadan silme şeklinde yapılır. Yedeklerdeki kopyalar yedek saklama süresi dolunca (en fazla 30 gün) silinir.",
+              "Anonimleştirmede kişiyi tanımlayan alanlar (ad, kullanıcı adı, e-posta, fotoğraf) kalıcı olarak değiştirilir.",
+              "Süreler, her gün çalışan otomatik bir işle uygulanır."
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "cookieNotice": {
+    "label": "Çerez bildirimi",
+    "text": "Zindan yalnızca çalışması için gereken çerezleri kullanır, reklam veya izleme çerezi yoktur.",
+    "link": "Çerez politikası",
+    "ok": "Anladım"
   }
 }

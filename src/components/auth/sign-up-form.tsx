@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { AuthLink } from "@/components/auth/auth-link";
@@ -80,6 +81,9 @@ export function SignUpForm({
           error={errors.password}
         />
         <Turnstile key={attempt} siteKey={siteKey} onToken={setToken} />
+        <p className="text-sm text-pretty text-muted-foreground">
+          <Consent />
+        </p>
         <FormError message={formError} />
         <Button type="submit" size="lg" disabled={disabled || !token}>
           {pending
@@ -91,4 +95,29 @@ export function SignUpForm({
       </form>
     </>
   );
+}
+
+const consentLinks = {
+  terms: { href: "/yasal/kullanim-sartlari", label: t.consentTerms },
+  rules: { href: "/kurallar", label: t.consentRules },
+  notice: { href: "/yasal/aydinlatma", label: t.consentNotice },
+} as const;
+
+/** Metindeki {terms} gibi yerlere bağlantı koyar, çeviride sıra değişebilir. */
+function Consent() {
+  return t.consent.split(/(\{\w+\})/).map((part) => {
+    const key = part.slice(1, -1);
+    if (!(key in consentLinks)) return part;
+    const { href, label } = consentLinks[key as keyof typeof consentLinks];
+    return (
+      <Link
+        key={key}
+        href={href}
+        target="_blank"
+        className="underline underline-offset-4"
+      >
+        {label}
+      </Link>
+    );
+  });
 }

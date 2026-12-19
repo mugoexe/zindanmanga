@@ -2,7 +2,12 @@
 
 import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
-import { profileSchema, usernameSchema } from "@/lib/validators/account";
+import {
+  deleteAccountSchema,
+  profileSchema,
+  usernameSchema,
+} from "@/lib/validators/account";
+import { closeAccount } from "@/server/account";
 import { removeAvatar, setAvatar } from "@/server/avatar";
 import { requireUser } from "@/server/guards";
 import { chooseUsername, updateProfile } from "@/server/profile";
@@ -82,4 +87,16 @@ export async function twoFactorEnabledAction(): Promise<ActionResult> {
   await recordAudit(user.id, "TWO_FACTOR_ENABLED", "USER", user.id);
   revalidatePath("/hesap/guvenlik");
   return success;
+}
+
+/** Hesabı siler (30 gün içinde girişle geri açılır). Oturum da kapanır. */
+export async function deleteAccountAction(
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await requireUser("/hesap/veriler");
+  const parsed = deleteAccountSchema.safeParse(input);
+  if (!parsed.success) return INVALID;
+  const result = await closeAccount(user.id, parsed.data.password);
+  if (!result.error) expireAuthor(user.id);
+  return result;
 }

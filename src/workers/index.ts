@@ -4,7 +4,9 @@ import { env } from "@/lib/env";
 import { log, routeConsoleToLog } from "@/lib/log";
 import { internalToken } from "@/lib/security/internal-token";
 import { redis } from "@/lib/redis";
+import { purgeClosedAccounts } from "@/server/account";
 import { publishDueChapters } from "@/server/chapters";
+import { applyRetention } from "@/server/retention";
 import { sendDigests } from "@/server/digest";
 import {
   announceChapters,
@@ -81,6 +83,16 @@ async function refreshListingsDue(): Promise<void> {
   if (count > 0) log.info("listing.refreshed", { count });
 }
 
+async function purgeAccountsDue(): Promise<void> {
+  const count = await purgeClosedAccounts(new Date());
+  if (count > 0) log.info("account.purged_batch", { count });
+}
+
+async function retentionDue(): Promise<void> {
+  const counts = await applyRetention(new Date());
+  log.info("retention.applied", counts);
+}
+
 const HALF_MINUTE = 30_000;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -93,6 +105,8 @@ const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
   "send-digests": { run: digestDue, every: HALF_MINUTE },
   "refresh-listings": { run: refreshListingsDue, every: HOUR },
   "clean-notifications": { run: cleanNotifications, every: DAY },
+  "purge-accounts": { run: purgeAccountsDue, every: HOUR },
+  retention: { run: retentionDue, every: DAY },
 };
 
 const queue = new Queue(QUEUE, { connection });

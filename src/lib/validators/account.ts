@@ -45,3 +45,12 @@ export const changePasswordSchema = z.object({
 export const closeAccountSchema = z.strictObject({
   password: z.string().min(1).max(PASSWORD_MAX),
 });
+
+/** Ekrandaki silme formu: şifre ve açık onay. */
+export const deleteAccountSchema = z.object({
+  password: z
+    .string(tr.account.data.validation.password)
+    .min(1, tr.account.data.validation.password)
+    .max(PASSWORD_MAX),
+  confirm: z.literal("on", tr.account.data.validation.confirm),
+});

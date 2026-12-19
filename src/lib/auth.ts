@@ -5,6 +5,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { captcha, twoFactor, username } from "better-auth/plugins";
 import { Role, UserStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { restoreAccount } from "@/server/account-restore";
 import { env } from "@/lib/env";
 import { log } from "@/lib/log";
 import { recordAudit } from "@/lib/audit";
@@ -215,9 +216,13 @@ export const auth = betterAuth({
         before: async (session) => {
           const user = await db.user.findUnique({
             where: { id: session.userId },
-            select: { status: true, deletedAt: true },
+            select: { status: true, deletedAt: true, purgedAt: true },
           });
-          if (user?.status !== UserStatus.ACTIVE || user.deletedAt) {
+          if (user?.status !== UserStatus.ACTIVE || user.purgedAt) {
+            throw new APIError("FORBIDDEN", { code: "ACCOUNT_UNAVAILABLE" });
+          }
+          // Silinen hesap bekleme süresinde girişle geri açılır.
+          if (user.deletedAt && !(await restoreAccount(session.userId))) {
             throw new APIError("FORBIDDEN", { code: "ACCOUNT_UNAVAILABLE" });
           }
         },
