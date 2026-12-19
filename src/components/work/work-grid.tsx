@@ -10,25 +10,37 @@ export function WorkGrid({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function WorkCard({
+/**
+ * Yatay kayan raf. Klavyede bağlantılar arasında gezince kendisi kayar.
+ * `relative`: kartlardaki gizli metinler (sr-only) sayfayı yana taşırmasın.
+ */
+export function WorkShelf({ children }: { children: React.ReactNode }) {
+  return (
+    <ul className="relative -mx-4 grid snap-x scroll-px-4 auto-cols-[9rem] grid-flow-col gap-x-5 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:scroll-px-6 sm:auto-cols-[11rem] sm:px-6">
+      {children}
+    </ul>
+  );
+}
+
+export function WorkTile({
   href,
   title,
   coverKey,
-  genre,
-  chapterCount,
+  label,
   children,
 }: {
   href: string;
   title: string;
   coverKey: string | null;
-  genre: string;
-  chapterCount: number;
+  /** Bağlantı eser sayfasından başka yere gidiyorsa adı. */
+  label?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <li className="min-w-0">
+    <li className="min-w-0 snap-start">
       <Link
         href={href}
+        aria-label={label}
         className="group block rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <WorkCover
@@ -40,10 +52,30 @@ export function WorkCard({
           {title}
         </span>
       </Link>
+      {children}
+    </li>
+  );
+}
+
+export function WorkCard({
+  genre,
+  chapterCount,
+  children,
+  ...tile
+}: {
+  href: string;
+  title: string;
+  coverKey: string | null;
+  genre: string;
+  chapterCount: number;
+  children?: React.ReactNode;
+}) {
+  return (
+    <WorkTile {...tile}>
       <p className="mt-1 text-sm text-muted-foreground">
         {genre}, {tr.work.chapterCount.replace("{count}", String(chapterCount))}
       </p>
       {children}
-    </li>
+    </WorkTile>
   );
 }

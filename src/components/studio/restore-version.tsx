@@ -14,11 +14,11 @@ export function RestoreVersion({
   versionId: string;
   editorPath: string;
 }) {
-  const { pending, run } = useAction();
+  const { pending, disabled, run } = useAction();
 
   return (
     <Button
-      disabled={pending}
+      disabled={disabled}
       onClick={() =>
         run(
           () => restoreVersionAction(chapterId, versionId),
