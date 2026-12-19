@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 export async function resetDatabase(): Promise<void> {
   // Karar kaydı silinemez (tetikleyici). Test veritabanında TRUNCATE ile boşalır.
   await db.$executeRawUnsafe(
-    'TRUNCATE "ModerationAction", "Appeal", "Report", "AuditLog", "Announcement", "BlockedTerm", "SiteSetting" CASCADE',
+    'TRUNCATE "ModerationAction", "Appeal", "Report", "AuditLog", "Announcement", "BlockedTerm", "SiteSetting", "CopyrightClaim" CASCADE',
   );
   await db.work.deleteMany();
   await db.tag.deleteMany();

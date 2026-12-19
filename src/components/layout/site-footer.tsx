@@ -13,6 +13,12 @@ export function SiteFooter() {
           >
             {tr.layout.rules}
           </Link>
+          <Link
+            href="/telif"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            {tr.layout.copyright}
+          </Link>
         </p>
         <a
           href="https://shvazar.com"

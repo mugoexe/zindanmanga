@@ -15,7 +15,8 @@
     "menu": "Menü",
     "toggleTheme": "Açık veya koyu temaya geç",
     "company": "Bir Shvazar projesi",
-    "rules": "İçerik kuralları"
+    "rules": "İçerik kuralları",
+    "copyright": "Telif bildirimi"
   },
   "nav": {
     "explore": "Keşfet",
@@ -197,6 +198,12 @@
       "replies": "- {count} yorum yanıtı",
       "followers": "- {count} yeni takipçi",
       "moderation": "- {count} moderasyon kararı"
+    },
+    "copyright": {
+      "subject": "Telif bildiriminiz hakkında ({id})",
+      "removed": "Merhaba {name},\n\n{id} numaralı telif bildiriminiz incelendi ve bildirdiğiniz içerik yayından kaldırıldı.\n\nModeratör açıklaması: {note}\n\nİçeriğin sahibi karşı bildirimde bulunursa ayrıca bilgilendirileceksiniz.\n\nZindan",
+      "rejected": "Merhaba {name},\n\n{id} numaralı telif bildiriminiz incelendi ancak içerik kaldırılmadı.\n\nModeratör açıklaması: {note}\n\nZindan",
+      "restored": "Merhaba {name},\n\n{id} numaralı telif bildiriminiz üzerine kaldırılan içerik için sahibi karşı bildirimde bulundu ve içerik yeniden yayımlandı.\n\nModeratör açıklaması: {note}\n\nHaklarınızı korumak için yasal yollara başvurabilirsiniz.\n\nZindan"
     }
   },
   "account": {
@@ -829,7 +836,8 @@
       "APPEAL_ACCEPTED": "İtirazın kabul edildi, karar geri alındı",
       "APPEAL_REJECTED": "İtirazın reddedildi",
       "CHAPTER_APPROVED": "Bölümün onaylandı ve yayımlandı",
-      "CHAPTER_DECLINED": "Bölümün onaylanmadı, açıklamayı oku"
+      "CHAPTER_DECLINED": "Bölümün onaylanmadı, açıklamayı oku",
+      "COPYRIGHT_REMOVED": "İçeriğin bir telif bildirimi üzerine kaldırıldı"
     }
   },
   "explore": {
@@ -950,7 +958,8 @@
       "APPEAL_REJECTED": "İtiraz reddedildi",
       "AUTO_HIDDEN": "Otomatik gizlendi (inceleniyor)",
       "CHAPTER_APPROVED": "Bölüm onaylandı",
-      "CHAPTER_DECLINED": "Bölüm onaylanmadı"
+      "CHAPTER_DECLINED": "Bölüm onaylanmadı",
+      "COPYRIGHT_REMOVED": "Telif bildirimiyle kaldırıldı"
     },
     "steps": {
       "WARN": "uyarı",
@@ -1008,7 +1017,10 @@
       "ACCEPTED": "İtirazın kabul edildi",
       "REJECTED": "İtirazın reddedildi"
     },
-    "validation": "İtiraz boş olamaz, en fazla 2000 karakter olabilir."
+    "validation": "İtiraz boş olamaz, en fazla 2000 karakter olabilir.",
+    "counter": "Karşı bildirim gönder",
+    "counterLabel": "Karşı bildirimin",
+    "counterHint": "Bu eserin sana ait olduğunu veya yayımlama iznin olduğunu gösteren açıklama ve bağlantıları yaz. Bildiriminin bir kopyası hak sahibi olduğunu söyleyen kişiye iletilebilir."
   },
   "roles": {
     "READER": "Okur",
@@ -1075,6 +1087,14 @@
         ]
       },
       {
+        "title": "Telif hakları",
+        "items": [
+          "Hak sahibi, izinsiz yayımlanan eseri Telif bildirimi formuyla bildirir; içerik incelendikten sonra kaldırılır.",
+          "İçeriği kaldırılan yazar, eserin kendisine ait olduğunu gösteren karşı bildirimde bulunabilir.",
+          "Kesinleşmiş 3 telif ihlali olan hesap kapatılabilir."
+        ]
+      },
+      {
         "title": "Saygı",
         "items": [
           "Nefret söylemi, taciz, tehdit ve kişisel bilgileri ifşa etmek yasaktır.",
@@ -1096,5 +1116,54 @@
         ]
       }
     ]
+  },
+  "copyright": {
+    "title": "Telif bildirimi",
+    "lead": "Zindan’da senin eserinin izinsiz yayımlandığını düşünüyorsan bu formla bildir. Üye olman gerekmez. Bildirim moderatörlerce incelenir, sonucu e-postayla bildirilir.",
+    "url": "İzinsiz yayımlanan içeriğin Zindan adresi",
+    "urlHint": "Eser sayfası (zindan…/eser/…) veya bölüm (zindan…/oku/…) adresi.",
+    "name": "Adın soyadın veya kurum adı",
+    "email": "E-posta adresin",
+    "emailHint": "Sonucu bu adrese bildiririz. Başka bir şey göndermeyiz.",
+    "original": "Asıl eserin nerede yayımlandı?",
+    "originalHint": "Kitabın ISBN’i, yayın bağlantısı veya ilk yayımlandığı yer.",
+    "evidence": "Açıklama ve kanıtlar",
+    "evidenceHint": "Hangi bölümlerin, hangi eserden kopyalandığını ve hak sahibi olduğunu nasıl gösterebileceğini yaz. En fazla 4000 karakter.",
+    "statement": "Hak sahibi veya onun adına davranmaya yetkili olduğumu, verdiğim bilgilerin doğru olduğunu beyan ederim. Yanlış bildirimin hukuki sorumluluğunu biliyorum.",
+    "send": "Bildirimi gönder",
+    "sent": "Bildirimin alındı",
+    "sentLead": "Başvuru numaran: {id}. Moderatörler inceledikten sonra sonucu e-postayla bildireceğiz.",
+    "link": "Telif bildirimi",
+    "pageLink": "Telif ihlali mi? Bildir",
+    "validation": {
+      "url": "Zindan’daki eser veya bölüm adresini yaz.",
+      "name": "Adını yaz (en fazla 100 karakter).",
+      "email": "Geçerli bir e-posta adresi yaz.",
+      "original": "Asıl eserin yerini yaz (en fazla 1000 karakter).",
+      "evidence": "Açıklama 20-4000 karakter olmalı.",
+      "statement": "Beyanı onaylamalısın."
+    },
+    "notFound": "Bu adreste yayında bir eser veya bölüm bulunamadı.",
+    "queue": {
+      "tab": "Telif",
+      "empty": "Bekleyen telif bildirimi yok.",
+      "open": "İncele",
+      "from": "{name} ({email}), {date}",
+      "target": "Bildirilen içerik",
+      "original": "Asıl eser",
+      "evidence": "Açıklama",
+      "current": "Şu anki hâli",
+      "snapshot": "Bildirim anındaki hâli",
+      "strikes": "Bu yazarın kesinleşmiş telif ihlali: {count}",
+      "repeat": "Tekrarlayan ihlal: hesap kapatma önerilir.",
+      "repeatLink": "Hesap hakkında karar ver",
+      "decision": "Karar",
+      "remove": "İçeriği kaldır",
+      "reject": "Bildirimi reddet",
+      "note": "Yazara ve bildirimi yapana gösterilecek açıklama",
+      "send": "Kararı uygula",
+      "done": "Karar uygulandı",
+      "back": "Telif bildirimleri"
+    }
   }
 }

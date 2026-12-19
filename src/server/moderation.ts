@@ -23,6 +23,7 @@ import type {
   Target,
 } from "@/lib/validators/moderation";
 import { refreshAuthorListings, refreshListings } from "@/server/listings";
+import { mailClaimant } from "@/server/copyright-mail";
 import { canModerate } from "@/server/moderation-rules";
 import { visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
@@ -63,7 +64,7 @@ const active = { status: UserStatus.ACTIVE, deletedAt: null };
 const NOT_FOUND = failure(404, "NOT_FOUND");
 const FORBIDDEN = failure(403, "FORBIDDEN");
 
-interface Found {
+export interface Found {
   ownerId: string;
   workId: string | null;
   snapshot: string;
@@ -77,7 +78,7 @@ const clip = (text: string) => text.trim().slice(0, SNAPSHOT_MAX);
  * Şikâyet edilen şey. `viewer` verilirse yalnızca onun görebildiği bulunur;
  * moderatör için (viewer null) kaldırılmışlar da bulunur.
  */
-async function findTarget(
+export async function findTarget(
   { type, id }: Target,
   viewer: Reader | null,
 ): Promise<Found | null> {
@@ -357,7 +358,11 @@ function nextStep(history: { kind: ModerationKind }[]) {
   const counts = (kind: ModerationKind) =>
     history.filter((action) => action.kind === kind).length;
   if (counts(ModerationKind.MUTE) > 0) return ModerationKind.BAN;
-  if (counts(ModerationKind.WARN) + counts(ModerationKind.REMOVE) > 0) {
+  // Kesinleşmiş 3 telif ihlali hesap kapatmayı gerektirir.
+  if (counts(ModerationKind.COPYRIGHT_REMOVED) >= 3) return ModerationKind.BAN;
+  const removals =
+    counts(ModerationKind.REMOVE) + counts(ModerationKind.COPYRIGHT_REMOVED);
+  if (counts(ModerationKind.WARN) + removals > 0) {
     return ModerationKind.MUTE;
   }
   return ModerationKind.WARN;
@@ -438,9 +443,9 @@ export async function getCase(target: Target) {
 
 // ---------------------------------------------------------------- karar
 
-type Tx = Prisma.TransactionClient;
+export type Tx = Prisma.TransactionClient;
 
-async function setHidden(
+export async function setHidden(
   tx: Tx,
   { type, id }: Target,
   hiddenAt: Date | null,
@@ -458,7 +463,7 @@ async function setHidden(
   }
 }
 
-function notifyDecision(tx: Tx, actionId: string, userId: string) {
+export function notifyDecision(tx: Tx, actionId: string, userId: string) {
   return tx.notification.create({
     data: {
       userId,
@@ -470,7 +475,11 @@ function notifyDecision(tx: Tx, actionId: string, userId: string) {
 }
 
 /** Okurun gördüğü sayfaları, listeleri ve rafları tazeler. */
-async function expireTarget(found: Found, type: ReportTarget, ownerId: string) {
+export async function expireTarget(
+  found: Found,
+  type: ReportTarget,
+  ownerId: string,
+) {
   if (found.workId) {
     await refreshListings([found.workId]);
     await expireWorks({ id: found.workId });
@@ -595,6 +604,7 @@ const APPEALABLE: ModerationKind[] = [
   ModerationKind.WARN,
   ModerationKind.MUTE,
   ModerationKind.BAN,
+  ModerationKind.COPYRIGHT_REMOVED,
 ];
 
 /** Kişinin hakkındaki kararlar ve itiraz durumları. */
@@ -724,8 +734,15 @@ export async function decideAppeal(
     // Aynı anda iki moderatör karar verdiyse ikincisi bir şey yapmaz.
     if (count === 0) return false;
     if (isAccepted) {
-      if (action.kind === ModerationKind.REMOVE && target) {
-        await setHidden(tx, target, null);
+      const isRemoval =
+        action.kind === ModerationKind.REMOVE ||
+        action.kind === ModerationKind.COPYRIGHT_REMOVED;
+      if (isRemoval && target) await setHidden(tx, target, null);
+      if (action.kind === ModerationKind.COPYRIGHT_REMOVED) {
+        await tx.copyrightClaim.updateMany({
+          where: { actionId: action.id },
+          data: { status: "RESTORED" },
+        });
       }
       if (action.kind === ModerationKind.MUTE) {
         await tx.user.update({
@@ -758,6 +775,10 @@ export async function decideAppeal(
     return true;
   });
   if (!decided) return NOT_FOUND;
+  // Karşı bildirim kabul edildi: hak sahibi olduğunu söyleyen kişi haber alır.
+  if (isAccepted && action.kind === ModerationKind.COPYRIGHT_REMOVED) {
+    await mailClaimant(action.id, "restored", note);
+  }
   if (isAccepted && target) {
     const restored = await findTarget(target, null);
     if (restored) {
