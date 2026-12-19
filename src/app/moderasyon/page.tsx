@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Role } from "@/generated/prisma/enums";
 import tr from "@/messages/tr.json";
-import { requireRole } from "@/server/guards";
+import { requireStaff } from "@/server/guards";
 import { listQueue } from "@/server/moderation";
 
 const t = tr.moderation;
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function QueuePage() {
-  await requireRole("/moderasyon", Role.MODERATOR);
+  await requireStaff("/moderasyon", Role.MODERATOR);
   const queue = await listQueue();
   if (queue.length === 0) {
     return <p className="mt-10 text-muted-foreground">{t.emptyQueue}</p>;

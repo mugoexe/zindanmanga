@@ -1,7 +1,7 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 import { appEnv } from "../../playwright.config";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { hashPassword } from "../../src/lib/security/password";
@@ -34,6 +34,19 @@ export async function createUser(data: {
     },
   });
   return user;
+}
+
+/** Bu sayfanın `pattern` isteklerine kendine özgü bir IP verir. */
+export async function routeWithOwnIp(
+  page: Page,
+  pattern: string,
+): Promise<void> {
+  const ip = [10, randomInt(256), randomInt(256), randomInt(1, 255)].join(".");
+  await page.route(pattern, (route) =>
+    route.continue({
+      headers: { ...route.request().headers(), "x-forwarded-for": ip },
+    }),
+  );
 }
 
 export async function fillSignIn(page: Page, email: string) {
@@ -71,4 +84,55 @@ export async function createBucket(): Promise<void> {
     .catch((error: Error) => {
       if (!error.name.startsWith("BucketAlready")) throw error;
     });
+}
+
+/** Doğrulama uygulamalarının ürettiği kod (RFC 6238, 30 saniye, 6 hane). */
+export function totp(base32: string, at = Date.now()): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const char of base32.replace(/=+$/, "").toUpperCase()) {
+    bits += alphabet.indexOf(char).toString(2).padStart(5, "0");
+  }
+  const key = Buffer.from(
+    (bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)),
+  );
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / 30_000)));
+  const hmac = createHmac("sha1", key).update(counter).digest();
+  const offset = (hmac[hmac.length - 1] ?? 0) & 0xf;
+  const value = hmac.readUInt32BE(offset) & 0x7fffffff;
+  return String(value % 1_000_000).padStart(6, "0");
+}
+
+/** Açık oturumda iki aşamalı girişi kurar, anahtarı döndürür. */
+export async function setUpTwoFactor(page: Page): Promise<string> {
+  // Koşut testler aynı IP'den gelir, iki aşamalı giriş sınırına takılmasınlar.
+  await routeWithOwnIp(page, "**/api/auth/two-factor/**");
+  await page.goto("/hesap/guvenlik");
+  const main = page.getByRole("main");
+  await main.getByRole("button", { name: "Kur" }).click();
+  await main.getByLabel("Şifren").fill(PASSWORD);
+  await main.getByRole("button", { name: "Devam" }).click();
+  const key = (await main.locator("code").textContent()) ?? "";
+  await main.getByLabel("Uygulamadaki 6 haneli kod").fill(totp(key));
+  await main.getByRole("button", { name: "Doğrula ve aç" }).click();
+  await main.getByRole("button", { name: "Kaydettim" }).click();
+  await expect(main.getByText("Açık", { exact: true })).toBeVisible();
+  return key;
+}
+
+/** Ekipten biri: girer, iki aşamalı girişi kurar ve `path` sayfasını açar. */
+export async function openAsStaff(
+  browser: Browser,
+  email: string,
+  path: string,
+) {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/giris?sonra=/hesap/guvenlik");
+  await fillSignIn(page, email);
+  await expect(page).toHaveURL("/hesap/guvenlik");
+  await setUpTwoFactor(page);
+  await page.goto(path);
+  await expect(page).toHaveURL(path);
+  return { page, main: page.getByRole("main") };
 }

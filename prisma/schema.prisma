@@ -44,6 +44,8 @@ model User {
   adultRejectedAt  DateTime?  @db.Timestamptz(3)
   // Bu zamana dek yorum ve inceleme yazamaz.
   mutedUntil       DateTime?  @db.Timestamptz(3)
+  // İki aşamalı giriş açık mı (Better Auth yazar). Ekip için zorunlu.
+  twoFactorEnabled Boolean    @default(false)
   createdAt        DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
   deletedAt        DateTime?  @db.Timestamptz(3)
@@ -69,6 +71,9 @@ model User {
   moderationsReceived  ModerationAction[]    @relation("ModeratedUser")
   appeals              Appeal[]              @relation("Appellant")
   appealsDecided       Appeal[]              @relation("AppealDecider")
+  twoFactors           TwoFactor[]
+  auditLogs            AuditLog[]
+  announcements        Announcement[]
 }
 
 model Profile {
@@ -677,4 +682,55 @@ model Appeal {
   @@index([status, createdAt])
   @@index([userId])
   @@index([decidedById])
+}
+
+/// İki aşamalı giriş (Better Auth). Gizli anahtar ve yedek kodlar şifrelidir.
+model TwoFactor {
+  id                      String    @id @default(uuid(7)) @db.Uuid
+  userId                  String    @db.Uuid
+  secret                  String
+  backupCodes             String
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime? @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([secret])
+}
+
+/// Yönetim işlemlerinin kaydı (rol, hesap durumu, tür, duyuru...). Moderasyon
+/// kararları ModerationAction'dadır. Veritabanı değiştirilmesine izin vermez.
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  actorId    String   @db.Uuid
+  action     String   @db.VarChar(50)
+  targetType String?  @db.VarChar(30)
+  targetId   String?  @db.VarChar(100)
+  // Önceki ve sonraki değer gibi ayrıntılar. Sır yazılmaz.
+  details    Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+}
+
+/// Sitenin üstünde görünen kısa duyuru.
+model Announcement {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  text        String    @db.VarChar(300)
+  // Site içi yol ("/kesfet") veya https adresi.
+  href        String?   @db.VarChar(300)
+  createdById String    @db.Uuid
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  endedAt     DateTime? @db.Timestamptz(3)
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([endedAt, createdAt])
+  @@index([createdById])
 }

@@ -164,7 +164,12 @@
       "muted": "Şu an yorum ve inceleme yazamazsın. Ayrıntısı Hesap ayarları, Kararlar sayfasında.",
       "forbidden": "Bu işlem için yetkin yok.",
       "sameModerator": "Kendi kararına gelen itirazı başka bir moderatör sonuçlandırmalı.",
-      "alreadyAppealed": "Bu karara zaten itiraz ettin."
+      "alreadyAppealed": "Bu karara zaten itiraz ettin.",
+      "invalidCode": "Kod hatalı veya süresi geçmiş. Uygulamadaki yeni kodu dene.",
+      "tooManyCodes": "Çok fazla hatalı kod girildi. Biraz bekleyip tekrar dene.",
+      "lastAdmin": "Son yöneticinin rolü düşürülemez.",
+      "alreadyExists": "Bu ad zaten kullanılıyor.",
+      "tagSlugChanged": "Etiketin yalnızca yazılışı düzeltilebilir, başka bir etikete dönüştürülemez."
     }
   },
   "mail": {
@@ -260,7 +265,120 @@
   },
   "admin": {
     "title": "Yönetim",
-    "lead": "Yönetim araçları ileriki fazlarda burada olacak."
+    "lead": "Yönetim araçları ileriki fazlarda burada olacak.",
+    "nav": "Yönetim menüsü",
+    "tabs": {
+      "overview": "Özet",
+      "users": "Kullanıcılar",
+      "content": "İçerik",
+      "announcements": "Duyurular",
+      "moderation": "Moderasyon"
+    },
+    "stats": {
+      "users": "kullanıcı",
+      "newUsers": "son 7 günde katılan",
+      "activeUsers": "son 7 günde giren",
+      "works": "yayındaki eser",
+      "openReports": "açık şikâyet",
+      "openAppeals": "açık itiraz"
+    },
+    "recent": "Son yönetim işlemleri",
+    "noRecent": "Henüz kayıt yok.",
+    "actions": {
+      "ROLE_CHANGED": "Rol değişti",
+      "STATUS_CHANGED": "Hesap durumu değişti",
+      "GENRE_CREATED": "Tür eklendi",
+      "GENRE_RENAMED": "Tür adı değişti",
+      "GENRE_MOVED": "Tür sırası değişti",
+      "TAG_RENAMED": "Etiket adı değişti",
+      "EDITOR_PICK_REMOVED": "Editör seçiminden çıkarıldı",
+      "ANNOUNCEMENT_CREATED": "Duyuru yayımlandı",
+      "ANNOUNCEMENT_ENDED": "Duyuru kaldırıldı",
+      "TWO_FACTOR_ENABLED": "İki aşamalı giriş açıldı",
+      "TWO_FACTOR_DISABLED": "İki aşamalı giriş kapatıldı"
+    },
+    "users": {
+      "search": "E-posta, kullanıcı adı veya ad",
+      "searchButton": "Ara",
+      "empty": "Kimse bulunamadı.",
+      "more": "Daha fazla",
+      "first": "Başa dön",
+      "twoFactor": "2FA",
+      "closed": "Hesap kapatıldı",
+      "open": "Aç"
+    },
+    "user": {
+      "back": "Kullanıcılar",
+      "joined": "Katıldı: {date}",
+      "works": "{count} eser",
+      "comments": "{count} yorum",
+      "muted": "Susturuldu: {date} tarihine kadar",
+      "role": "Rol",
+      "saveRole": "Rolü kaydet",
+      "roleSaved": "Rol güncellendi",
+      "self": "Kendi rolünü ve hesabını buradan değiştiremezsin.",
+      "status": "Hesap durumu",
+      "statuses": {
+        "ACTIVE": "Açık",
+        "SUSPENDED": "Kapalı"
+      },
+      "note": "Neden (kayda geçer)",
+      "saveStatus": "Durumu kaydet",
+      "statusSaved": "Hesap durumu güncellendi",
+      "statusHint": "Kurallara aykırılık için moderasyondaki “Hesabı kapat” kararını kullan; bu, ele geçirilmiş hesap gibi durumlar için.",
+      "history": "Moderasyon kararları",
+      "audits": "Yönetim kayıtları",
+      "none": "Kayıt yok."
+    },
+    "content": {
+      "genres": "Türler",
+      "addGenre": "Tür ekle",
+      "genreName": "Türün adı",
+      "add": "Ekle",
+      "rename": "Yeniden adlandır",
+      "save": "Kaydet",
+      "up": "{name}: yukarı",
+      "down": "{name}: aşağı",
+      "worksCount": "{count} eser",
+      "saved": "Kaydedildi",
+      "tags": "Etiketler",
+      "tagSearch": "Etiket ara",
+      "tagName": "Etiketin adı",
+      "tagHint": "Yalnızca yazılışı düzeltilebilir (büyük harf, Türkçe karakter). Başka bir etikete dönüştürülemez.",
+      "works": "Eserler",
+      "workSearch": "Eser adı veya adresi",
+      "case": "Karar ver",
+      "hidden": "Kaldırıldı",
+      "picks": "Editörün seçtikleri",
+      "noPicks": "Seçilmiş eser yok.",
+      "removePick": "{title}: seçimden çıkar",
+      "pickedBy": "Seçen: {name}"
+    },
+    "announcements": {
+      "new": "Yeni duyuru",
+      "text": "Duyuru metni",
+      "textHint": "En fazla 300 karakter. Sitenin her sayfasının üstünde görünür.",
+      "href": "Bağlantı (isteğe bağlı)",
+      "hrefHint": "Site içi yol (/kesfet) veya https:// ile başlayan adres.",
+      "publish": "Yayımla",
+      "published": "Duyuru yayımlandı",
+      "list": "Duyurular",
+      "active": "Yayında",
+      "ended": "Bitti",
+      "end": "Kaldır",
+      "endedToast": "Duyuru kaldırıldı",
+      "empty": "Henüz duyuru yok.",
+      "by": "{name}, {date}"
+    },
+    "validation": {
+      "role": "Bir rol seç.",
+      "status": "Bir durum seç.",
+      "note": "Neden boş olamaz, en fazla 300 karakter.",
+      "genre": "Tür adı 1-40 karakter olmalı.",
+      "tag": "Etiket adı 1-30 karakter olmalı.",
+      "href": "Site içi yol veya https adresi yaz.",
+      "announcement": "Duyuru 1-300 karakter olmalı."
+    }
   },
   "notFound": {
     "title": "Sayfa bulunamadı",
@@ -842,5 +960,41 @@
     "EDITOR": "Editör",
     "SHOP_MANAGER": "Mağaza yöneticisi",
     "ADMIN": "Yönetici"
+  },
+  "twoFactor": {
+    "title": "İki aşamalı giriş",
+    "lead": "Şifrenin yanında telefonundaki doğrulama uygulamasının ürettiği kod da sorulur. Ekip (moderatör, editör, yönetici) için zorunludur.",
+    "required": "Bu sayfayı açmak için önce iki aşamalı girişi kurmalısın.",
+    "on": "Açık",
+    "off": "Kapalı",
+    "enable": "Kur",
+    "disable": "Kapat",
+    "password": "Şifren",
+    "start": "Devam",
+    "scan": "Doğrulama uygulamasıyla (Google Authenticator, Aegis, 1Password gibi) bu kodu tara. Tarayamıyorsan anahtarı elle gir:",
+    "key": "Anahtar",
+    "code": "Uygulamadaki 6 haneli kod",
+    "verify": "Doğrula ve aç",
+    "enabled": "İki aşamalı giriş açıldı. Öteki cihazlardaki oturumların kapatıldı.",
+    "backupTitle": "Yedek kodların",
+    "backupLead": "Telefonunu kaybedersen bu kodlarla girersin. Her biri bir kez kullanılır. Şimdi güvenli bir yere kaydet, bir daha gösterilmez.",
+    "backupDone": "Kaydettim",
+    "disabled": "İki aşamalı giriş kapatıldı",
+    "disableLead": "Kapatırsan ekip ekranlarına giremezsin.",
+    "qr": "Doğrulama uygulaması için kare kod",
+    "signInTitle": "Doğrulama kodu",
+    "signInLead": "Doğrulama uygulamandaki 6 haneli kodu yaz.",
+    "useBackup": "Yedek kod kullan",
+    "useApp": "Uygulamadaki kodu kullan",
+    "backupCode": "Yedek kod",
+    "verifySignIn": "Giriş yap",
+    "validation": {
+      "code": "6 haneli kodu yaz.",
+      "backup": "Yedek kodu yaz.",
+      "password": "Şifreni yaz."
+    }
+  },
+  "announcement": {
+    "label": "Duyuru"
   }
 }

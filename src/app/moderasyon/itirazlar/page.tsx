@@ -3,7 +3,7 @@ import { AppealDecisionForm } from "@/components/moderation/decision-forms";
 import { Badge } from "@/components/ui/badge";
 import { Role } from "@/generated/prisma/enums";
 import tr from "@/messages/tr.json";
-import { requireRole } from "@/server/guards";
+import { requireStaff } from "@/server/guards";
 import { listAppeals } from "@/server/moderation";
 
 const t = tr.moderation;
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function AppealsPage() {
-  const moderator = await requireRole("/moderasyon/itirazlar", Role.MODERATOR);
+  const moderator = await requireStaff("/moderasyon/itirazlar", Role.MODERATOR);
   const appeals = await listAppeals();
   if (appeals.length === 0) {
     return <p className="mt-10 text-muted-foreground">{t.emptyAppeals}</p>;

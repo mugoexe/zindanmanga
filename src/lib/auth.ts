@@ -2,11 +2,12 @@ import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { captcha, username } from "better-auth/plugins";
+import { captcha, twoFactor, username } from "better-auth/plugins";
 import { Role, UserStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { log } from "@/lib/log";
+import { recordAudit } from "@/lib/audit";
 import { sendMail } from "@/lib/mail";
 import { hashPassword, verifyPassword } from "@/lib/security/password";
 import {
@@ -170,6 +171,7 @@ export const auth = betterAuth({
       "/reset-password": { window: 60, max: 10 },
       "/change-password": { window: 60, max: 10 },
       "/send-verification-email": { window: 60, max: 5 },
+      "/two-factor/*": { window: 60, max: 10 },
     },
   },
 
@@ -190,6 +192,10 @@ export const auth = betterAuth({
       const email = ctx.context.newSession?.user.email;
       if (ctx.path === "/sign-in/email" && email) {
         await resetRateLimit(accountKey(ctx.path, email));
+      }
+      const userId = ctx.context.session?.user.id;
+      if (ctx.path === "/two-factor/disable" && userId) {
+        await recordAudit(userId, "TWO_FACTOR_DISABLED", "USER", userId);
       }
     }),
   },
@@ -225,6 +231,8 @@ export const auth = betterAuth({
       maxUsernameLength: 20,
       displayUsername: false,
     }),
+    // Giriş formu "bu cihaza güven" göndermez: ekip her girişte kod girer.
+    twoFactor({ issuer: tr.site.name }),
     captcha({
       provider: "cloudflare-turnstile",
       secretKey: env.TURNSTILE_SECRET_KEY,

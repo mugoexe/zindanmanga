@@ -10,7 +10,7 @@ import {
   reportSchema,
   targetSchema,
 } from "@/lib/validators/moderation";
-import { requireRole, requireUser } from "@/server/guards";
+import { requireStaff, requireUser } from "@/server/guards";
 import { appeal, decide, decideAppeal, report } from "@/server/moderation";
 import { failure, type ActionResult } from "@/server/result";
 
@@ -31,7 +31,7 @@ export async function decideAction(
   target: unknown,
   input: unknown,
 ): Promise<ActionResult> {
-  const user = await requireRole("/moderasyon", Role.MODERATOR);
+  const user = await requireStaff("/moderasyon", Role.MODERATOR);
   const place = targetSchema.safeParse(target);
   const values = decisionSchema.safeParse(input);
   if (!place.success || !values.success) return INVALID;
@@ -59,7 +59,7 @@ export async function decideAppealAction(
   appealId: unknown,
   input: unknown,
 ): Promise<ActionResult> {
-  const user = await requireRole("/moderasyon/itirazlar", Role.MODERATOR);
+  const user = await requireStaff("/moderasyon/itirazlar", Role.MODERATOR);
   const id = z.uuid().safeParse(appealId);
   const values = appealDecisionSchema.safeParse(input);
   if (!id.success || !values.success) return INVALID;

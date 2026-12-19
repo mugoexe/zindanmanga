@@ -9,6 +9,7 @@ import { chooseUsername, updateProfile } from "@/server/profile";
 import { failure, success, type ActionResult } from "@/server/result";
 import { expireAuthor } from "@/server/work-cache";
 import { revokeOtherSessions, revokeSession } from "@/server/sessions";
+import { recordAudit } from "@/lib/audit";
 
 // Hangi kullanıcının değişeceği istemciden alınmaz, hep oturumdan gelir.
 // Burada revalidatePath("/", "layout") kullanılmaz: bütün eserlerin önbelleğini
@@ -69,6 +70,16 @@ export async function revokeSessionAction(id: unknown): Promise<ActionResult> {
 export async function revokeOtherSessionsAction(): Promise<ActionResult> {
   const user = await requireUser("/hesap/guvenlik");
   await revokeOtherSessions(user.id, user.sessionId);
+  revalidatePath("/hesap/guvenlik");
+  return success;
+}
+
+/** İki aşamalı giriş açılınca öteki cihazlar yeniden ve kodla girmeli. */
+export async function twoFactorEnabledAction(): Promise<ActionResult> {
+  const user = await requireUser("/hesap/guvenlik");
+  if (!user.twoFactorEnabled) return failure(409, "NOT_ENABLED");
+  await revokeOtherSessions(user.id, user.sessionId);
+  await recordAudit(user.id, "TWO_FACTOR_ENABLED", "USER", user.id);
   revalidatePath("/hesap/guvenlik");
   return success;
 }

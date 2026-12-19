@@ -5,7 +5,7 @@ import { z } from "zod";
 import { Role } from "@/generated/prisma/enums";
 import { ratingSchema } from "@/lib/validators/rating";
 import { birthDateSchema } from "@/lib/validators/reading";
-import { requireRole, requireUser } from "@/server/guards";
+import { requireStaff, requireUser } from "@/server/guards";
 import { deleteRating, saveRating } from "@/server/ratings";
 import { setEditorPick } from "@/server/shelves";
 import { answerAge } from "@/server/reading";
@@ -52,7 +52,7 @@ export async function setEditorPickAction(
   workId: unknown,
   isPicked: unknown,
 ): Promise<ActionResult> {
-  const user = await requireRole("/", Role.EDITOR);
+  const user = await requireStaff("/", Role.EDITOR);
   const id = z.uuid().safeParse(workId);
   const value = z.boolean().safeParse(isPicked);
   if (!id.success || !value.success) return failure(400, "INVALID_INPUT");

@@ -7,7 +7,7 @@ import { DecisionForm } from "@/components/moderation/decision-forms";
 import { Badge } from "@/components/ui/badge";
 import { ReportTarget, Role } from "@/generated/prisma/enums";
 import tr from "@/messages/tr.json";
-import { requireRole } from "@/server/guards";
+import { requireStaff } from "@/server/guards";
 import { getCase } from "@/server/moderation";
 import { canModerate } from "@/server/moderation-rules";
 
@@ -48,7 +48,7 @@ export default async function CasePage({
   const parsed = paramsSchema.safeParse(await params);
   if (!parsed.success) notFound();
   const { tur: type, id } = parsed.data;
-  const moderator = await requireRole(
+  const moderator = await requireStaff(
     `/moderasyon/sikayet/${type.toLowerCase()}/${id}`,
     Role.MODERATOR,
   );
@@ -143,7 +143,7 @@ export default async function CasePage({
           </ul>
         )}
       </Section>
-      {hasOpen && (
+      {(hasOpen || reports.length === 0) && (
         <Section title={t.decision.title}>
           {allowed ? (
             <DecisionForm

@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 4. Sıradaki blok: B (admin paneli, 2FA). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
+Aktif faz: 4. Sıradaki blok: C (otomatik koruma). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -24,8 +24,13 @@ Aktif faz: 4. Sıradaki blok: B (admin paneli, 2FA). Faz 3 Blok F (isteğe bağl
 - Faz 3 Blok D: keşfet sayfası, filtreler, sıralama, yazım hatasını hoş gören arama, eser durumu (devam ediyor, tamamlandı, ara verildi).
 - Faz 3 Blok E: ana sayfa rafları (devam et, editör seçimi, haftanın popülerleri, yeni, tamamlananlar), editör düğmesi.
 - Faz 4 Blok A: şikâyet (eser, bölüm, yorum, inceleme, kullanıcı), moderatör kuyruğu, kaldırma, uyarı, susturma, hesap kapatma, itiraz, değiştirilemez karar kaydı. Faz 3 sorgu sayısı denetimi.
+- Faz 4 Blok B: iki aşamalı giriş (ekip için zorunlu), isteğe bağlı IP kısıtı, yönetim paneli (özet, kullanıcı ve rol, tür, etiket, editör seçimi, duyuru), değiştirilemez yönetim kaydı.
 
 ## Alınan kararlar
+- Ekip ekranları ve işlemleri `requireStaff` ile korunur: rol, STAFF_ALLOWED_IPS (boşsa her yer) ve iki aşamalı giriş. İki aşamalı giriş Better Auth twoFactor eklentisiyle (TOTP ve yedek kodlar, şifreli saklanır). "Bu cihaza güven" yok. Açılınca öteki oturumlar kapanır.
+- Yönetim işlemleri `AuditLog` tablosuna yazılır (src/lib/audit.ts), tetikleyici değiştirtmez. Rol yalnızca yönetici verir; yönetici kendi rolünü değiştiremez, son yönetici düşürülemez.
+- Site duyurusu en yeni açık duyurudur, bağlantısı yalnızca site içi yol veya https olabilir.
+- QR kod için `qrcode` paketi eklendi; HTML basılmaz, SVG yolu olarak çizilir.
 - Moderasyonla kaldırma `hiddenAt` ile yapılır (Work, Chapter, Comment, Rating), sahibinin silmesi `deletedAt` ile. Okura bölüm gösteren her sorgu src/server/visibility.ts içindeki `publicChapter` filtresini, eser sorguları `publicWorkFilter`ı kullanmalı.
 - Kararlar `ModerationAction` tablosunda; veritabanı tetikleyicisi değiştirilmesine ve silinmesine izin vermez (testler TRUNCATE ile boşaltır). Şikâyet, içeriğin o anki metnini saklar.
 - Moderatör ekibe (MODERATOR, EDITOR, SHOP_MANAGER, ADMIN) ve kendine karar veremez, bunları yalnızca yönetici yapar. Kararı veren moderatör o karara gelen itirazı sonuçlandıramaz (yönetici hariç).
@@ -106,8 +111,8 @@ Aktif faz: 4. Sıradaki blok: B (admin paneli, 2FA). Faz 3 Blok F (isteğe bağl
 - Stüdyo ve yazar sayfasındaki bölüm sayısı `_count` ile hesaplanıyor, çok büyük veride yavaşlayabilir (keşfet hazır değeri kullanıyor).
 - Geliştirmede girişten sonra ara sıra “unstable value new Date()” uyarısı çıkıyor (site başlığındaki oturum okuması, 404 sayfası üzerinden). Testlerde bozulan bir şey görülmedi.
 - Kayıt formunda bot koruması kutusu (Cloudflare) yüklenemezse düğme açıklamasız bekliyor.
-- Admin için 2FA ve IP kısıtı yok (Faz 4 Blok B). O zamana kadar /admin’e gerçek araç eklenmemeli.
-- Moderatör ekranı (/moderasyon) gerçek yetki taşıyor ama moderatör hesaplarında 2FA yok (Faz 4 Blok B). Canlıya o zamana dek açılmamalı.
+- Yönetici yedek kodlarını yenileme ekranı yok (Better Auth ucu var). Telefonunu ve yedek kodlarını kaybeden yöneticinin iki aşamalı girişi şimdilik ancak veritabanından sıfırlanabilir.
+- Yönetici kullanıcı aramasında Türkçe I/ı dönüşümü yok: "IŞIK" araması "Işık"ı bulmaz.
 - Hesabı kapatılan kişi giriş yapamadığı için itiraz edemez. İtiraz için e-posta yolu Faz 4’te (Blok E veya G) düşünülmeli.
 - Şikâyetteki içerik kopyaları (snapshot) süresiz duruyor; saklama süresi Faz 4 Blok E’de (saklama ve imha politikası) belirlenmeli.
 - Sentry gerçek hesapla denenmedi, kaynak haritası yüklenmiyor (canlı hatalarda kod adları kısaltılmış görünür).
