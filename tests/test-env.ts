@@ -28,6 +28,8 @@ export function testEnv(baseUrl: string, smtpPort: number) {
     STORAGE_ACCESS_KEY: "zindan",
     STORAGE_SECRET_KEY: "zindan_yerel",
     SENTRY_DSN: "",
+    // Web süreci taramaz; canlı derlemesinin ortam denetimi için.
+    CLAMAV_URL: "tcp://localhost:3310",
     // Cloudflare'in her zaman geçen resmî test anahtarları.
     TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
     TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",

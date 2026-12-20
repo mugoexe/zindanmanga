@@ -7,6 +7,10 @@ import { redis } from "@/lib/redis";
 import { purgeClosedAccounts } from "@/server/account";
 import { cleanPendingPages } from "@/server/chapter-pages";
 import { publishDueChapters } from "@/server/chapters";
+import {
+  processUploadedPages,
+  purgeStorageGarbage,
+} from "@/server/page-processing";
 import { applyRetention } from "@/server/retention";
 import { sendDigests } from "@/server/digest";
 import {
@@ -94,12 +98,24 @@ async function cleanPagesDue(): Promise<void> {
   if (count > 0) log.info("page.pending_cleaned", { count });
 }
 
+async function processPagesDue(): Promise<void> {
+  const count = await processUploadedPages(new Date());
+  if (count > 0) log.info("page.processed_batch", { count });
+}
+
+async function purgeFilesDue(): Promise<void> {
+  const count = await purgeStorageGarbage();
+  if (count > 0) log.info("storage.purged", { count });
+}
+
 async function retentionDue(): Promise<void> {
   const counts = await applyRetention(new Date());
   log.info("retention.applied", counts);
 }
 
 const HALF_MINUTE = 30_000;
+const QUARTER_MINUTE = 15_000;
+const FIVE_MINUTES = 5 * 60 * 1000;
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
@@ -114,6 +130,8 @@ const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
   "purge-accounts": { run: purgeAccountsDue, every: HOUR },
   retention: { run: retentionDue, every: DAY },
   "clean-pages": { run: cleanPagesDue, every: HOUR },
+  "process-pages": { run: processPagesDue, every: QUARTER_MINUTE },
+  "purge-files": { run: purgeFilesDue, every: FIVE_MINUTES },
 };
 
 const queue = new Queue(QUEUE, { connection });
@@ -124,7 +142,8 @@ const worker = new Worker(
     if (!job) throw new Error(`Bilinmeyen iş: ${name}`);
     await job.run();
   },
-  { connection },
+  // Görsel işleme uzun sürer; zamanlanmış yayınlar onu beklemesin.
+  { connection, concurrency: 2 },
 );
 
 queue.on("error", (error) => log.error("queue.failed", { error }));

@@ -28,8 +28,11 @@ export async function putObject(
   Key: string,
   Body: Buffer,
   ContentType: string,
+  CacheControl?: string,
 ): Promise<void> {
-  await client.send(new PutObjectCommand({ Bucket, Key, Body, ContentType }));
+  await client.send(
+    new PutObjectCommand({ Bucket, Key, Body, ContentType, CacheControl }),
+  );
 }
 
 export async function getObject(

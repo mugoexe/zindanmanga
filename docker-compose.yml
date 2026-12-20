@@ -42,7 +42,18 @@ services:
     volumes:
       - storage-data:/data
 
+  # Virüs tarama. Belleği çok (1-1,5 GB) olduğu için ayrı açılır: `pnpm services:scan`.
+  # İlk açılışta imzaları indirir, hazır olması birkaç dakika sürer.
+  scanner:
+    image: docker.io/clamav/clamav:1.5
+    profiles: [scan]
+    ports:
+      - "127.0.0.1:3310:3310"
+    volumes:
+      - scanner-data:/var/lib/clamav
+
 volumes:
   postgres-data:
   redis-data:
   storage-data:
+  scanner-data:

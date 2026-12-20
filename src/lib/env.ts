@@ -24,6 +24,13 @@ const schema = z
     TURNSTILE_SECRET_KEY: z.string().min(1),
     // Ekip ekranlarının açılabileceği IP adresleri, virgülle. Boşsa her yerden.
     STAFF_ALLOWED_IPS: optional,
+    // ClamAV adresi, tcp://sunucu:3310.
+    CLAMAV_URL: optional.pipe(z.url().optional()),
+  })
+  // Canlıda yüklenen görseller taranmadan yayına girmez.
+  .refine((env) => env.NODE_ENV !== "production" || env.CLAMAV_URL, {
+    path: ["CLAMAV_URL"],
+    error: "Canlıda zorunlu",
   })
   // Geliştirmede e-postalar konsola yazılır, canlıda gerçekten gitmeli.
   .refine(

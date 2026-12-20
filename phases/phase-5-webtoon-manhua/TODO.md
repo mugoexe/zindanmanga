@@ -10,10 +10,10 @@
 - [x] Limitler: dosya başına boyut, bölüm başına sayfa/boyut, yazar başına depolama kotası
 
 ## Blok B: Worker hattı
-- [ ] BullMQ iş: gerçek MIME ve boyut doğrulama, EXIF temizleme
-- [ ] Virüs tarama (ClamAV)
-- [ ] WebP/AVIF dönüşümü, uzun şeridi 1500-2000 px parçalara bölme, 2-3 genişlik varyantı
-- [ ] Blurhash üretimi, işleme durumu (bekliyor, işleniyor, hazır, hata)
+- [x] BullMQ iş: gerçek MIME ve boyut doğrulama, EXIF temizleme
+- [x] Virüs tarama (ClamAV)
+- [x] WebP/AVIF dönüşümü, uzun şeridi 1500-2000 px parçalara bölme, 2-3 genişlik varyantı
+- [x] Blurhash üretimi, işleme durumu (bekliyor, işleniyor, hazır, hata)
 
 ## Blok C: Stüdyo yükleme arayüzü
 - [ ] Toplu sürükle-bırak, sıralama, silme

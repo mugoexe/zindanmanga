@@ -66,6 +66,13 @@ services:
     <<: *app
     command: ["node_modules/.bin/tsx", "src/workers/index.ts"]
 
+  # Sayfa görsellerini tarar. Hazır olana dek worker sayfaları bekletir.
+  scanner:
+    image: docker.io/clamav/clamav:1.5
+    restart: unless-stopped
+    volumes:
+      - scanner-data:/var/lib/clamav
+
   nginx:
     image: docker.io/library/nginx:1.29-alpine
     restart: unless-stopped
@@ -80,3 +87,4 @@ services:
 volumes:
   postgres-data:
   redis-data:
+  scanner-data:

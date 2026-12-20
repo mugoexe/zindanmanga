@@ -20,16 +20,12 @@ import { resetDatabase } from "./reset";
 // Gerçek depo davranışı (imza, boyut, tür, süre) elle denendi; burada taklit.
 const storage = vi.hoisted(() => ({
   objects: new Map<string, { bytes: number; contentType: string }>(),
-  failing: new Set<string>(),
 }));
 vi.mock("@/lib/storage", () => ({
   presignPut: async (key: string, _type: string, _bytes: number, ttl: number) =>
     `https://depo.test/${key}?ttl=${ttl}`,
   headObject: async (key: string) => storage.objects.get(key) ?? null,
-  deleteObject: async (key: string) => {
-    if (storage.failing.has(key)) throw new Error("depo kapalı");
-    storage.objects.delete(key);
-  },
+  deleteObject: async (key: string) => void storage.objects.delete(key),
   putObject: async () => undefined,
 }));
 
@@ -98,7 +94,6 @@ beforeEach(async () => {
   await resetDatabase();
   await redis.flushdb();
   storage.objects.clear();
-  storage.failing.clear();
 });
 
 afterAll(async () => {
@@ -289,8 +284,12 @@ describe("yüklemeyi tamamlama", () => {
       "REJECTED",
       "REJECTED",
     ]);
-    expect(storage.objects.size).toBe(0);
     expect(await db.chapterPage.count()).toBe(0);
+    // Dosyaları tetikleyici silinecekler listesine yazdı, worker kaldırır.
+    const garbage = await db.storageGarbage.findMany({ select: { key: true } });
+    expect(garbage.map(({ key }) => key).sort()).toEqual(
+      [bigger.sourceKey, html.sourceKey].sort(),
+    );
   });
 
   it("başkasının sayfasını tamamlatmaz", async () => {
@@ -322,28 +321,23 @@ describe("yarım yükleme temizliği", () => {
       png(10),
       png(10),
       png(10),
-      png(10),
     ]);
-    const [stale, broken, fresh, done] = pages;
-    if (!stale || !broken || !fresh || !done) throw new Error("Sayfa yok.");
+    const [stale, fresh, done] = pages;
+    if (!stale || !fresh || !done) throw new Error("Sayfa yok.");
     const old = new Date(Date.now() - (PENDING_PAGE_TTL + 60) * 1000);
     await db.chapterPage.updateMany({
-      where: { id: { in: [stale.id, broken.id, done.id] } },
+      where: { id: { in: [stale.id, done.id] } },
       data: { createdAt: old },
     });
     await db.chapterPage.update({
       where: { id: done.id },
       data: { status: "UPLOADED" },
     });
-    for (const page of pages) put(page);
-    storage.failing.add(broken.sourceKey);
 
     expect(await cleanPendingPages(new Date())).toBe(1);
     const left = await db.chapterPage.findMany({ select: { id: true } });
-    expect(left.map(({ id }) => id).sort()).toEqual(
-      [broken.id, fresh.id, done.id].sort(),
-    );
-    expect(storage.objects.has(stale.sourceKey)).toBe(false);
-    expect(storage.objects.has(done.sourceKey)).toBe(true);
+    expect(left.map(({ id }) => id).sort()).toEqual([fresh.id, done.id].sort());
+    const garbage = await db.storageGarbage.findMany({ select: { key: true } });
+    expect(garbage.map(({ key }) => key)).toEqual([stale.sourceKey]);
   });
 });

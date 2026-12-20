@@ -40,6 +40,7 @@ Neden önemli: nginx istemci IP'sini `CF-Connecting-IP` başlığından alır. S
 | --- | --- |
 | `POSTGRES_PASSWORD`, `AUTH_SECRET`, `SIGNED_URL_SECRET` | `openssl rand -base64 48` |
 | `AUTH_URL` | `https://zindan.shvazar.com` (staging'de kendi adresi) |
+| `CLAMAV_URL` | `tcp://scanner:3310` (compose içindeki ClamAV). Canlıda zorunlu; yüklenen sayfalar taranmadan yayına girmez. |
 | `STORAGE_*` | Cloudflare R2: kova ve yalnızca o kovaya yetkili API anahtarı. Kovada CORS kuralı gerekir (aşağıda). |
 | `TURNSTILE_*` | Cloudflare Turnstile: alan adına özel site anahtarı |
 | `GOOGLE_*` | Google Cloud Console, OAuth istemcisi. Yönlendirme adresi: `<AUTH_URL>/api/auth/callback/google` |
@@ -130,5 +131,7 @@ Görsel bölüm sayfaları tarayıcıdan doğrudan R2'ye yüklenir, sunucudan ge
   }
 ]
 ```
+
+Yüklenen sayfaları worker işler: ClamAV ile tarar, doğrular, 1800 px parçalara böler, 720/1080/1440 genişlikte WebP ve AVIF üretir. ClamAV kapsayıcısı 1-1,5 GB bellek ister ve ilk açılışta imzaları indirdiği için birkaç dakika hazır olmaz; o sırada sayfalar sırada bekler, kaybolmaz. Sunucu belleği buna göre seçilmeli (en az 4 GB).
 
 Yükleme adresi 10 dakika geçerlidir; içerik türü ve boyut imzaya girer. Sınırlar `src/lib/page-limits.ts` içinde: dosya başına 20 MB, bölüm başına 200 sayfa ve 300 MB, yazar başına 5 GB. Yerel SeaweedFS her kaynağa izin verir, ayar gerekmez.
