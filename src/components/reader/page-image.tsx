@@ -1,0 +1,91 @@
+"use client";
+
+import { decode } from "blurhash";
+import { useEffect, useRef } from "react";
+import type { PageSegments } from "@/lib/page-segments";
+
+type Segment = PageSegments[number];
+
+// Okuma sütunu en fazla 720 px; yüksek yoğunluklu ekran büyük sürümü seçer.
+const SIZES = "(min-width: 768px) 720px, 100vw";
+const PLACEHOLDER_WIDTH = 32;
+
+const srcSet = (segment: Segment, format: "webp" | "avif") =>
+  segment.variants
+    .map((variant) => `${variant[format]} ${variant.width}w`)
+    .join(", ");
+
+/**
+ * Bir sayfa parçası. Görsel gelene dek arkasında blurhash'ten çizilen bulanık
+ * önizleme durur; ölçüler önceden bilindiği için sayfa kaymaz.
+ */
+export function PageImage({
+  segment,
+  alt,
+  eager = false,
+}: {
+  segment: Segment;
+  alt: string;
+  eager?: boolean;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const placeholderHeight = Math.max(
+    1,
+    Math.round((PLACEHOLDER_WIDTH * segment.height) / segment.width),
+  );
+
+  useEffect(() => {
+    const context = canvas.current?.getContext("2d");
+    if (!context) return;
+    try {
+      const pixels = decode(
+        segment.blurhash,
+        PLACEHOLDER_WIDTH,
+        placeholderHeight,
+      );
+      const image = context.createImageData(
+        PLACEHOLDER_WIDTH,
+        placeholderHeight,
+      );
+      image.data.set(pixels);
+      context.putImageData(image, 0, 0);
+    } catch {
+      // Bozuk önizleme görseli engellemesin.
+    }
+  }, [segment.blurhash, placeholderHeight]);
+
+  const largest = segment.variants.at(-1) ?? segment.variants[0];
+  return (
+    <div
+      className="relative w-full"
+      style={{ aspectRatio: `${segment.width} / ${segment.height}` }}
+    >
+      <canvas
+        ref={canvas}
+        aria-hidden
+        width={PLACEHOLDER_WIDTH}
+        height={placeholderHeight}
+        className="absolute inset-0 size-full"
+      />
+      <picture>
+        <source
+          type="image/avif"
+          srcSet={srcSet(segment, "avif")}
+          sizes={SIZES}
+        />
+        <img
+          src={largest?.webp}
+          srcSet={srcSet(segment, "webp")}
+          sizes={SIZES}
+          width={segment.width}
+          height={segment.height}
+          alt={alt}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          draggable={false}
+          className="relative block h-auto w-full"
+        />
+      </picture>
+    </div>
+  );
+}

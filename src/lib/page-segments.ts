@@ -20,3 +20,22 @@ export const pageSegmentsSchema = z.array(
 );
 
 export type PageSegments = z.infer<typeof pageSegmentsSchema>;
+
+/** Depo anahtarlarını görüntülenebilir adreslere çevirir. */
+export async function resolveSegments(
+  segments: PageSegments,
+  toUrl: (key: string) => Promise<string>,
+): Promise<PageSegments> {
+  return Promise.all(
+    segments.map(async (segment) => ({
+      ...segment,
+      variants: await Promise.all(
+        segment.variants.map(async (variant) => ({
+          ...variant,
+          webp: await toUrl(variant.webp),
+          avif: await toUrl(variant.avif),
+        })),
+      ),
+    })),
+  );
+}

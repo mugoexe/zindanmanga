@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blok: Faz 5 Blok C (stüdyo yükleme arayüzü). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
+Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blok: Faz 5 Blok D (dikey okuyucu). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -33,8 +33,11 @@ Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blo
 - Faz 4 Blok G (kod kısmı): /baslangic (okur ve yazar yolu, tür bağlantıları; doğrulama ve Google kaydından sonra açılır), /sss (FAQ yapılandırılmış verisi), tüm e-postalara HTML sürüm (`src/lib/mail-html.ts`, `pnpm mail:preview`), Dockerfile, compose.prod.yml (2 uygulama işlemi, worker, nginx), deploy/deploy.sh, docs/DEPLOY.md, docs/BETA.md.
 - Faz 5 Blok A: `ChapterPage` (sıra, depo anahtarı, boyut, ölçüler, blurhash, durum), tarayıcıdan depoya imzalı PUT (`/api/chapters/pages`, `/api/chapters/pages/complete`), sınırlar `src/lib/page-limits.ts`, yarım yükleme temizliği (worker, saatlik), CSP'de depo adresi, R2 CORS notu.
 - Faz 5 Blok B: worker 15 saniyede bir yüklenmiş sayfaları alır, ClamAV ile tarar (`src/lib/virus-scan.ts`), doğrular ve işler (`src/lib/page-images.ts`): EXIF silinir, en fazla 1440 px, 1800 px parçalar, 720/1080/1440 WebP ve AVIF, parça başına blurhash, içerikten türeyen dosya adları ve süresiz önbellek. Silinen sayfaların dosyaları tetikleyiciyle `StorageGarbage`'a yazılır, worker 5 dakikada bir depodan siler. `pnpm services:scan` ile yerel ClamAV.
+- Faz 5 Blok C: görsel eserin bölüm sayfasında metin editörü yerine sayfa yöneticisi (`src/components/studio/page-manager.tsx`): sürükle-bırak ya da dosya seçerek toplu yükleme (ada göre sıralı, 50'lik gruplar, aynı anda 3 dosya, ilerleme çubuğu), işlenme durumunun yoklanması, Türkçe hata mesajları, sürükle-bırak ve klavyeyle sıralama, silme, başlık ve not. Önizleme okuyucunun da kullanacağı `PageStrip` bileşeniyle (AVIF/WebP `srcset`, blurhash yer tutucu). Görsel bölüm ancak en az bir sayfası varsa ve hepsi işlenmişse yayımlanır; zamanlanmış bölüm sayfaları hazır olana dek bekler.
 
 ## Alınan kararlar
+- Stüdyo önizlemesi dosyaları imzalı GET adresiyle depodan okur; imza saat başına sabitlenir, böylece yoklama her seferinde görselleri yeniden indirtmez. CSP `img-src` depo adresini içerir.
+- Sayfa sırası tam liste olarak gönderilir; liste bu arada değişmişse (`PAGES_CHANGED`) reddedilir ve yenilenir. Konumlar iki adımda yazılır (benzersizlik çakışmasın), yüklemesi süren sayfalar sona kalır.
 - Dependabot `@types/node` ve PostgreSQL major sürümlerini önermez: tipler çalışma zamanıyla (Node 22) aynı major'da kalır; PostgreSQL major yükseltmesi veri taşıma ister, yerel, canlı ve CI birlikte elle yapılır.
 - Sayfa işleme ayrı kuyruk mesajı yerine veritabanını tarar (öteki işler gibi): Redis boşalsa da sayfa kaybolmaz. Sayfa `updateMany` ile atomik ayrılır, iki worker aynı sayfayı almaz. Bir turda denenen sayfa aynı turda yeniden alınmaz (yoksa üç deneme saniyeler içinde tükeniyordu).
 - ClamAV'a ulaşılamazsa sayfa yayına girmez, deneme hakkından düşmeden bekler. Canlıda `CLAMAV_URL` zorunlu; geliştirmede boşsa tarama atlanır ve kayda yazılır.
@@ -139,6 +142,9 @@ Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blo
 - Bölüm adresi /oku/[eser adresi]/[bölüm kimliği].
 
 ## Açık sorunlar
+- Görsel bölümün herkese açık sayfası henüz metin okuyucusunu açıyor (Blok D). Okurlar için görseller herkese açık adresten (STORAGE_PUBLIC_URL, CDN) sunulmalı; stüdyo önizlemesi imzalı adres kullanıyor.
+- Moderatörün onay ekranı görsel bölümün sayfalarını göstermiyor; yeni yazarın ilk görsel bölümü için gerekli (Blok D ile).
+- Uygulama dışında çalışan betikler (tsx) eser ya da bölüm oluşturunca Next önbellek işlevlerinde takılıyor; deneme verisi arayüzden ya da testlerden kurulmalı.
 - Yazılımla silinen (deletedAt) bölüm ve eserlerin sayfa dosyaları, metinleri gibi saklanır; kalıcı silinince temizlenir.
 - Bu sharp sürümü hareketli WebP yazamıyor; testte iki kareli WebP elle kuruluyor (`tests/unit/page-images.test.ts`).
 - Yayın için proje sahibinde: VPS, shvazar.com'un Cloudflare'e taşınması, origin sertifikası, R2, SMTP (SPF/DKIM/DMARC), Turnstile ve Google anahtarları, ilk yönetici. Adımlar docs/DEPLOY.md.

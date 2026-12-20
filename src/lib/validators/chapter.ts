@@ -29,6 +29,14 @@ export const saveChapterSchema = z.object({
 
 export type SaveChapterInput = z.output<typeof saveChapterSchema>;
 
+export const chapterDetailsSchema = saveChapterSchema.pick({
+  id: true,
+  title: true,
+  authorNote: true,
+});
+
+export type ChapterDetailsInput = z.output<typeof chapterDetailsSchema>;
+
 const YEAR = 366 * 24 * 60 * 60 * 1000;
 
 export const chapterStatusSchema = z.discriminatedUnion("status", [
