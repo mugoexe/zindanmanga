@@ -5,9 +5,9 @@
 **Dikkat:** Depolama ve bant genişliği maliyeti bu fazda başlar. Görsel boyutlarına ve kotaya baştan sınır koy.
 
 ## Blok A: Veri modeli ve yükleme
-- [ ] Prisma: `ChapterPage` (sıra, anahtar, genişlik, yükseklik, blurhash)
-- [ ] Önceden imzalı URL ile doğrudan depoya yükleme
-- [ ] Limitler: dosya başına boyut, bölüm başına sayfa/boyut, yazar başına depolama kotası
+- [x] Prisma: `ChapterPage` (sıra, anahtar, genişlik, yükseklik, blurhash)
+- [x] Önceden imzalı URL ile doğrudan depoya yükleme
+- [x] Limitler: dosya başına boyut, bölüm başına sayfa/boyut, yazar başına depolama kotası
 
 ## Blok B: Worker hattı
 - [ ] BullMQ iş: gerçek MIME ve boyut doğrulama, EXIF temizleme

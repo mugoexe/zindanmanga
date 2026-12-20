@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 4. Blok G kodu bitti; kalan işler proje sahibinde (sunucu, alan adı, görüşmeler). Sonra v0.5 beta. Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
+Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blok: Faz 5 Blok B (worker hattı). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -31,8 +31,12 @@ Aktif faz: 4. Blok G kodu bitti; kalan işler proje sahibinde (sunucu, alan adı
 
 - Faz 4 Blok F: güvenlik kontrol listesi (docs/SECURITY.md), Dependabot ve CI'da `pnpm audit`, tüm istek sınırlarının testi, metin aramasına sınır (60/dk), `pnpm db:backup` ve `pnpm db:restore-check` (tatbikat yapıldı), k6 okuma yük testi (docs/OPERATIONS.md).
 - Faz 4 Blok G (kod kısmı): /baslangic (okur ve yazar yolu, tür bağlantıları; doğrulama ve Google kaydından sonra açılır), /sss (FAQ yapılandırılmış verisi), tüm e-postalara HTML sürüm (`src/lib/mail-html.ts`, `pnpm mail:preview`), Dockerfile, compose.prod.yml (2 uygulama işlemi, worker, nginx), deploy/deploy.sh, docs/DEPLOY.md, docs/BETA.md.
+- Faz 5 Blok A: `ChapterPage` (sıra, depo anahtarı, boyut, ölçüler, blurhash, durum), tarayıcıdan depoya imzalı PUT (`/api/chapters/pages`, `/api/chapters/pages/complete`), sınırlar `src/lib/page-limits.ts`, yarım yükleme temizliği (worker, saatlik), CSP'de depo adresi, R2 CORS notu.
 
 ## Alınan kararlar
+- Görsel sayfalar sunucudan geçmez: tarayıcı 10 dakikalık imzalı adresle depoya yükler, imzaya içerik türü ve boyut girer. Tamamlamada depodaki nesne beyanla karşılaştırılır, tutmazsa silinir. İçeriğin gerçekten görsel olduğunu Blok B'deki worker denetler.
+- Kota ayrı sayaç tutmaz, yazarın sayfalarının toplamıdır; bekleyen yüklemeler de sayılır. Yazarın yükleme istekleri kullanıcı satırı kilitlenerek sırayla yürür (kilitsiz denemede 6 eşzamanlı istekten 6'sı geçip kotayı aştı).
+- AWS SDK'da `requestChecksumCalculation: "WHEN_REQUIRED"`: varsayılan ayar imzalı adrese boş gövdenin sağlama toplamını yazıyor ve tarayıcı yüklemesi reddediliyordu.
 - E-postaların HTML sürümü düz metinden üretilir (kaçışlanır, yalnızca paragraf, bağlantı ve ilk adres için düğme eklenir). Ayrı şablon dili yok; metinler tek yerde (`tr.json` mail).
 - Onboarding bir kez gösterilmek için durum tutmaz: doğrulama sonrası giriş ve Google ile ilk kayıt /baslangic'a gider, sayfa herkese açık ve SSS'den bağlantılı.
 - Canlı imaj veritabanına bağlanarak derlenir (cacheComponents kabukları derlemede çizer); sıra deploy/deploy.sh'de: veritabanı, migrasyon (bağımlılık katmanından), imaj, uygulama.
@@ -129,6 +133,7 @@ Aktif faz: 4. Blok G kodu bitti; kalan işler proje sahibinde (sunucu, alan adı
 - Bölüm adresi /oku/[eser adresi]/[bölüm kimliği].
 
 ## Açık sorunlar
+- Hesap kalıcı silinince ya da bölüm silinince sayfa dosyaları depoda kalıyor (satırlar siliniyor). Blok B'de dosya temizliğiyle birlikte ele alınacak.
 - Yayın için proje sahibinde: VPS, shvazar.com'un Cloudflare'e taşınması, origin sertifikası, R2, SMTP (SPF/DKIM/DMARC), Turnstile ve Google anahtarları, ilk yönetici. Adımlar docs/DEPLOY.md.
 - Üretim imajı 1,6 GB (worker TypeScript'i doğrudan çalıştırıyor, tüm bağımlılıklar içinde). Worker derlenip standalone çıktıya geçilerek küçültülebilir.
 - Yerel podman denemesinin verisi `zindan-prod_postgres-data` ve `zindan-prod_redis-data` birimlerinde duruyor; gerekmiyorsa silinebilir.

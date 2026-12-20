@@ -259,6 +259,41 @@ model WorkTag {
   @@index([tagId])
 }
 
+enum PageStatus {
+  // Yükleme adresi verildi, dosya henüz gelmedi.
+  PENDING
+  // Dosya depoda, işlenmeyi bekliyor.
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+}
+
+/// Görsel bölümün (webtoon, manhua, manga) tek sayfası.
+model ChapterPage {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  chapterId   String     @db.Uuid
+  position    Int
+  // Yazarın yüklediği özgün dosya. Anahtarı sunucu üretir.
+  sourceKey   String     @unique @db.VarChar(200)
+  contentType String     @db.VarChar(20)
+  // Yükleme tamamlanınca depodaki gerçek boyut. Kota bundan hesaplanır.
+  bytes       Int
+  width       Int?
+  height      Int?
+  blurhash    String?    @db.VarChar(100)
+  status      PageStatus @default(PENDING)
+  // Hata kodu, metin değil.
+  error       String?    @db.VarChar(40)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([chapterId, position])
+  @@index([status, createdAt])
+}
+
 enum ChapterStatus {
   DRAFT
   SCHEDULED
@@ -293,6 +328,7 @@ model Chapter {
   progress      ReadingProgress[]
   views         ChapterView?
   comments      Comment[]
+  pages         ChapterPage[]
   notifications Notification[]
 
   // Silinen bölümün numarası yeniden kullanılabilir.
