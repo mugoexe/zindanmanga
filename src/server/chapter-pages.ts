@@ -10,7 +10,7 @@ import {
   UPLOAD_URL_TTL,
 } from "@/lib/page-limits";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
-import { deleteObject, headObject, presignPut } from "@/lib/storage";
+import { headObject, presignPut } from "@/lib/storage";
 import type {
   CompletePageUploadsInput,
   RequestPageUploadsInput,
@@ -19,7 +19,6 @@ import { failure, type ActionResult } from "@/server/result";
 
 const VISUAL: WorkType[] = [WorkType.WEBTOON, WorkType.MANHUA, WorkType.MANGA];
 const NOT_FOUND = failure(404, "NOT_FOUND");
-const CLEAN_BATCH = 500;
 
 export type PageUpload = { id: string; position: number; url: string };
 
@@ -144,7 +143,7 @@ export async function completePageUploads(
         stored.bytes !== page.bytes ||
         stored.contentType !== page.contentType
       ) {
-        await deleteObject(page.sourceKey);
+        // Dosyayı satır silinince tetikleyici silinecekler listesine yazar.
         await db.chapterPage.deleteMany({
           where: { id: page.id, status: PageStatus.PENDING },
         });
@@ -162,27 +161,14 @@ export async function completePageUploads(
   return { error: null, pages };
 }
 
-/** Dosyası hiç gelmeyen sayfaları ve yarım kalmış nesneleri siler. */
+/**
+ * Dosyası hiç gelmeyen sayfaları siler. Yarım kalmış nesneleri tetikleyici
+ * silinecekler listesine yazar, worker depodan kaldırır.
+ */
 export async function cleanPendingPages(now: Date): Promise<number> {
   const before = new Date(now.getTime() - PENDING_PAGE_TTL * 1000);
-  const stale = await db.chapterPage.findMany({
-    where: { status: PageStatus.PENDING, createdAt: { lt: before } },
-    orderBy: { createdAt: "asc" },
-    take: CLEAN_BATCH,
-    select: { id: true, sourceKey: true },
-  });
-  const removed: string[] = [];
-  for (const page of stale) {
-    try {
-      await deleteObject(page.sourceKey);
-      removed.push(page.id);
-    } catch (error) {
-      // Satır kalır, bir sonraki turda yeniden denenir.
-      log.error("page.clean_failed", { pageId: page.id, error });
-    }
-  }
   const { count } = await db.chapterPage.deleteMany({
-    where: { id: { in: removed }, status: PageStatus.PENDING },
+    where: { status: PageStatus.PENDING, createdAt: { lt: before } },
   });
   return count;
 }

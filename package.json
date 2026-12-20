@@ -8,6 +8,7 @@
   },
   "scripts": {
     "services:up": "podman-compose up -d",
+    "services:scan": "podman-compose --profile scan up -d scanner",
     "services:down": "podman-compose down",
     "services:status": "podman-compose ps",
     "dev": "next dev",
@@ -48,6 +49,7 @@
     "@tiptap/starter-kit": "3.35.2",
     "argon2": "0.45.3",
     "better-auth": "1.7.30",
+    "blurhash": "^2.0.5",
     "bullmq": "6.7.15",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

@@ -282,7 +282,11 @@ model ChapterPage {
   width       Int?
   height      Int?
   blurhash    String?    @db.VarChar(100)
+  // İşlenmiş parçalar ve varyant dosyaları (src/lib/page-segments.ts).
+  segments    Json?
   status      PageStatus @default(PENDING)
+  // Yarıda kalan işleme denemeleri. Sınırı aşan sayfa FAILED olur.
+  attempts    Int        @default(0)
   // Hata kodu, metin değil.
   error       String?    @db.VarChar(40)
   createdAt   DateTime   @default(now()) @db.Timestamptz(3)
@@ -292,6 +296,14 @@ model ChapterPage {
 
   @@unique([chapterId, position])
   @@index([status, createdAt])
+}
+
+/// Depodan silinecek dosyalar. Sayfa satırı silinince tetikleyici doldurur
+/// (zincirleme silmeler dahil), worker boşaltır.
+model StorageGarbage {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  key       String   @db.VarChar(200)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
 }
 
 enum ChapterStatus {

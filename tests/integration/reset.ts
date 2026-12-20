@@ -9,4 +9,6 @@ export async function resetDatabase(): Promise<void> {
   await db.work.deleteMany();
   await db.tag.deleteMany();
   await db.user.deleteMany();
+  // Sayfa silmeleri tetikleyiciyle buraya satır yazar.
+  await db.storageGarbage.deleteMany();
 }
