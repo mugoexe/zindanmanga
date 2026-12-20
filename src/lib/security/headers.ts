@@ -10,8 +10,12 @@ const TURNSTILE = "https://challenges.cloudflare.com";
 export function contentSecurityPolicy(options: {
   dev: boolean;
   sentryDsn?: string;
+  storageEndpoint?: string;
 }): string {
   const sentry = options.sentryDsn ? [new URL(options.sentryDsn).origin] : [];
+  const storage = options.storageEndpoint
+    ? [new URL(options.storageEndpoint).origin]
+    : [];
   const directives = {
     "default-src": ["'self'"],
     "script-src": [
@@ -24,7 +28,8 @@ export function contentSecurityPolicy(options: {
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "blob:", "data:"],
     "font-src": ["'self'"],
-    "connect-src": ["'self'", TURNSTILE, ...sentry],
+    // Sayfa görselleri tarayıcıdan doğrudan depoya yüklenir.
+    "connect-src": ["'self'", TURNSTILE, ...sentry, ...storage],
     "frame-src": [TURNSTILE],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

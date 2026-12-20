@@ -40,7 +40,7 @@ Neden önemli: nginx istemci IP'sini `CF-Connecting-IP` başlığından alır. S
 | --- | --- |
 | `POSTGRES_PASSWORD`, `AUTH_SECRET`, `SIGNED_URL_SECRET` | `openssl rand -base64 48` |
 | `AUTH_URL` | `https://zindan.shvazar.com` (staging'de kendi adresi) |
-| `STORAGE_*` | Cloudflare R2: kova ve yalnızca o kovaya yetkili API anahtarı |
+| `STORAGE_*` | Cloudflare R2: kova ve yalnızca o kovaya yetkili API anahtarı. Kovada CORS kuralı gerekir (aşağıda). |
 | `TURNSTILE_*` | Cloudflare Turnstile: alan adına özel site anahtarı |
 | `GOOGLE_*` | Google Cloud Console, OAuth istemcisi. Yönlendirme adresi: `<AUTH_URL>/api/auth/callback/google` |
 | `EMAIL_SMTP_URL`, `EMAIL_FROM` | İşlemsel e-posta servisi (ör. Amazon SES, Postmark, Brevo) |
@@ -94,6 +94,7 @@ Yedek alındıktan sonra ayda bir `db:restore-check` çalıştırılır.
 - [ ] Sunucu IP'sine doğrudan bağlanınca yanıt gelmiyor (güvenlik duvarı).
 - [ ] Kayıt, doğrulama e-postası (gelen kutusuna düşüyor), giriş, Google ile giriş.
 - [ ] Kapak yükleme R2'ye gidiyor, `cdn.zindan.shvazar.com`'dan açılıyor.
+- [ ] Stüdyoda görsel bölüm sayfası yükleniyor (tarayıcı konsolunda CORS hatası yok).
 - [ ] Yönetici iki aşamalı girişi kuruldu, yedek kodlar saklandı.
 - [ ] Gece yedeği çalıştı, başka yere kopyalandı, `db:restore-check` başarılı.
 - [ ] Staging'de k6 okuma testi (docs/OPERATIONS.md) tekrarlandı.
@@ -114,3 +115,20 @@ Aynı yığın bu makinede podman ile kuruldu (8080/8443, kendinden imzalı sert
 Rootless podman derleme sırasında özel ağa bağlanamadığından yerelde imaj, veritabanı portu geçici olarak açılıp `--network host` ile derlendi. Sunucudaki Docker'da `deploy.sh` olduğu gibi çalışır. Yerel denemenin verisi `zindan-prod_postgres-data` ve `zindan-prod_redis-data` birimlerinde duruyor.
 
 İmaj 1,6 GB: worker TypeScript'i doğrudan çalıştırdığı için tüm bağımlılıklar içinde. İleride worker derlenip `next build` çıktısı standalone yapılarak küçültülebilir.
+
+## R2 CORS kuralı
+
+Görsel bölüm sayfaları tarayıcıdan doğrudan R2'ye yüklenir, sunucudan geçmez. Kovanın Settings → CORS Policy bölümüne şu kural girilir (staging için kendi adresiyle):
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://zindan.shvazar.com"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+Yükleme adresi 10 dakika geçerlidir; içerik türü ve boyut imzaya girer. Sınırlar `src/lib/page-limits.ts` içinde: dosya başına 20 MB, bölüm başına 200 sayfa ve 300 MB, yazar başına 5 GB. Yerel SeaweedFS her kaynağa izin verir, ayar gerekmez.
