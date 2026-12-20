@@ -28,11 +28,11 @@
 - [x] Tekrarlayan ihlalde hesap kapatma politikası
 
 ## Blok E: Yasal sayfalar ve KVKK
-- [ ] Aydınlatma metni, gizlilik politikası, çerez bildirimi ve bandı
-- [ ] Kullanım şartları ve içerik kuralları
-- [ ] Hesap silme tam akışı ve veri dışa aktarma
-- [ ] Saklama ve imha politikası
-- [ ] VERBİS eşiğini KVKK sitesinden kontrol et (karar: kayıt gerekli mi)
+- [x] Aydınlatma metni, gizlilik politikası, çerez bildirimi ve bandı
+- [x] Kullanım şartları ve içerik kuralları
+- [x] Hesap silme tam akışı ve veri dışa aktarma
+- [x] Saklama ve imha politikası
+- [x] VERBİS eşiğini KVKK sitesinden kontrol et (karar: kayıt gerekli mi)
 
 ## Blok F: Güvenlik ve dayanıklılık
 - [ ] ARCHITECTURE.md bölüm 8 kontrol listesinin tamamı

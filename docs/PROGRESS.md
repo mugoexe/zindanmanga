@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 4. Sıradaki blok: E (yasal sayfalar ve KVKK). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
+Aktif faz: 4. Sıradaki blok: F (güvenlik ve dayanıklılık). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -27,8 +27,11 @@ Aktif faz: 4. Sıradaki blok: E (yasal sayfalar ve KVKK). Faz 3 Blok F (isteğe 
 - Faz 4 Blok B: iki aşamalı giriş (ekip için zorunlu), isteğe bağlı IP kısıtı, yönetim paneli (özet, kullanıcı ve rol, tür, etiket, editör seçimi, duyuru), değiştirilemez yönetim kaydı.
 - Faz 4 Blok C: yasaklı ifade filtresi (engelle veya moderatöre gönder), yeni hesap sınırları, ilk bölüm onayı (ayarlanabilir), çocuk istismarı şikâyetinde anında gizleme, içerik kuralları sayfası (/kurallar).
 - Faz 4 Blok D: telif bildirimi (/telif, giriş gerekmez, IP ve e-posta sınırı), moderatör telif sekmesi, tek adımda kaldırma (yazara bildirim, bildirene e-posta), karşı bildirim (itirazla geri getirme, bildirene e-posta), 3 kesinleşmiş ihlalde hesap kapatma önerisi.
+- Faz 4 Blok E: yasal sayfalar (/yasal/aydinlatma, gizlilik, kullanim-sartlari, cerezler, saklama; taslak), çerez bilgilendirme bandı, kayıt formunda ve alt bilgide bağlantılar, /hesap/veriler (JSON dışa aktarma, şifreyle hesap silme), 30 günlük geri açma ve kalıcı silme işi, günlük saklama işi (şikâyet kopyası 1 yıl, telif bildireni 2 yıl, eski oturumlar).
 
 ## Alınan kararlar
+- VERBİS: Kurul’un 2018/87 kararı (2023/1154 ve 2025/1572 değişiklikleriyle) yıllık çalışan sayısı 50’den az ve yıllık mali bilanço toplamı 100 milyon TL’den az, ana faaliyeti özel nitelikli veri işleme olmayan veri sorumlularını kayıttan muaf tutar. Zindan bu eşiklerin altında, kayıt şimdilik gerekmez; her yıl bilanço sonrası yeniden bakılmalı (kaynak: kvkk.gov.tr duyuruları, 19.12.2026).
+- Çerezler yalnızca zorunlu ve işlevsel olduğu için bant onay değil bilgilendirmedir. Analiz veya reklam aracı eklenirse onay seçeneği şart.
 - `Button` tarayıcı kodu yüklenmeden `onClick` alan düğmeleri kapalı tutar (yutulan tıklamalar). Stiller `button-variants.ts` içinde, sunucu bileşenleri oradan alır.
 - Yasaklı ifadeler (src/lib/content-filter.ts, src/server/content-filter.ts) sadeleştirilmiş hâlleriyle saklanır; Türkçe harf, boşluk, rakam ve yinelenen harf oyunları yakalanır, 4 harften kısalar yalnızca tam kelime aranır. Liste süreçlerde Redis sürüm numarasıyla eşitlenir. Filtrenin işaretlediği içerik `FILTER` nedenli, şikâyetçisiz bir şikâyet olarak kuyruğa düşer.
 - Yeni hesap (ilk 3 gün): bağlantı paylaşamaz, dakikada 2 ve günde 30 yorum.
@@ -87,12 +90,12 @@ Aktif faz: 4. Sıradaki blok: E (yasal sayfalar ve KVKK). Faz 3 Blok F (isteğe 
 - CSP (src/lib/security/headers.ts) `script-src 'unsafe-inline'` içerir: nonce, `cacheComponents` ile çalışmıyor. Bu yüzden ham HTML basmama kuralı esnetilemez. Yeni dış kaynak (CDN, ödeme formu) eklenince CSP de güncellenir.
 - Sunucuda `console` yerine `log` (src/lib/log.ts). E-posta, sır ve sorgu değerlerini siler. Canlıda `console.warn/error` da buradan geçer.
 - JSON API uçları `userRoute` (src/server/api.ts) ile yazılır, örnek: /api/account/delete. Formlar sunucu işlemi kullanır.
-- Hesap kapatma yalnızca `deletedAt` yazar ve oturumları siler. Ekranı, bekleme süresi ve kalıcı silme Faz 4’te.
+- Hesap silme `deletedAt` yazar ve oturumları siler; 30 gün içinde girişle geri açılır (`account-restore.ts`). Süre dolunca worker (`purge-accounts`, saatlik) eserleri ve bölümleri siler, yorumları boş yer tutucuya çevirir, puan, takip, kütüphane ve oturumları siler, kullanıcı satırını anonimleştirir (`purgedAt`). Satır kalır: moderasyon kararları ve yönetim kayıtları ona bağlı.
 - `SENTRY_DSN` derleme sırasında da tanımlı olmalı (tarayıcı kodu ve CSP’ye yazılır).
 - Eserin tek türü (`Genre`, migrasyonla gelir) ve sıralı en fazla 10 etiketi var (`WorkTag.position` 0-9). Etiket tekilliği slug ile, adres parçası `slugify` (src/lib/slug.ts) ile üretilir.
 - Yayın kuralları veritabanında da denetlenir: özgünlük onayı olmadan eser, tarihi olmadan zamanlı bölüm olmaz. Bölüm numarası silinmemişler arasında tekildir (Prisma `partialIndexes` önizleme özelliği).
 - Bölüm metni TipTap JSON olarak `ChapterText` içinde, listelerde okunmaz. `revision`, iki sekmeden yazmada çakışmayı yakalamak için.
-- Okuma konumu bölümün binde kaçı olduğudur (0-1000). Eseri olan kullanıcı satırı silinemez, hesap silmede ne olacağı Faz 4’te.
+- Okuma konumu bölümün binde kaçı olduğudur (0-1000). Eseri olan kullanıcı satırı silinemez; hesap silmede eserler kalıcı silme işiyle gider.
 - Kullanıcı adı olan herkes eser açabilir, ilk eserde okur rolü yazara yükselir. Eser işlemleri src/server/works.ts içinde, her sorguda sahiplik koşulu var.
 - Taslağın adresi adıyla birlikte değişir, yayımlanınca sabitlenir. Cinsel içerik uyarısı olan eser 18 yaş ve üstü olmak zorunda.
 - Görsel yükleme ortak: src/server/images.ts ve `ImageForm`. Kapak 800x1200 WebP, kapağı olmayana `WorkCover` adından kapak çizer.
@@ -126,6 +129,8 @@ Aktif faz: 4. Sıradaki blok: E (yasal sayfalar ve KVKK). Faz 3 Blok F (isteğe 
 - Sentry gerçek hesapla denenmedi, kaynak haritası yüklenmiyor (canlı hatalarda kod adları kısaltılmış görünür).
 - Yayına çıkarken: ters vekil `x-forwarded-for` başlığını gerçek istemci IP’siyle ezmeli, yoksa IP bazlı deneme sınırı aşılabilir. Turnstile, Google ve SMTP için gerçek anahtarlar gerekir (şu an Cloudflare test anahtarları).
 - Yayından önce: yönetim panelinden “ilk bölüm onayı” açılmalı ve yasaklı ifade listesi doldurulmalı. İçerik kuralları metni hukukçuya gösterilmeli.
-- Kayıt formunda kullanım koşulları ve KVKK aydınlatma bağlantısı yok, metinler hazır olunca eklenecek (yayından önce zorunlu).
+- Yasal metinlerde (/yasal/*) köşeli parantezli yerler doldurulmalı: işletme unvanı, adres, MERSİS, başvuru e-postası. Metinler hukukçuya gösterilmeli. Sunucu kayıtlarının 90 günde silinmesi barındırma ayarına bağlı.
+- Kayıtta kullanım şartları açık onay kutusuyla değil, düğmenin üstündeki metinle kabul ediliyor; hukukçu kutu isterse eklenir.
+- Yalnızca Google ile giren kullanıcı hesabını silmek için önce şifre belirlemeli.
 - shvazar.com’da iletişim bilgisi yok, http’den https’e otomatik yönlendirme kapalı.
 - Faz 0 Blok A (alan adı, marka sorgusu, politikalar) ve Blok D (wireframe) bekliyor.

@@ -174,8 +174,12 @@ describe("giriş", () => {
     expect(await db.session.count()).toBe(1);
   });
 
-  it.each([{ status: "SUSPENDED" as const }, { deletedAt: new Date() }])(
-    "askıdaki veya silinmiş hesaba oturum açmaz: %o",
+  it.each([
+    { status: "SUSPENDED" as const },
+    { deletedAt: new Date(Date.now() - 31 * 86_400_000) },
+    { deletedAt: new Date(), purgedAt: new Date() },
+  ])(
+    "askıdaki veya bekleme süresi dolmuş hesaba oturum açmaz: %o",
     async (data) => {
       const user = await verifiedUser("kule_1");
       await db.user.update({ where: { id: user.id }, data });
@@ -186,6 +190,17 @@ describe("giriş", () => {
       expect(await db.session.count()).toBe(0);
     },
   );
+
+  it("30 gün içinde giriş, silinen hesabı geri açar", async () => {
+    const user = await verifiedUser("kule_1");
+    await db.user.update({
+      where: { id: user.id },
+      data: { deletedAt: new Date(Date.now() - 29 * 86_400_000) },
+    });
+    expect((await signIn("kule_1@example.com")).status).toBe(200);
+    const after = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect(after.deletedAt).toBeNull();
+  });
 
   it("aynı hesaba farklı IP'lerden denemeyi sınırlar", async () => {
     await verifiedUser("kule_1");

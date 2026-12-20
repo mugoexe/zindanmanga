@@ -49,6 +49,8 @@ model User {
   createdAt        DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
   deletedAt        DateTime?  @db.Timestamptz(3)
+  // Kişisel verinin kalıcı silindiği an. Satır kararlar ve kayıtlar için kalır.
+  purgedAt         DateTime?  @db.Timestamptz(3)
 
   profile              Profile?
   accounts             Account[]

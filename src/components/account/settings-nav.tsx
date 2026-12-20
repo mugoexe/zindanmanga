@@ -9,6 +9,7 @@ const items = [
   { href: "/hesap/bildirimler", label: tr.notifications.tab },
   { href: "/hesap/kararlar", label: tr.decisions.tab },
   { href: "/hesap/guvenlik", label: tr.account.securityTab },
+  { href: "/hesap/veriler", label: tr.account.dataTab },
 ] as const;
 
 export function SettingsNav() {

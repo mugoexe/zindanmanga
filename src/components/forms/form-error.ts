@@ -11,6 +11,7 @@ const messages: Record<string, string> = {
   MISSING_RESPONSE: t.captcha,
   INVALID_TOKEN: tr.auth.resetPage.invalidText,
   INVALID_PASSWORD: t.currentPassword,
+  PASSWORD_NOT_SET: t.passwordNotSet,
   USERNAME_ALREADY_SET: t.usernameSet,
   INVALID_IMAGE: t.image,
   IMAGE_TOO_LARGE: t.imageSize,
