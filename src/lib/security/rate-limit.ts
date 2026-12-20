@@ -30,6 +30,25 @@ export async function consumeRateLimit(
     : { allowed: false, retryAfter: Math.max(ttl, 1) };
 }
 
+/**
+ * Aynı işi birkaç saniye içinde bir kez sayar. Üretimde sayfa bileşeni bir
+ * istekte birden çok kez çalışabilir (önce kabuk, sonra içerik); React cache
+ * bu iki geçişi birleştirmez.
+ */
+export async function consumeRateLimitOnce(
+  key: string,
+  work: string,
+  rule: RateLimitRule,
+): Promise<{ allowed: boolean }> {
+  const digest = createHash("sha256").update(work).digest("base64url");
+  const marker = `${PREFIX}once:${key}:${digest}`;
+  if (await redis.set(marker, "1", "EX", 5, "NX")) {
+    return consumeRateLimit(key, rule);
+  }
+  const count = Number((await redis.get(PREFIX + key)) ?? 0);
+  return { allowed: count <= rule.max };
+}
+
 export async function resetRateLimit(key: string): Promise<void> {
   await redis.del(PREFIX + key);
 }

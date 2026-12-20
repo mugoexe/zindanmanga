@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
 import { ListedWork } from "@/components/work/listed-work";
 import { WorkGrid } from "@/components/work/work-grid";
+import { clientIp } from "@/lib/security/client-ip";
+import { consumeRateLimitOnce } from "@/lib/security/rate-limit";
 import { getCurrentUser } from "@/lib/session";
 import { explorePath, exploreSchema, SORTS } from "@/lib/validators/explore";
 import tr from "@/messages/tr.json";
@@ -22,14 +24,27 @@ export const metadata: Metadata = {
 };
 export const instant = false;
 
+/** Metin araması pahalıdır. Mobil ağlarda IP paylaşıldığı için geniş tutulur. */
+const SEARCH_LIMIT = { window: 60, max: 60 };
+const NOTHING = { items: [], count: 0, isClose: false, next: null };
+
 export default async function ExplorePage({
   searchParams,
 }: PageProps<"/kesfet">) {
   const query = exploreSchema.parse(await searchParams);
   const { imlec, ...filters } = query;
   const user = await getCurrentUser();
+  const isLimited =
+    query.q !== undefined &&
+    !(
+      await consumeRateLimitOnce(
+        `search:${user?.id ?? (await clientIp())}`,
+        explorePath(query),
+        SEARCH_LIMIT,
+      )
+    ).allowed;
   const [{ items, count, isClose, next }, genres, tag] = await Promise.all([
-    exploreWorks(user, query),
+    isLimited ? NOTHING : exploreWorks(user, query),
     listGenres(),
     query.etiket ? findTag(query.etiket) : null,
   ]);
@@ -96,7 +111,11 @@ export default async function ExplorePage({
           {t.close.replace("{query}", () => query.q ?? "")}
         </p>
       )}
-      {items.length > 0 ? (
+      {isLimited ? (
+        <p role="alert" className="mt-12 text-xl font-semibold">
+          {t.limited}
+        </p>
+      ) : items.length > 0 ? (
         <div className="mt-8">
           <WorkGrid>
             {items.map((item) => (

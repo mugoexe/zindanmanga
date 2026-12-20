@@ -35,10 +35,10 @@
 - [x] VERBİS eşiğini KVKK sitesinden kontrol et (karar: kayıt gerekli mi)
 
 ## Blok F: Güvenlik ve dayanıklılık
-- [ ] ARCHITECTURE.md bölüm 8 kontrol listesinin tamamı
-- [ ] Bağımlılık taraması, rate limit testi
-- [ ] Günlük DB yedeği ve **geri yükleme tatbikatı**
-- [ ] k6 ile novel okuma yük testi
+- [x] ARCHITECTURE.md bölüm 8 kontrol listesinin tamamı
+- [x] Bağımlılık taraması, rate limit testi
+- [x] Günlük DB yedeği ve **geri yükleme tatbikatı**
+- [x] k6 ile novel okuma yük testi
 
 ## Blok G: Beta hazırlığı
 - [ ] Onboarding sayfası, SSS, e-posta şablonları
@@ -48,7 +48,7 @@
 ## Kabul kriterleri
 - [ ] Rapor → karar → kaldırma akışı uçtan uca çalışıyor
 - [ ] Yasal sayfalar yayında ve hukukçu onaylı
-- [ ] Yedekten geri dönüş denendi ve belgelendi
+- [x] Yedekten geri dönüş denendi ve belgelendi
 - [ ] Güvenlik kontrol listesi tamam, yük testi hedefi karşılandı
 
 ## Bitiriş

@@ -45,3 +45,23 @@ test("olmayan adres Türkçe 404 verir", async ({ page }) => {
     .click();
   await expect(page).toHaveURL("/");
 });
+
+test("metin araması dakikada 60 kez, sonra uyarı", async ({ request }) => {
+  // Koşut testlerle karışmasın diye bu teste özgü IP.
+  const ip = `198.51.100.${1 + Math.floor(Math.random() * 250)}`;
+  const search = (q: string) =>
+    request.get(`/kesfet?q=${q}`, { headers: { "x-forwarded-for": ip } });
+  const limited = "Çok sık arama yaptın";
+  for (let i = 0; i < 60; i++) {
+    expect(
+      await (await search(`deniz${i}`)).text(),
+      `arama ${i}`,
+    ).not.toContain(limited);
+  }
+  expect(await (await search("deniz")).text()).toContain(limited);
+  // Aramasız gezinme sınırlanmaz.
+  const browse = await request.get("/kesfet", {
+    headers: { "x-forwarded-for": ip },
+  });
+  expect(await browse.text()).not.toContain(limited);
+});

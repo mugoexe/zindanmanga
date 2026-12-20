@@ -7,3 +7,8 @@ allowBuilds:
   unrs-resolver: false
   # Migrasyon motorunu indirir.
   "@prisma/engines": true
+
+# Prisma yapılandırma yükleyicisinin bağımlılığındaki açık (GHSA-7589-6fvf-x4pw).
+# Prisma yeni sürüm çıkarınca kaldırılabilir.
+overrides:
+  effect: ">=3.22.1 <4"

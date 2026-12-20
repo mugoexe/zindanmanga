@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { clientIp } from "@/lib/security/client-ip";
 import { getCurrentUser } from "@/lib/session";
 import { claimSchema } from "@/lib/validators/copyright";
 import { submitClaim } from "@/server/copyright";
@@ -12,7 +12,5 @@ export async function submitClaimAction(
 ): Promise<ActionResult & { claimId?: string }> {
   const parsed = claimSchema.safeParse(input);
   if (!parsed.success) return failure(400, "INVALID_INPUT");
-  const ip =
-    (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
-  return submitClaim(parsed.data, await getCurrentUser(), ip);
+  return submitClaim(parsed.data, await getCurrentUser(), await clientIp());
 }
