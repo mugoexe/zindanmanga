@@ -34,6 +34,7 @@ Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blo
 - Faz 5 Blok A: `ChapterPage` (sıra, depo anahtarı, boyut, ölçüler, blurhash, durum), tarayıcıdan depoya imzalı PUT (`/api/chapters/pages`, `/api/chapters/pages/complete`), sınırlar `src/lib/page-limits.ts`, yarım yükleme temizliği (worker, saatlik), CSP'de depo adresi, R2 CORS notu.
 
 ## Alınan kararlar
+- Dependabot `@types/node` ve PostgreSQL major sürümlerini önermez: tipler çalışma zamanıyla (Node 22) aynı major'da kalır; PostgreSQL major yükseltmesi veri taşıma ister, yerel, canlı ve CI birlikte elle yapılır.
 - Görsel sayfalar sunucudan geçmez: tarayıcı 10 dakikalık imzalı adresle depoya yükler, imzaya içerik türü ve boyut girer. Tamamlamada depodaki nesne beyanla karşılaştırılır, tutmazsa silinir. İçeriğin gerçekten görsel olduğunu Blok B'deki worker denetler.
 - Kota ayrı sayaç tutmaz, yazarın sayfalarının toplamıdır; bekleyen yüklemeler de sayılır. Yazarın yükleme istekleri kullanıcı satırı kilitlenerek sırayla yürür (kilitsiz denemede 6 eşzamanlı istekten 6'sı geçip kotayı aştı).
 - AWS SDK'da `requestChecksumCalculation: "WHEN_REQUIRED"`: varsayılan ayar imzalı adrese boş gövdenin sağlama toplamını yazıyor ve tarayıcı yüklemesi reddediliyordu.
