@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 4. Sıradaki blok: F (güvenlik ve dayanıklılık). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
+Aktif faz: 4. Sıradaki blok: G (beta hazırlığı). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -29,7 +29,14 @@ Aktif faz: 4. Sıradaki blok: F (güvenlik ve dayanıklılık). Faz 3 Blok F (is
 - Faz 4 Blok D: telif bildirimi (/telif, giriş gerekmez, IP ve e-posta sınırı), moderatör telif sekmesi, tek adımda kaldırma (yazara bildirim, bildirene e-posta), karşı bildirim (itirazla geri getirme, bildirene e-posta), 3 kesinleşmiş ihlalde hesap kapatma önerisi.
 - Faz 4 Blok E: yasal sayfalar (/yasal/aydinlatma, gizlilik, kullanim-sartlari, cerezler, saklama; taslak), çerez bilgilendirme bandı, kayıt formunda ve alt bilgide bağlantılar, /hesap/veriler (JSON dışa aktarma, şifreyle hesap silme), 30 günlük geri açma ve kalıcı silme işi, günlük saklama işi (şikâyet kopyası 1 yıl, telif bildireni 2 yıl, eski oturumlar).
 
+- Faz 4 Blok F: güvenlik kontrol listesi (docs/SECURITY.md), Dependabot ve CI'da `pnpm audit`, tüm istek sınırlarının testi, metin aramasına sınır (60/dk), `pnpm db:backup` ve `pnpm db:restore-check` (tatbikat yapıldı), k6 okuma yük testi (docs/OPERATIONS.md).
+
 ## Alınan kararlar
+- Yorumda Turnstile yok: hesap kaydı zaten Turnstile'dan geçiyor, yeni hesap sınırları ve filtre var. Kötüye kullanımda eklenir.
+- Virüs taraması yok: görseller yeniden kodlanıyor, .docx saklanmıyor. Kullanıcı dosyası olduğu gibi sunulmaya başlarsa (Faz 5-6) ClamAV.
+- effect paketi `pnpm-workspace.yaml` overrides ile >=3.22.1 (Prisma yeni sürüm çıkarınca kaldırılabilir).
+- Sayfa bileşeni üretimde bir istekte iki kez çalışıyor; sayfada tüketilen sınır `consumeRateLimitOnce` ile aynı iş için 5 sn içinde bir kez sayılır.
+- Canlıda en az 4 Node işlemi (ölçüm: tek işlem ~6.400 eşzamanlı okur, sonra çöküyor; 2 işlem ~12.800 okuru p95 249 ms ile taşıdı). Ayrıntı docs/OPERATIONS.md.
 - VERBİS: Kurul’un 2018/87 kararı (2023/1154 ve 2025/1572 değişiklikleriyle) yıllık çalışan sayısı 50’den az ve yıllık mali bilanço toplamı 100 milyon TL’den az, ana faaliyeti özel nitelikli veri işleme olmayan veri sorumlularını kayıttan muaf tutar. Zindan bu eşiklerin altında, kayıt şimdilik gerekmez; her yıl bilanço sonrası yeniden bakılmalı (kaynak: kvkk.gov.tr duyuruları, 19.12.2026).
 - Çerezler yalnızca zorunlu ve işlevsel olduğu için bant onay değil bilgilendirmedir. Analiz veya reklam aracı eklenirse onay seçeneği şart.
 - `Button` tarayıcı kodu yüklenmeden `onClick` alan düğmeleri kapalı tutar (yutulan tıklamalar). Stiller `button-variants.ts` içinde, sunucu bileşenleri oradan alır.
@@ -117,6 +124,8 @@ Aktif faz: 4. Sıradaki blok: F (güvenlik ve dayanıklılık). Faz 3 Blok F (is
 - Bölüm adresi /oku/[eser adresi]/[bölüm kimliği].
 
 ## Açık sorunlar
+- Yük testi hedefi (10 bin okur) yalnızca 2 işlemle karşılandı. Staging'de aynı test tekrar edilmeli; ters vekilde kuyruk sınırı ve kısa zaman aşımı konmalı (kapasite aşılınca istekler birikip sunucu yanıtsız kalıyor).
+- Bölüm sayfası her istekte yeniden çiziliyor (~128 KB HTML). Metni önbellekli statik kabuğa almak tek işlem kapasitesini artırabilir.
 - Telif: karşı bildirimde hak sahibine yazarın açıklaması iletilmiyor, yalnızca sonuç gidiyor. Hukukçu görüşüyle süre (ör. 10 gün bekleme) eklenebilir.
 - Yorum ve inceleme şikâyeti, moderatör silmesi yok (Faz 4). Site herkese açılmadan önce zorunlu.
 - Stüdyo ve yazar sayfasındaki bölüm sayısı `_count` ile hesaplanıyor, çok büyük veride yavaşlayabilir (keşfet hazır değeri kullanıyor).

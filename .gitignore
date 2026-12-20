@@ -15,6 +15,12 @@ next-env.d.ts
 # prisma generate üretir
 src/generated/
 
+# yük testi verisi (tests/load/seed.mts üretir)
+tests/load/targets.json
+
+# veritabanı yedekleri (kişisel veri içerir)
+backups/
+
 # sırlar
 .env
 .env.*

@@ -52,6 +52,8 @@ jobs:
       # pnpm sürümü package.json içindeki packageManager alanından gelir
       - run: corepack enable pnpm
       - run: pnpm install --frozen-lockfile
+      # Yüksek ve kritik açıklı bağımlılık varsa durur.
+      - run: pnpm audit --audit-level high
       - name: Compose dosyasını doğrula
         run: docker compose --env-file .env.example config --quiet
       # Test görselleri için. Service olarak açılamıyor, komut satırı gerekiyor.

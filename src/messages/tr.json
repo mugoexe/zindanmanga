@@ -895,7 +895,8 @@
     "empty": "Henüz yayında eser yok.",
     "more": "Daha fazla göster",
     "first": "Başa dön",
-    "rating": "Puan: {average}"
+    "rating": "Puan: {average}",
+    "limited": "Çok sık arama yaptın. Bir dakika sonra yeniden dene."
   },
   "editorPick": {
     "add": "Editör seçimine ekle",
