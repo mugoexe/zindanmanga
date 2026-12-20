@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 4. Sıradaki blok: G (beta hazırlığı). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
+Aktif faz: 4. Blok G kodu bitti; kalan işler proje sahibinde (sunucu, alan adı, görüşmeler). Sonra v0.5 beta. Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -30,8 +30,13 @@ Aktif faz: 4. Sıradaki blok: G (beta hazırlığı). Faz 3 Blok F (isteğe bağ
 - Faz 4 Blok E: yasal sayfalar (/yasal/aydinlatma, gizlilik, kullanim-sartlari, cerezler, saklama; taslak), çerez bilgilendirme bandı, kayıt formunda ve alt bilgide bağlantılar, /hesap/veriler (JSON dışa aktarma, şifreyle hesap silme), 30 günlük geri açma ve kalıcı silme işi, günlük saklama işi (şikâyet kopyası 1 yıl, telif bildireni 2 yıl, eski oturumlar).
 
 - Faz 4 Blok F: güvenlik kontrol listesi (docs/SECURITY.md), Dependabot ve CI'da `pnpm audit`, tüm istek sınırlarının testi, metin aramasına sınır (60/dk), `pnpm db:backup` ve `pnpm db:restore-check` (tatbikat yapıldı), k6 okuma yük testi (docs/OPERATIONS.md).
+- Faz 4 Blok G (kod kısmı): /baslangic (okur ve yazar yolu, tür bağlantıları; doğrulama ve Google kaydından sonra açılır), /sss (FAQ yapılandırılmış verisi), tüm e-postalara HTML sürüm (`src/lib/mail-html.ts`, `pnpm mail:preview`), Dockerfile, compose.prod.yml (2 uygulama işlemi, worker, nginx), deploy/deploy.sh, docs/DEPLOY.md, docs/BETA.md.
 
 ## Alınan kararlar
+- E-postaların HTML sürümü düz metinden üretilir (kaçışlanır, yalnızca paragraf, bağlantı ve ilk adres için düğme eklenir). Ayrı şablon dili yok; metinler tek yerde (`tr.json` mail).
+- Onboarding bir kez gösterilmek için durum tutmaz: doğrulama sonrası giriş ve Google ile ilk kayıt /baslangic'a gider, sayfa herkese açık ve SSS'den bağlantılı.
+- Canlı imaj veritabanına bağlanarak derlenir (cacheComponents kabukları derlemede çizer); sıra deploy/deploy.sh'de: veritabanı, migrasyon (bağımlılık katmanından), imaj, uygulama.
+- nginx işlem başına en fazla 16 eşzamanlı istek gönderir, fazlası hemen 503 (64'te istekler Node içinde birikip zaman aşımına düşüyordu). IP `CF-Connecting-IP`'den alınır, `X-Forwarded-For` ezilir; sunucu yalnızca Cloudflare'e açık olmalı.
 - Yorumda Turnstile yok: hesap kaydı zaten Turnstile'dan geçiyor, yeni hesap sınırları ve filtre var. Kötüye kullanımda eklenir.
 - Virüs taraması yok: görseller yeniden kodlanıyor, .docx saklanmıyor. Kullanıcı dosyası olduğu gibi sunulmaya başlarsa (Faz 5-6) ClamAV.
 - effect paketi `pnpm-workspace.yaml` overrides ile >=3.22.1 (Prisma yeni sürüm çıkarınca kaldırılabilir).
@@ -124,6 +129,9 @@ Aktif faz: 4. Sıradaki blok: G (beta hazırlığı). Faz 3 Blok F (isteğe bağ
 - Bölüm adresi /oku/[eser adresi]/[bölüm kimliği].
 
 ## Açık sorunlar
+- Yayın için proje sahibinde: VPS, shvazar.com'un Cloudflare'e taşınması, origin sertifikası, R2, SMTP (SPF/DKIM/DMARC), Turnstile ve Google anahtarları, ilk yönetici. Adımlar docs/DEPLOY.md.
+- Üretim imajı 1,6 GB (worker TypeScript'i doğrudan çalıştırıyor, tüm bağımlılıklar içinde). Worker derlenip standalone çıktıya geçilerek küçültülebilir.
+- Yerel podman denemesinin verisi `zindan-prod_postgres-data` ve `zindan-prod_redis-data` birimlerinde duruyor; gerekmiyorsa silinebilir.
 - Yük testi hedefi (10 bin okur) yalnızca 2 işlemle karşılandı. Staging'de aynı test tekrar edilmeli; ters vekilde kuyruk sınırı ve kısa zaman aşımı konmalı (kapasite aşılınca istekler birikip sunucu yanıtsız kalıyor).
 - Bölüm sayfası her istekte yeniden çiziliyor (~128 KB HTML). Metni önbellekli statik kabuğa almak tek işlem kapasitesini artırabilir.
 - Telif: karşı bildirimde hak sahibine yazarın açıklaması iletilmiyor, yalnızca sonuç gidiyor. Hukukçu görüşüyle süre (ör. 10 gün bekleme) eklenebilir.

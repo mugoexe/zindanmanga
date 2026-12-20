@@ -1,0 +1,82 @@
+# Canlı ve staging ortamı. Kurulum ve güncelleme: deploy/deploy.sh (docs/DEPLOY.md).
+# Uygulama imajı derlenirken sayfa kabukları veritabanından önceden çizildiği için
+# imaj compose ile değil, betikle ve veritabanı ağına bağlanarak derlenir.
+# Görseller R2/S3'te durduğu için depolama servisi yok.
+name: zindan-prod
+
+x-app: &app
+  image: zindan:latest
+  env_file: .env.production
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: docker.io/library/postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    restart: unless-stopped
+    # Kuyruk işleri ve sayaçlar kaybolmasın.
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Bekleyen migrasyonları uygular ve çıkar. Uygulama imajından önce çalışabilsin
+  # diye yalnızca bağımlılık katmanından derlenir.
+  migrate:
+    build:
+      context: .
+      target: deps
+    image: zindan-migrate:latest
+    env_file: .env.production
+    restart: "no"
+    profiles: [migrate]
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Yük testine göre tek işlem ~6.400 eşzamanlı okuru taşıyor (docs/OPERATIONS.md).
+  app1: *app
+  app2: *app
+
+  worker:
+    <<: *app
+    command: ["node_modules/.bin/tsx", "src/workers/index.ts"]
+
+  nginx:
+    image: docker.io/library/nginx:1.29-alpine
+    restart: unless-stopped
+    depends_on: [app1, app2]
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro,z
+      - ./deploy/certs:/etc/nginx/certs:ro,z
+
+volumes:
+  postgres-data:
+  redis-data:

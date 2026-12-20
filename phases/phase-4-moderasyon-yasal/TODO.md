@@ -41,9 +41,9 @@
 - [x] k6 ile novel okuma yük testi
 
 ## Blok G: Beta hazırlığı
-- [ ] Onboarding sayfası, SSS, e-posta şablonları
-- [ ] Staging ve production ortamı, alan adı, SSL, Cloudflare
-- [ ] 20-30 yazarla birebir görüşme listesi, 3-5 özgün başlangıç eseri hazır
+- [x] Onboarding sayfası, SSS, e-posta şablonları
+- [ ] Staging ve production ortamı, alan adı, SSL, Cloudflare (dosyalar ve docs/DEPLOY.md hazır, yerelde denendi; sunucu, DNS ve anahtarlar proje sahibinde)
+- [ ] 20-30 yazarla birebir görüşme listesi, 3-5 özgün başlangıç eseri hazır (şablon ve kontrol listesi docs/BETA.md; görüşmeler proje sahibinde)
 
 ## Kabul kriterleri
 - [ ] Rapor → karar → kaldırma akışı uçtan uca çalışıyor

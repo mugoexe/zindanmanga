@@ -15,6 +15,7 @@ export function GoogleButton() {
     const result = await authClient.signIn.social({
       provider: "google",
       callbackURL: nextPathFromLocation(),
+      newUserCallbackURL: "/baslangic",
       errorCallbackURL: "/giris",
     });
     if (result.error) setError(formErrorMessage(result.error));

@@ -20,7 +20,8 @@
     "privacy": "Gizlilik",
     "notice": "Aydınlatma metni",
     "terms": "Kullanım şartları",
-    "cookies": "Çerezler"
+    "cookies": "Çerezler",
+    "faq": "SSS"
   },
   "nav": {
     "explore": "Keşfet",
@@ -141,7 +142,8 @@
       "doneTitle": "E-postan doğrulandı",
       "doneText": "Hesabın hazır, giriş yapabilirsin.",
       "invalidTitle": "Bağlantı geçersiz",
-      "invalidText": "Süresi dolmuş olabilir. Giriş yapmayı dene, sana yeni bir bağlantı gönderelim."
+      "invalidText": "Süresi dolmuş olabilir. Giriş yapmayı dene, sana yeni bir bağlantı gönderelim.",
+      "next": "Giriş yap ve başla"
     },
     "validation": {
       "email": "Geçerli bir e-posta adresi yaz.",
@@ -1381,5 +1383,108 @@
     "text": "Zindan yalnızca çalışması için gereken çerezleri kullanır, reklam veya izleme çerezi yoktur.",
     "link": "Çerez politikası",
     "ok": "Anladım"
+  },
+  "onboarding": {
+    "title": "Zindan’a hoş geldin",
+    "lead": "Okumak için mi geldin, yazmak için mi? İkisi de olur. Buradan başla.",
+    "readerTitle": "Okumaya başla",
+    "readerText": "Bir tür seç, sana o türdeki eserleri gösterelim. Beğendiğin eseri kütüphanene ekle, kaldığın yer saklanır.",
+    "allGenres": "Tüm eserleri gör",
+    "genresLabel": "Türler",
+    "writerTitle": "Yazmaya başla",
+    "writerText": "Stüdyoda ilk eserini aç, bölüm bölüm yaz ve yayımla. İstersen zamanla, istersen hemen.",
+    "writerSteps": [
+      "Eserini aç: ad, tür, yaş sınırı ve kapak.",
+      "İlk bölümünü yaz. Taslağın her kayıtta sürüm olarak saklanır.",
+      "Yayımla. Takipçilerin yeni bölümden haberdar olur."
+    ],
+    "writerCta": "Stüdyoya git",
+    "rulesNote": "Yalnızca kendi yazdığın ya da yayımlama izni olan eserleri paylaşabilirsin.",
+    "rules": "İçerik kuralları",
+    "copyright": "Telif",
+    "faq": "Sık sorulanlar"
+  },
+  "faq": {
+    "title": "Sık sorulan sorular",
+    "lead": "Aradığın cevap burada yoksa bize yaz.",
+    "groups": [
+      {
+        "title": "Okuma",
+        "items": [
+          {
+            "q": "Okumak için üye olmam gerekiyor mu?",
+            "a": "Hayır. Eserleri üye olmadan okuyabilirsin. Kütüphane, kaldığın yer, yorum ve takip için hesap gerekir."
+          },
+          {
+            "q": "Kaldığım yer nasıl saklanıyor?",
+            "a": "Giriş yaptıysan okuduğun bölüm ve sayfadaki konumun otomatik kaydedilir. Başka cihazdan girdiğinde “Devam et” rafında görürsün."
+          },
+          {
+            "q": "Yeni bölüm çıkınca nasıl haberim olur?",
+            "a": "Eseri ya da yazarı takip et. Bildirimlerde görürsün, istersen günlük e-posta özeti de açabilirsin (Hesap, Bildirimler)."
+          }
+        ]
+      },
+      {
+        "title": "Yazma",
+        "items": [
+          {
+            "q": "Ne yayımlayabilirim?",
+            "a": "Yalnızca kendi yazdığın ya da yayımlama izni aldığın eserleri. Başkasının eserini, çevirisini veya karakterlerini izinsiz paylaşmak yasaktır."
+          },
+          {
+            "q": "Word dosyamı yükleyebilir miyim?",
+            "a": "Evet. Bölüm editöründe .docx içe aktarabilirsin. Biçimlendirme sadeleştirilir, dosyanın kendisi saklanmaz."
+          },
+          {
+            "q": "Bölümü ileri bir tarihte yayımlayabilir miyim?",
+            "a": "Evet. Bölümü zamanla, seçtiğin saatte kendiliğinden yayımlanır."
+          },
+          {
+            "q": "İlk bölümüm neden hemen yayımlanmadı?",
+            "a": "Yeni yazarların ilk bölümü bazen ekibin kısa bir kontrolünden geçer. Onaylanınca hemen yayımlanır."
+          }
+        ]
+      },
+      {
+        "title": "Güvenlik ve yaş",
+        "items": [
+          {
+            "q": "+18 eserleri kimler görebilir?",
+            "a": "Yalnızca giriş yapmış ve doğum tarihine göre 18 yaşını doldurmuş okurlar. Yazarlar eserin yaş sınırını açıkça seçmek zorundadır."
+          },
+          {
+            "q": "Uygunsuz bir içerik gördüm, ne yapmalıyım?",
+            "a": "İçeriğin yanındaki “Şikâyet et” düğmesini kullan. Ekip inceleyip karar verir. Çocuk istismarı şikâyetleri önceliklidir, içerik inceleme beklemeden gizlenebilir."
+          },
+          {
+            "q": "Eserim izinsiz paylaşılmış, ne yapmalıyım?",
+            "a": "Telif sayfasından bildirim gönder. Hesap gerekmez; ihlal doğrulanınca içerik kaldırılır."
+          }
+        ]
+      },
+      {
+        "title": "Hesap ve veriler",
+        "items": [
+          {
+            "q": "Verilerimi indirebilir miyim?",
+            "a": "Evet. Hesap, Veriler sayfasından tüm verilerini JSON dosyası olarak indirebilirsin."
+          },
+          {
+            "q": "Hesabımı nasıl silerim?",
+            "a": "Hesap, Veriler sayfasından. Hesabın 30 gün kapalı kalır, bu sürede giriş yaparsan geri açılır. Sonra kalıcı olarak silinir."
+          },
+          {
+            "q": "Hesabıma iki aşamalı giriş ekleyebilir miyim?",
+            "a": "Evet. Hesap, Güvenlik sayfasından bir doğrulama uygulamasıyla açabilirsin."
+          }
+        ]
+      }
+    ]
+  },
+  "mailLayout": {
+    "action": "Devam et",
+    "fallback": "Düğme çalışmazsa bu adresi tarayıcına yapıştır:",
+    "footer": "Bu e-posta Zindan’da yapılan bir işlem nedeniyle gönderildi. Zindan bir Shvazar projesidir."
   }
 }
