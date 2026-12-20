@@ -28,9 +28,17 @@ interface ChapterRow {
   status: ChapterStatus;
   publishAt: Date | null;
   wordCount: number;
+  pageCount: number;
 }
 
-export function NewChapter({ workId }: { workId: string }) {
+export function NewChapter({
+  workId,
+  visual = false,
+}: {
+  workId: string;
+  /** Görsel eserde dosyadan metin aktarma yok. */
+  visual?: boolean;
+}) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const create = useAction();
@@ -63,26 +71,32 @@ export function NewChapter({ workId }: { workId: string }) {
         >
           {create.pending ? tr.auth.working : t.new}
         </Button>
-        <input
-          ref={input}
-          type="file"
-          accept=".txt,.docx"
-          aria-label={t.import}
-          className="hidden"
-          onChange={onSelect}
-        />
-        <Button
-          variant="outline"
-          disabled={disabled}
-          aria-describedby="import-hint"
-          onClick={() => input.current?.click()}
-        >
-          {upload.pending ? t.importing : t.import}
-        </Button>
+        {!visual && (
+          <>
+            <input
+              ref={input}
+              type="file"
+              accept=".txt,.docx"
+              aria-label={t.import}
+              className="hidden"
+              onChange={onSelect}
+            />
+            <Button
+              variant="outline"
+              disabled={disabled}
+              aria-describedby="import-hint"
+              onClick={() => input.current?.click()}
+            >
+              {upload.pending ? t.importing : t.import}
+            </Button>
+          </>
+        )}
       </div>
-      <p id="import-hint" className="mt-3 text-sm text-muted-foreground">
-        {t.importHint}
-      </p>
+      {!visual && (
+        <p id="import-hint" className="mt-3 text-sm text-muted-foreground">
+          {t.importHint}
+        </p>
+      )}
     </div>
   );
 }
@@ -90,16 +104,18 @@ export function NewChapter({ workId }: { workId: string }) {
 export function ChapterList({
   workId,
   chapters,
+  visual = false,
 }: {
   workId: string;
   chapters: ChapterRow[];
+  visual?: boolean;
 }) {
   const { disabled, run } = useAction();
 
   return (
     <ol className="divide-y divide-border border-y border-border">
       {chapters.map((chapter) => {
-        const { id, number, title, status, publishAt, wordCount } = chapter;
+        const { id, number, title, status, publishAt } = chapter;
         const name = tr.work.chapterNumber.replace("{number}", String(number));
         const label = (text: string) => text.replace("{chapter}", name);
         return (
@@ -118,10 +134,15 @@ export function ChapterList({
                 >
                   {tr.work.chapterStatus[status]}
                 </Badge>
-                {tr.work.wordCount.replace(
-                  "{count}",
-                  wordCount.toLocaleString("tr-TR"),
-                )}
+                {visual
+                  ? t.pages.count.replace(
+                      "{count}",
+                      chapter.pageCount.toLocaleString("tr-TR"),
+                    )
+                  : tr.work.wordCount.replace(
+                      "{count}",
+                      chapter.wordCount.toLocaleString("tr-TR"),
+                    )}
                 {publishAt && (
                   <span>
                     {t.scheduledFor.replace(

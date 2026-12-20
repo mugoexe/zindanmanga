@@ -68,6 +68,23 @@ export async function presignPut(
   );
 }
 
+const HOUR = 60 * 60 * 1000;
+
+/**
+ * Özel dosyayı kısa süre okutmak için adres. İmza saat başına sabitlenir:
+ * aynı saat içinde aynı adres döner, tarayıcı görseli yeniden indirmez.
+ * Adres en az bir saat geçerlidir.
+ */
+export async function presignGet(
+  Key: string,
+  now = Date.now(),
+): Promise<string> {
+  return getSignedUrl(client, new GetObjectCommand({ Bucket, Key }), {
+    expiresIn: 2 * 60 * 60,
+    signingDate: new Date(Math.floor(now / HOUR) * HOUR),
+  });
+}
+
 /** Nesne yoksa null. */
 export async function headObject(
   Key: string,

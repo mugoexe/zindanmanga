@@ -169,6 +169,12 @@
       "usernameRequired": "Önce hesap ayarlarından bir kullanıcı adı seç.",
       "notFound": "Bu kayıt artık yok.",
       "chapterEmpty": "Boş bölüm yayımlanamaz, önce biraz yaz.",
+      "noPages": "Sayfası olmayan bölüm yayımlanamaz, önce sayfa yükle.",
+      "pagesNotReady": "Sayfaların hepsi işlenmeden bölüm yayımlanamaz. Hatalı sayfaları sil ya da bekle.",
+      "pagesChanged": "Sayfalar bu arada değişti, liste yenilendi. Yeniden dene.",
+      "tooManyPages": "Bir bölüm en fazla 200 sayfa olabilir.",
+      "chapterTooLarge": "Bölümün toplam boyutu 300 MB'ı geçemez.",
+      "quotaExceeded": "Yükleme alanın (5 GB) doldu. Kullanmadığın sayfaları sil.",
       "alreadyPublished": "Bu bölüm zaten yayında.",
       "file": "Dosya okunamadı. Dolu bir .txt veya .docx dosyası seç.",
       "fileSize": "Dosya en fazla 5 MB olabilir.",
@@ -619,6 +625,62 @@
       "openOther": "Diğer hâli aç",
       "openOtherHint": "Buradaki kaydedilmemiş değişiklikler silinir."
     },
+    "pages": {
+      "title": "Sayfalar",
+      "lead": "JPEG, PNG ya da WebP; dosya başına en fazla 20 MB, bölümde en fazla 200 sayfa. Seçilen dosyalar adlarına göre sıralanır (001, 002...).",
+      "drop": "Dosyaları buraya bırak ya da",
+      "choose": "dosya seç",
+      "empty": "Bu bölümde henüz sayfa yok.",
+      "count": "{count} sayfa",
+      "page": "Sayfa {number}",
+      "orderHint": "Sırayı sürükleyip bırakarak ya da yukarı ve aşağı düğmeleriyle değiştir.",
+      "up": "Sayfa {number}: yukarı taşı",
+      "down": "Sayfa {number}: aşağı taşı",
+      "delete": "Sayfa {number}: sil",
+      "deleteTitle": "Sayfa silinsin mi?",
+      "deleteText": "Sayfa {number} ve işlenmiş dosyaları kalıcı olarak silinir.",
+      "deleteConfirm": "Sil",
+      "deleted": "Sayfa silindi",
+      "moved": "Sayfa şimdi {number}. sırada",
+      "preview": "Önizle",
+      "closePreview": "Önizlemeyi kapat",
+      "previewTitle": "Önizleme",
+      "previewEmpty": "Önizlenecek hazır sayfa yok.",
+      "leaveWarning": "Yükleme sürüyor. Sayfadan çıkarsan yarım kalır.",
+      "status": {
+        "PENDING": "Yükleniyor",
+        "UPLOADED": "Sırada",
+        "PROCESSING": "İşleniyor",
+        "READY": "Hazır",
+        "FAILED": "Hata"
+      },
+      "upload": {
+        "title": "Yüklemeler",
+        "waiting": "Bekliyor",
+        "uploading": "Yükleniyor, %{percent}",
+        "finishing": "Denetleniyor",
+        "failed": "Yüklenemedi",
+        "retry": "Yeniden dene",
+        "dismiss": "Listeden kaldır"
+      },
+      "errors": {
+        "INVALID_TYPE": "Yalnızca JPEG, PNG ya da WebP yüklenebilir.",
+        "FILE_TOO_LARGE": "Dosya 20 MB'tan büyük.",
+        "INVALID_IMAGE": "Dosya okunamadı ya da bozuk.",
+        "ANIMATED": "Hareketli görsel yüklenemez.",
+        "TOO_SMALL": "Görsel en az 200 piksel genişlikte olmalı.",
+        "TOO_LARGE": "Görsel çok uzun. Birkaç dosyaya bölerek yükle.",
+        "INFECTED": "Dosyada zararlı yazılım bulundu, sayfa yayımlanmayacak.",
+        "SOURCE_MISSING": "Dosya depoda bulunamadı. Sil ve yeniden yükle.",
+        "PROCESSING_FAILED": "Sayfa işlenemedi. Sil ve yeniden yükle.",
+        "REJECTED": "Gönderilen dosya beyan edilenle uyuşmadı.",
+        "UPLOAD_FAILED": "Bağlantı kesildi, yeniden dene."
+      },
+      "details": {
+        "save": "Kaydet",
+        "saved": "Kaydedildi"
+      }
+    },
     "publish": {
       "open": "Yayımla",
       "title": "Bölümü yayımla",
@@ -680,6 +742,7 @@
     "back": "Ana sayfaya dön"
   },
   "reader": {
+    "page": "Sayfa {number}",
     "progress": "Okuma ilerlemesi",
     "settings": "Görünüm",
     "theme": "Tema",

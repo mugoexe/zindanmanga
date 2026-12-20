@@ -3,8 +3,10 @@ import {
   ChapterStatus,
   ModerationKind,
   NotificationType,
+  PageStatus,
   Role,
   UserStatus,
+  WorkType,
 } from "@/generated/prisma/enums";
 import {
   cleanDocument,
@@ -17,6 +19,7 @@ import { db } from "@/lib/db";
 import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import type {
+  ChapterDetailsInput,
   ChapterStatusInput,
   SaveChapterInput,
 } from "@/lib/validators/chapter";
@@ -77,6 +80,31 @@ async function lockChapter(tx: Tx, userId: string, chapterId: string) {
 }
 
 /** Ayar açıksa, hiç bölümü yayımlanmamış ekip dışı yazar onaydan geçer. */
+/**
+ * Bölüm yayına girebilir mi? Metin bölümü boş olmamalı; görsel bölümün en az
+ * bir sayfası olmalı ve sayfaların hepsi işlenmiş olmalı. Engel yoksa null.
+ */
+async function publishBlocker(
+  tx: Tx,
+  chapter: { id: string; workId: string; wordCount: number },
+): Promise<string | null> {
+  const work = await tx.work.findUnique({
+    where: { id: chapter.workId },
+    select: { type: true },
+  });
+  if (work?.type === WorkType.NOVEL || !work) {
+    return chapter.wordCount === 0 ? "CHAPTER_EMPTY" : null;
+  }
+  const [total, ready] = await Promise.all([
+    tx.chapterPage.count({ where: { chapterId: chapter.id } }),
+    tx.chapterPage.count({
+      where: { chapterId: chapter.id, status: PageStatus.READY },
+    }),
+  ]);
+  if (total === 0) return "NO_PAGES";
+  return ready === total ? null : "PAGES_NOT_READY";
+}
+
 async function needsReview(tx: Tx, userId: string): Promise<boolean> {
   if (!(await getSettings()).firstChapterReview) return false;
   const [user, published] = await Promise.all([
@@ -128,9 +156,12 @@ export async function listOwnChapters(
       status: true,
       publishAt: true,
       wordCount: true,
+      _count: { select: { pages: true } },
     },
   });
-  const items = chapters.slice(0, PAGE_SIZE);
+  const items = chapters
+    .slice(0, PAGE_SIZE)
+    .map(({ _count, ...chapter }) => ({ ...chapter, pageCount: _count.pages }));
   return {
     items,
     next: chapters.length > PAGE_SIZE ? items.at(-1)?.number : undefined,
@@ -142,7 +173,7 @@ export async function getOwnChapter(userId: string, chapterId: string) {
     where: own(userId, chapterId),
     include: {
       text: { select: { content: true, revision: true } },
-      work: { select: { title: true } },
+      work: { select: { title: true, type: true } },
     },
   });
   if (!chapter) return null;
@@ -264,6 +295,18 @@ export async function saveChapter(
   });
 }
 
+/** Görsel bölümün başlığı ve yazar notu (metin bölümünde otomatik kayıt). */
+export async function saveChapterDetails(
+  userId: string,
+  { id, title, authorNote }: ChapterDetailsInput,
+): Promise<ActionResult> {
+  const { count } = await db.chapter.updateMany({
+    where: own(userId, id),
+    data: { title, authorNote: authorNote || null },
+  });
+  return count === 1 ? success : NOT_FOUND;
+}
+
 export async function setChapterStatus(
   userId: string,
   chapterId: string,
@@ -273,8 +316,9 @@ export async function setChapterStatus(
   const result = await db.$transaction(async (tx) => {
     const chapter = await lockChapter(tx, userId, chapterId);
     if (!chapter) return NOT_FOUND;
-    if (input.status !== "DRAFT" && chapter.wordCount === 0) {
-      return failure(409, "CHAPTER_EMPTY");
+    if (input.status !== "DRAFT") {
+      const blocker = await publishBlocker(tx, chapter);
+      if (blocker) return failure(409, blocker);
     }
     // Yayındaki bölüm zamanlanırsa okurun önünden kaybolurdu.
     if (input.status === "SCHEDULED" && chapter.status === "PUBLISHED") {
@@ -339,6 +383,12 @@ export async function publishDueChapters(): Promise<string[]> {
         // Yazar bu arada iptal etmiş veya ertelemiş olabilir.
         const chapter = await tx.chapter.findFirst({ where: { id, ...isDue } });
         if (!chapter) return false;
+        // Sayfası işlenmemiş bölüm zamanında kalır, hazır olunca yayımlanır.
+        const blocker = await publishBlocker(tx, chapter);
+        if (blocker) {
+          log.warn("chapter.publish_blocked", { chapterId: id, blocker });
+          return false;
+        }
         await tx.chapter.update({
           where: { id },
           data: {

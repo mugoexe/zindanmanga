@@ -16,9 +16,9 @@
 - [x] Blurhash üretimi, işleme durumu (bekliyor, işleniyor, hazır, hata)
 
 ## Blok C: Stüdyo yükleme arayüzü
-- [ ] Toplu sürükle-bırak, sıralama, silme
-- [ ] Yükleme ve işleme ilerlemesi, hata mesajları
-- [ ] Yayın öncesi önizleme (okuyucuyla aynı bileşen)
+- [x] Toplu sürükle-bırak, sıralama, silme
+- [x] Yükleme ve işleme ilerlemesi, hata mesajları
+- [x] Yayın öncesi önizleme (okuyucuyla aynı bileşen)
 
 ## Blok D: Dikey okuyucu
 - [ ] Sonsuz dikey kaydırma, lazy-load, blur önizleme

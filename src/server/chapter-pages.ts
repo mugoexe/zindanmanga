@@ -10,15 +10,148 @@ import {
   UPLOAD_URL_TTL,
 } from "@/lib/page-limits";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
-import { headObject, presignPut } from "@/lib/storage";
+import {
+  pageSegmentsSchema,
+  resolveSegments,
+  type PageSegments,
+} from "@/lib/page-segments";
+import { headObject, presignGet, presignPut } from "@/lib/storage";
 import type {
   CompletePageUploadsInput,
+  ReorderPagesInput,
   RequestPageUploadsInput,
 } from "@/lib/validators/chapter-page";
-import { failure, type ActionResult } from "@/server/result";
+import { failure, success, type ActionResult } from "@/server/result";
 
 const VISUAL: WorkType[] = [WorkType.WEBTOON, WorkType.MANHUA, WorkType.MANGA];
 const NOT_FOUND = failure(404, "NOT_FOUND");
+// Konumlar iki adımda yazılır: tek adımda benzersizlik bir an çakışırdı.
+const POSITION_OFFSET = 1_000_000;
+
+const ownChapter = (userId: string) => ({
+  deletedAt: null,
+  work: { authorId: userId, deletedAt: null },
+});
+
+export type StudioPage = {
+  id: string;
+  position: number;
+  status: PageStatus;
+  error: string | null;
+  width: number | null;
+  height: number | null;
+  /** Yalnızca hazır sayfada; adresler kısa ömürlü imzalı. */
+  segments: PageSegments | null;
+};
+
+/**
+ * Yazarın bölüm sayfaları, sırasıyla. Yüklemesi sürenler (PENDING) yazarın
+ * tarayıcısında izlenir, burada gösterilmez. Bölüm yazarın değilse null.
+ */
+export async function listOwnPages(
+  userId: string,
+  chapterId: string,
+): Promise<StudioPage[] | null> {
+  const chapter = await db.chapter.findFirst({
+    where: { id: chapterId, ...ownChapter(userId) },
+    select: {
+      pages: {
+        where: { status: { not: PageStatus.PENDING } },
+        orderBy: { position: "asc" },
+        select: {
+          id: true,
+          position: true,
+          status: true,
+          error: true,
+          width: true,
+          height: true,
+          segments: true,
+        },
+      },
+    },
+  });
+  if (!chapter) return null;
+  const now = Date.now();
+  return Promise.all(
+    chapter.pages.map(async ({ segments, ...page }) => {
+      const parsed =
+        page.status === PageStatus.READY
+          ? pageSegmentsSchema.safeParse(segments).data
+          : undefined;
+      return {
+        ...page,
+        segments: parsed
+          ? await resolveSegments(parsed, (key) => presignGet(key, now))
+          : null,
+      };
+    }),
+  );
+}
+
+/**
+ * Sayfaları verilen sıraya dizer. Liste, bölümün yüklenmiş sayfalarının
+ * tamamı olmalı; yüklemesi süren sayfalar sona kalır.
+ */
+export async function reorderPages(
+  userId: string,
+  { chapterId, pageIds }: ReorderPagesInput,
+): Promise<ActionResult> {
+  return db.$transaction(async (tx) => {
+    // Yükleme isteğiyle aynı kilit: yeni sayfanın konumu bu arada hesaplanmaz.
+    await tx.user.update({
+      where: { id: userId },
+      data: { updatedAt: new Date() },
+    });
+    const chapter = await tx.chapter.findFirst({
+      where: { id: chapterId, ...ownChapter(userId) },
+      select: {
+        pages: {
+          orderBy: { position: "asc" },
+          select: { id: true, status: true },
+        },
+      },
+    });
+    if (!chapter) return NOT_FOUND;
+    const placed = chapter.pages.filter(
+      ({ status }) => status !== PageStatus.PENDING,
+    );
+    const known = new Set(placed.map(({ id }) => id));
+    if (
+      new Set(pageIds).size !== pageIds.length ||
+      pageIds.length !== placed.length ||
+      pageIds.some((id) => !known.has(id))
+    ) {
+      // Liste eskimiş: bu arada sayfa eklenmiş ya da silinmiş.
+      return failure(409, "PAGES_CHANGED");
+    }
+    const pending = chapter.pages
+      .filter(({ status }) => status === PageStatus.PENDING)
+      .map(({ id }) => id);
+
+    await tx.chapterPage.updateMany({
+      where: { chapterId },
+      data: { position: { increment: POSITION_OFFSET } },
+    });
+    for (const [index, id] of [...pageIds, ...pending].entries()) {
+      await tx.chapterPage.update({
+        where: { id },
+        data: { position: index + 1 },
+      });
+    }
+    return success;
+  });
+}
+
+/** Dosyaları satır silinince tetikleyici silinecekler listesine yazar. */
+export async function deletePage(
+  userId: string,
+  pageId: string,
+): Promise<ActionResult> {
+  const { count } = await db.chapterPage.deleteMany({
+    where: { id: pageId, chapter: ownChapter(userId) },
+  });
+  return count === 1 ? success : NOT_FOUND;
+}
 
 export type PageUpload = { id: string; position: number; url: string };
 

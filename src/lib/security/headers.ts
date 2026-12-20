@@ -26,7 +26,8 @@ export function contentSecurityPolicy(options: {
       ...(options.dev ? ["'unsafe-eval'"] : []),
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "blob:", "data:"],
+    // Stüdyo önizlemesi sayfa görsellerini imzalı adresle depodan okur.
+    "img-src": ["'self'", "blob:", "data:", ...storage],
     "font-src": ["'self'"],
     // Sayfa görselleri tarayıcıdan doğrudan depoya yüklenir.
     "connect-src": ["'self'", TURNSTILE, ...sentry, ...storage],

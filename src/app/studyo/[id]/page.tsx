@@ -78,9 +78,13 @@ export default async function EditWorkPage({
       )}
       <SettingsSection title={tr.chapter.title}>
         <div className="grid gap-6">
-          <NewChapter workId={work.id} />
+          <NewChapter workId={work.id} visual={work.type !== "NOVEL"} />
           {chapters.items.length > 0 ? (
-            <ChapterList workId={work.id} chapters={chapters.items} />
+            <ChapterList
+              workId={work.id}
+              chapters={chapters.items}
+              visual={work.type !== "NOVEL"}
+            />
           ) : (
             <p>{tr.chapter.empty}</p>
           )}

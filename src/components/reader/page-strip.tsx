@@ -1,0 +1,37 @@
+import { PageImage } from "@/components/reader/page-image";
+import type { PageSegments } from "@/lib/page-segments";
+import tr from "@/messages/tr.json";
+
+export type StripPage = { id: string; segments: PageSegments };
+
+/**
+ * Görsel bölümün sayfaları alt alta, aralıksız (webtoon düzeni). Uzun sayfa
+ * birkaç parçadan oluşur; ekran okuyucu her sayfayı bir kez duyar.
+ */
+export function PageStrip({
+  pages,
+  eagerCount = 1,
+}: {
+  pages: StripPage[];
+  /** İlk ekranda görünen sayfalar beklemeden yüklenir. */
+  eagerCount?: number;
+}) {
+  return (
+    <div className="mx-auto w-full max-w-[720px]">
+      {pages.map((page, pageIndex) =>
+        page.segments.map((segment, index) => (
+          <PageImage
+            key={`${page.id}-${index}`}
+            segment={segment}
+            alt={
+              index === 0
+                ? tr.reader.page.replace("{number}", String(pageIndex + 1))
+                : ""
+            }
+            eager={pageIndex < eagerCount}
+          />
+        )),
+      )}
+    </div>
+  );
+}
