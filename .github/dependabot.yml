@@ -13,6 +13,11 @@ updates:
       # Küçük güncellemeler tek PR'da toplanır.
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Tip paketi çalışma zamanıyla aynı major'da kalmalı (.nvmrc 22, Dockerfile node:22).
+      # Node yükseltilirken elle güncellenir.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -21,3 +26,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # PostgreSQL major yükseltmesi mevcut veri klasörünü açamaz (pg_upgrade veya
+      # dump/restore gerekir). Yerel, canlı ve CI (ci.yml services) birlikte, elle yükseltilir.
+      - dependency-name: "library/postgres"
+        update-types: ["version-update:semver-major"]

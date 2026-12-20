@@ -33,6 +33,7 @@ Aktif faz: 4. Blok G kodu bitti; kalan işler proje sahibinde (sunucu, alan adı
 - Faz 4 Blok G (kod kısmı): /baslangic (okur ve yazar yolu, tür bağlantıları; doğrulama ve Google kaydından sonra açılır), /sss (FAQ yapılandırılmış verisi), tüm e-postalara HTML sürüm (`src/lib/mail-html.ts`, `pnpm mail:preview`), Dockerfile, compose.prod.yml (2 uygulama işlemi, worker, nginx), deploy/deploy.sh, docs/DEPLOY.md, docs/BETA.md.
 
 ## Alınan kararlar
+- Dependabot `@types/node` ve PostgreSQL major sürümlerini önermez: tipler çalışma zamanıyla (Node 22) aynı major'da kalır; PostgreSQL major yükseltmesi veri taşıma ister, yerel, canlı ve CI birlikte elle yapılır.
 - E-postaların HTML sürümü düz metinden üretilir (kaçışlanır, yalnızca paragraf, bağlantı ve ilk adres için düğme eklenir). Ayrı şablon dili yok; metinler tek yerde (`tr.json` mail).
 - Onboarding bir kez gösterilmek için durum tutmaz: doğrulama sonrası giriş ve Google ile ilk kayıt /baslangic'a gider, sayfa herkese açık ve SSS'den bağlantılı.
 - Canlı imaj veritabanına bağlanarak derlenir (cacheComponents kabukları derlemede çizer); sıra deploy/deploy.sh'de: veritabanı, migrasyon (bağımlılık katmanından), imaj, uygulama.
