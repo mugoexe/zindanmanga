@@ -2,6 +2,7 @@ import Link from "next/link";
 import tr from "@/messages/tr.json";
 
 const links = [
+  { href: "/sss", label: tr.layout.faq },
   { href: "/kurallar", label: tr.layout.rules },
   { href: "/telif", label: tr.layout.copyright },
   { href: "/yasal/kullanim-sartlari", label: tr.layout.terms },

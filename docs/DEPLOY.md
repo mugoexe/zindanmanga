@@ -1,0 +1,116 @@
+# Kurulum: staging ve canlı
+
+Mimari: Cloudflare → VPS üzerinde nginx → 2 Next.js işlemi (`app1`, `app2`) + worker → PostgreSQL ve Redis. Görseller Cloudflare R2'de.
+Dosyalar: `Dockerfile`, `compose.prod.yml`, `deploy/nginx.conf`, `deploy/deploy.sh`, `.env.production.example`.
+
+Staging ve canlı aynı dosyalarla kurulur. Ayrı sunucuda olurlar ya da aynı sunucuda ayrı klasörde (`HTTP_PORT` ve `HTTPS_PORT` farklı). Staging'in kendi veritabanı, R2 kovası ve anahtarları olur.
+
+Hesap açmak, ödeme yapmak ve anahtar girmek proje sahibinin işidir. Bu belge adımları anlatır.
+
+## 1. Sunucu
+
+- Başlangıç için 4 vCPU, 8 GB RAM, 80 GB SSD, Ubuntu 24.04 LTS. Türkiye'ye yakın bir veri merkezi seçilir (ör. Frankfurt veya İstanbul).
+- Ölçüme göre 2 uygulama işlemi ~12.800 eşzamanlı okuru taşır (docs/OPERATIONS.md). Daha fazlası için `compose.prod.yml`'e `app3`, `app4` ve `deploy/nginx.conf`'a aynı satırlar eklenir. Bir işlem ~300 MB bellek ve bir çekirdek kullanır.
+- Kurulum: Docker Engine ve compose eklentisi, `git`, `ufw`.
+- SSH yalnızca anahtarla açılır, parolayla giriş kapatılır. `root` ile giriş kapatılır.
+
+## 2. Alan adı ve Cloudflare
+
+1. shvazar.com Cloudflare'e eklenir ve ad sunucuları alan adı firmasında Cloudflare'inkilerle değiştirilir. Bu yapılmazsa `zindan` alt alan adı Cloudflare'den geçmez.
+2. DNS kayıtları (turuncu bulut açık, yani proxy'li):
+   - `zindan` → A → VPS IP'si.
+   - `staging.zindan` → A → staging sunucusunun IP'si.
+   - `cdn.zindan` → R2 kovasına özel alan adı (R2 ayarlarından bağlanır).
+3. SSL/TLS ayarları:
+   - Şifreleme modu **Full (strict)**.
+   - Always Use HTTPS açık. HSTS uygulama zaten gönderiyor.
+4. Origin sertifikası:
+   - SSL/TLS, Origin Server, Create Certificate (15 yıl) ile oluşturulur.
+   - Sunucuda `deploy/certs/origin.pem` ve `deploy/certs/origin.key` olarak kaydedilir. Bu klasör git dışındadır.
+5. Authenticated Origin Pulls: SSL/TLS, Origin Server bölümünden açılır. Böylece nginx'e yalnızca Cloudflare bağlanabilir.
+6. Güvenlik duvarı: sunucu 80 ve 443'ü yalnızca Cloudflare IP aralıklarına açar. Aralıklar https://www.cloudflare.com/ips/ adresindedir; `ufw` kuralları ile eklenir. 22 yalnızca yönetici IP'sine açılır.
+
+Neden önemli: nginx istemci IP'sini `CF-Connecting-IP` başlığından alır. Sunucuya Cloudflare'i atlayarak doğrudan bağlanılabilirse bu başlık taklit edilir ve IP bazlı sınırlar aşılır.
+
+## 3. Hizmet anahtarları
+
+`.env.production.example` kopyalanır: `cp .env.production.example .env.production`. Değerler yalnızca sunucuda doldurulur.
+
+| Anahtar | Nereden |
+| --- | --- |
+| `POSTGRES_PASSWORD`, `AUTH_SECRET`, `SIGNED_URL_SECRET` | `openssl rand -base64 48` |
+| `AUTH_URL` | `https://zindan.shvazar.com` (staging'de kendi adresi) |
+| `STORAGE_*` | Cloudflare R2: kova ve yalnızca o kovaya yetkili API anahtarı |
+| `TURNSTILE_*` | Cloudflare Turnstile: alan adına özel site anahtarı |
+| `GOOGLE_*` | Google Cloud Console, OAuth istemcisi. Yönlendirme adresi: `<AUTH_URL>/api/auth/callback/google` |
+| `EMAIL_SMTP_URL`, `EMAIL_FROM` | İşlemsel e-posta servisi (ör. Amazon SES, Postmark, Brevo) |
+| `SENTRY_DSN` | Sentry projesi (isteğe bağlı) |
+| `STAFF_ALLOWED_IPS` | Yönetim ekranlarına girilecek sabit IP'ler (boşsa her yer) |
+
+E-posta gönderen alan adı için SPF, DKIM ve DMARC kayıtları Cloudflare DNS'e eklenir. E-posta servisi bunları verir. Bunlar olmadan doğrulama e-postaları spam'e düşer.
+
+## 4. İlk kurulum
+
+```bash
+git clone https://github.com/mugoexe/zindanmanga.git /srv/zindan
+cd /srv/zindan
+cp .env.production.example .env.production
+bash deploy/deploy.sh
+```
+
+`deploy/deploy.sh` şu sırayla çalışır:
+1. PostgreSQL ve Redis'i açar.
+2. Migrasyonları uygular.
+3. Uygulama imajını derler.
+4. `app1`, `app2`, `worker` ve `nginx`'i başlatır.
+
+Next.js sayfa kabuklarını derleme sırasında veritabanından önceden çizdiği için imaj, veritabanı ağına bağlanarak derlenir. Bu yüzden önce veritabanı açılır.
+
+Sonra:
+- İlk yönetici (`pnpm db:seed` canlıda çalıştırılmaz, yalnızca yerel örnek veridir; türler migrasyonla gelir):
+  - Yönetici hesabı siteden normal kayıtla açılır.
+  - Rolü veritabanında bir kez ADMIN yapılır: `docker compose -f compose.prod.yml --env-file .env.production exec postgres psql -U zindan -c "UPDATE \"User\" SET role='ADMIN' WHERE email='...'"`.
+  - Yeni tür gerekirse yönetim panelinden eklenir.
+- Yönetim panelinden: ilk bölüm onayı açılır, yasaklı ifade listesi doldurulur.
+
+## 5. Güncelleme
+
+```bash
+cd /srv/zindan && git pull && bash deploy/deploy.sh
+```
+
+- İmaj derlenirken eski kapsayıcılar çalışmaya devam eder. Yalnızca son adımda birkaç saniyelik kesinti olur.
+- Migrasyon geri alınamaz bir değişiklik içeriyorsa önce `pnpm db:backup` alınır.
+
+## 6. Yedek
+
+docs/OPERATIONS.md, "Canlıda" bölümündeki cron satırı sunucuya eklenir. Sunucuda `pnpm` yoksa aynı betik kapsayıcıdaki `pg_dump` ile çalışır: `PG_CONTAINER=zindan-prod-postgres-1 DATABASE_URL=postgresql://zindan:...@localhost:5432/zindan bash scripts/db-backup.sh`.
+
+Yedek alındıktan sonra ayda bir `db:restore-check` çalıştırılır.
+
+## 7. Yayına çıkmadan önce kontrol
+
+- [ ] `https://zindan.shvazar.com` açılıyor, http https'e yönleniyor, sertifika Cloudflare'in.
+- [ ] Sunucu IP'sine doğrudan bağlanınca yanıt gelmiyor (güvenlik duvarı).
+- [ ] Kayıt, doğrulama e-postası (gelen kutusuna düşüyor), giriş, Google ile giriş.
+- [ ] Kapak yükleme R2'ye gidiyor, `cdn.zindan.shvazar.com`'dan açılıyor.
+- [ ] Yönetici iki aşamalı girişi kuruldu, yedek kodlar saklandı.
+- [ ] Gece yedeği çalıştı, başka yere kopyalandı, `db:restore-check` başarılı.
+- [ ] Staging'de k6 okuma testi (docs/OPERATIONS.md) tekrarlandı.
+- [ ] Yasal metinlerdeki köşeli parantezli yerler dolduruldu, hukukçu onayı alındı.
+
+## Yerelde deneme (20.12.2026)
+
+Aynı yığın bu makinede podman ile kuruldu (8080/8443, kendinden imzalı sertifika):
+- Migrasyonlar (16) uygulandı. Ana sayfa, `/sss`, `/baslangic` ve `/kesfet` nginx üzerinden 200 döndü, 30-150 ms.
+- http isteği https'e yönlendi. Güvenlik başlıkları geldi. gzip sayfayı 93 KB'tan 16 KB'a indirdi.
+- `.env` imajda yok. Uygulama `node` kullanıcısıyla çalışıyor.
+- Sahte `X-Forwarded-For` ile arama sınırı atlatılamadı: sınır tam 61. istekte devreye girdi.
+- İki işlem nginx arkasında saniyede ~130 isteği p95 373 ms ile karşıladı.
+- Kapasite üstünde bekleme sınırlı kaldı: 150 eşzamanlı kullanıcıda p95 2 sn, hata yok.
+- Saldırı benzetiminde (600 kullanıcı, beklemesiz) fazla istekler 3 ms'de 503 veya 429 aldı. Yük bitince site hemen normale döndü (26 ms).
+- Önceki ayar (`max_conns=64`) ile istekler Node içinde birikip 15 sn zaman aşımına düşüyordu, bu yüzden 16'ya indirildi.
+
+Rootless podman derleme sırasında özel ağa bağlanamadığından yerelde imaj, veritabanı portu geçici olarak açılıp `--network host` ile derlendi. Sunucudaki Docker'da `deploy.sh` olduğu gibi çalışır. Yerel denemenin verisi `zindan-prod_postgres-data` ve `zindan-prod_redis-data` birimlerinde duruyor.
+
+İmaj 1,6 GB: worker TypeScript'i doğrudan çalıştırdığı için tüm bağımlılıklar içinde. İleride worker derlenip `next build` çıktısı standalone yapılarak küçültülebilir.

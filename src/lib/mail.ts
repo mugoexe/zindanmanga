@@ -1,5 +1,6 @@
 import { createTransport } from "nodemailer";
 import { env } from "@/lib/env";
+import { mailHtml } from "@/lib/mail-html";
 
 interface Mail {
   to: string;
@@ -24,6 +25,7 @@ export async function sendMail({
       to,
       subject,
       text,
+      html: mailHtml(subject, text),
       headers,
     });
     return;

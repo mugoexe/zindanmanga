@@ -42,6 +42,7 @@ Better Auth + argon2, Zod, Vitest + Playwright, R2/S3 uyumlu depolama, iyzico ve
 - `pnpm test`: birim (tests/unit). `pnpm test:e2e`: Playwright (tests/e2e, derlemeyi de yapar)
 - Bileşen ekleme: `npx shadcn@latest add <ad>`
 - `pnpm db:migrate` (şema değişince, `--name <ad>` ile), `db:seed` (örnek kullanıcılar), `db:studio`, canlıda `db:deploy`
+- `pnpm db:backup`, `db:restore-check`: yedek ve geri yükleme tatbikatı (docs/OPERATIONS.md). `pnpm mail:preview`: e-posta önizlemesi. Canlı kurulum: `bash deploy/deploy.sh` (docs/DEPLOY.md)
 - `pnpm test:db`: veritabanı testleri (tests/integration, `TEST_DATABASE_URL` ve `TEST_REDIS_URL`, servisler açık olmalı)
 - Next.js 16 API’leri eski sürümlerden farklı, emin değilsen node_modules/next/dist/docs içine bak.
 

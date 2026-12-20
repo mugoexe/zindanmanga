@@ -18,6 +18,9 @@ src/generated/
 # yük testi verisi (tests/load/seed.mts üretir)
 tests/load/targets.json
 
+# e-posta önizlemesi (pnpm mail:preview)
+mail-preview/
+
 # veritabanı yedekleri (kişisel veri içerir)
 backups/
 
@@ -25,6 +28,10 @@ backups/
 .env
 .env.*
 !.env.example
+!.env.production.example
+
+# sunucu sertifikaları
+deploy/certs/
 
 # next dev her açılışta yeniden üretir
 AGENTS.md
