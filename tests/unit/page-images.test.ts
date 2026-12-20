@@ -6,6 +6,7 @@ import {
   segmentHeights,
   variantWidths,
 } from "@/lib/page-images";
+import { pageFileKey, publicPageUrl } from "@/lib/page-segments";
 
 const image = (width: number, height: number) =>
   sharp({
@@ -135,5 +136,26 @@ describe("sayfa görseli", () => {
 
     const tall = await image(300, 21_000).png().toBuffer();
     expect(await processPageImage(tall)).toEqual({ error: "TOO_LARGE" });
+  });
+});
+
+describe("okur sayfa adresi", () => {
+  const id = "01a29559-a2b9-708f-b1c8-b709bcd8c5d3";
+  const file = "0-720-96e5943330e3a7ee.avif";
+
+  it("işlenmiş dosyanın adresi depo anahtarına geri döner", () => {
+    const key = `sayfalar/${id}/${file}`;
+    expect(publicPageUrl(key)).toBe(`/api/pages/${id}/${file}`);
+    expect(pageFileKey(id, file)).toBe(key);
+  });
+
+  it.each([
+    [id, "../../yuklemeler/x"],
+    [id, "0-720-96e5943330e3a7ee.png"],
+    [id, "0-720-96E5943330E3A7EE.webp"],
+    ["yuklemeler", file],
+    [`${id}/..`, file],
+  ])("başka dosyaya çıkmaz: %s/%s", (page, name) => {
+    expect(pageFileKey(page, name)).toBeNull();
   });
 });

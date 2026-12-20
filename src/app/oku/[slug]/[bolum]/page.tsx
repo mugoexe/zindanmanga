@@ -7,6 +7,7 @@ import { CommentSection } from "@/components/comments/comment-section";
 import { ReportControl } from "@/components/moderation/report-control";
 import { ChapterNav } from "@/components/reader/chapter-nav";
 import { Reader } from "@/components/reader/reader";
+import { VisualPages } from "@/components/reader/visual-pages";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChapterContent } from "@/components/work/chapter-content";
 import { READER_COOKIE } from "@/lib/reader-settings";
@@ -57,6 +58,8 @@ export default async function ReaderPage(props: Props) {
   const { work, chapter, number } = await loadChapter(props);
   const [user, cookieStore] = await Promise.all([getCurrentUser(), cookies()]);
   const { next } = chapter;
+  const visual = work.type !== "NOVEL";
+  const initialSettings = cookieStore.get(READER_COOKIE)?.value ?? "";
 
   return (
     <Reader
@@ -67,7 +70,8 @@ export default async function ReaderPage(props: Props) {
       next={next && { id: next.id, number: next.number }}
       isSignedIn={Boolean(user)}
       initialPosition={user ? await getPosition(user.id, chapter.id) : 0}
-      initialSettings={cookieStore.get(READER_COOKIE)?.value ?? ""}
+      initialSettings={initialSettings}
+      visual={visual}
       heading={
         <header className="mb-10">
           {chapter.title && (
@@ -123,7 +127,13 @@ export default async function ReaderPage(props: Props) {
         </>
       }
     >
-      <ChapterContent document={chapter.content} />
+      {!visual ? (
+        <ChapterContent document={chapter.content} />
+      ) : chapter.pages.length > 0 ? (
+        <VisualPages pages={chapter.pages} initialSettings={initialSettings} />
+      ) : (
+        <p className="px-5 text-muted-foreground sm:px-6">{t.noPages}</p>
+      )}
     </Reader>
   );
 }

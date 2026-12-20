@@ -11,10 +11,12 @@ export type StripPage = { id: string; segments: PageSegments };
 export function PageStrip({
   pages,
   eagerCount = 1,
+  saver = false,
 }: {
   pages: StripPage[];
   /** İlk ekranda görünen sayfalar beklemeden yüklenir. */
   eagerCount?: number;
+  saver?: boolean;
 }) {
   return (
     <div className="mx-auto w-full max-w-[720px]">
@@ -29,6 +31,8 @@ export function PageStrip({
                 : ""
             }
             eager={pageIndex < eagerCount}
+            priority={pageIndex === 0 && index === 0}
+            saver={saver}
           />
         )),
       )}

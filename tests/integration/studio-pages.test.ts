@@ -4,10 +4,13 @@ import type { PageSegments } from "@/lib/page-segments";
 import { redis } from "@/lib/redis";
 import { deletePage, listOwnPages, reorderPages } from "@/server/chapter-pages";
 import {
+  getPendingChapter,
   publishDueChapters,
   saveChapterDetails,
   setChapterStatus,
 } from "@/server/chapters";
+import { processUploadedPages } from "@/server/page-processing";
+import { getPublicChapter } from "@/server/public-works";
 import { createWork } from "@/server/works";
 import { resetDatabase } from "./reset";
 
@@ -17,7 +20,10 @@ vi.mock("@/lib/storage", () => ({
   headObject: async () => null,
   deleteObject: async () => undefined,
   putObject: async () => undefined,
+  // İşlenecek özgün dosya yok: sayfa hata koduyla kapanır, bölüm yine döner.
+  getObject: async () => null,
 }));
+vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 
 const segments: PageSegments = [
   {
@@ -268,5 +274,65 @@ describe("görsel bölüm ayrıntıları", () => {
       where: { id: chapterId },
     });
     expect(chapter).toMatchObject({ title: "Yeni ad", authorNote: null });
+  });
+});
+
+describe("okur ve moderatör görünümü", () => {
+  async function publicChapter(status: "PUBLISHED" | "PENDING_REVIEW") {
+    const user = await createUser("yazar");
+    const chapterId = await visualChapter(user);
+    const chapter = await db.chapter.update({
+      where: { id: chapterId },
+      data: { status, publishedAt: new Date() },
+      select: { work: { select: { id: true, slug: true } } },
+    });
+    await db.work.update({
+      where: { id: chapter.work.id },
+      data: {
+        status: "PUBLISHED",
+        publishedAt: new Date(),
+        originalConfirmedAt: new Date(),
+      },
+    });
+    return { chapterId, slug: chapter.work.slug };
+  }
+
+  it("okura yalnızca hazır sayfalar, sırayla ve uygulama adresiyle gider", async () => {
+    const { chapterId, slug } = await publicChapter("PUBLISHED");
+    const [first, , third] = await addPages(chapterId, [
+      "READY",
+      "PROCESSING",
+      "READY",
+    ]);
+    await db.chapterPage.update({
+      where: { id: third!.id },
+      data: { position: 0 },
+    });
+
+    const chapter = await getPublicChapter(slug, chapterId);
+    expect(chapter?.pages.map(({ id }) => id)).toEqual([third!.id, first!.id]);
+    const variant = chapter?.pages[0]?.segments[0]?.variants[0];
+    // Taranmamış özgün dosya (yuklemeler/) asla okura adres olarak gitmez.
+    expect(variant).toMatchObject({
+      webp: "/api/pages/a.webp",
+      avif: "/api/pages/a.avif",
+    });
+    expect(JSON.stringify(chapter)).not.toContain("yuklemeler/");
+  });
+
+  it("moderatör onay bekleyen bölümün sayfalarını görür", async () => {
+    const { chapterId } = await publicChapter("PENDING_REVIEW");
+    const [page] = await addPages(chapterId, ["READY"]);
+    const chapter = await getPendingChapter(chapterId);
+    expect(chapter?.work.type).toBe("WEBTOON");
+    expect(chapter?.pages.map(({ id }) => id)).toEqual([page!.id]);
+  });
+
+  it("işlenen sayfanın bölümü worker'a bildirilir", async () => {
+    const { chapterId } = await publicChapter("PUBLISHED");
+    await addPages(chapterId, ["UPLOADED"]);
+    const touched = new Set<string>();
+    await processUploadedPages(new Date(), touched);
+    expect([...touched]).toEqual([chapterId]);
   });
 });

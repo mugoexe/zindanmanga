@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { AuthLink } from "@/components/auth/auth-link";
 import { ChapterReviewForm } from "@/components/moderation/chapter-review-form";
+import { PageStrip } from "@/components/reader/page-strip";
 import { ChapterContent } from "@/components/work/chapter-content";
 import { Role } from "@/generated/prisma/enums";
 import tr from "@/messages/tr.json";
@@ -51,7 +52,11 @@ export default async function ReviewPage({
         {chapter.title ? `${number}: ${chapter.title}` : number}
       </h2>
       <div className="mt-8 max-w-prose rounded-lg border border-border p-6">
-        <ChapterContent document={chapter.content} />
+        {work.type === "NOVEL" ? (
+          <ChapterContent document={chapter.content} />
+        ) : (
+          <PageStrip pages={chapter.pages} />
+        )}
         {chapter.authorNote && (
           <p className="mt-8 border-t border-border pt-4 text-sm whitespace-pre-line">
             {chapter.authorNote}

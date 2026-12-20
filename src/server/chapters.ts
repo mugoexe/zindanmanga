@@ -16,6 +16,7 @@ import {
   type ChapterDocument,
 } from "@/lib/chapter-document";
 import { db } from "@/lib/db";
+import { readyPages } from "@/lib/page-segments";
 import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import type {
@@ -562,9 +563,15 @@ export async function getPendingChapter(id: string) {
       title: true,
       authorNote: true,
       text: { select: { content: true } },
+      pages: {
+        where: { status: PageStatus.READY },
+        orderBy: { position: "asc" },
+        select: { id: true, segments: true },
+      },
       work: {
         select: {
           title: true,
+          type: true,
           ageRating: true,
           warnings: true,
           author: { select: { id: true, name: true, username: true } },
@@ -573,8 +580,12 @@ export async function getPendingChapter(id: string) {
     },
   });
   if (!chapter) return null;
-  const { text, ...rest } = chapter;
-  return { ...rest, content: cleanDocument(text?.content) ?? emptyDocument() };
+  const { text, pages, ...rest } = chapter;
+  return {
+    ...rest,
+    pages: readyPages(pages),
+    content: cleanDocument(text?.content) ?? emptyDocument(),
+  };
 }
 
 /**

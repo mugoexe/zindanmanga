@@ -15,17 +15,23 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-function readCookie(): string {
+// Çerez yalnızca /oku altında görünür. Başka sayfadan istemci geçişinde adres
+// henüz değişmemiş olabilir; o an sunucunun okuduğu değer geçerlidir.
+function readCookie(): string | undefined {
   const prefix = `${READER_COOKIE}=`;
   const cookie = document.cookie
     .split("; ")
     .find((item) => item.startsWith(prefix));
-  return cookie?.slice(prefix.length) ?? chosen ?? "";
+  return cookie?.slice(prefix.length) ?? chosen;
 }
 
 /** `initial`: sunucunun çerezden okuduğu değer, ilk çizim onunla aynı olur. */
 export function useReaderSettings(initial: string) {
-  const raw = useSyncExternalStore(subscribe, readCookie, () => initial);
+  const raw = useSyncExternalStore(
+    subscribe,
+    () => readCookie() ?? initial,
+    () => initial,
+  );
   const settings = parseReaderSettings(raw);
 
   function change(next: Partial<ReaderSettings>) {

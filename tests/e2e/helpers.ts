@@ -1,5 +1,9 @@
 import { createHmac, randomInt, randomUUID } from "node:crypto";
-import { CreateBucketCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  CreateBucketCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { expect, type Browser, type Page } from "@playwright/test";
 import { appEnv } from "../../playwright.config";
@@ -71,16 +75,33 @@ export async function fillSignIn(page: Page, email: string) {
     .click();
 }
 
+const storage = new S3Client({
+  endpoint: appEnv.STORAGE_ENDPOINT,
+  region: "auto",
+  forcePathStyle: true,
+  credentials: {
+    accessKeyId: appEnv.STORAGE_ACCESS_KEY,
+    secretAccessKey: appEnv.STORAGE_SECRET_KEY,
+  },
+});
+
+/** Depoya doğrudan dosya koyar (worker'ın ürettiği dosyaların yerine). */
+export async function putFile(
+  Key: string,
+  Body: Buffer,
+  ContentType: string,
+): Promise<void> {
+  await storage.send(
+    new PutObjectCommand({
+      Bucket: appEnv.STORAGE_BUCKET,
+      Key,
+      Body,
+      ContentType,
+    }),
+  );
+}
+
 export async function createBucket(): Promise<void> {
-  const storage = new S3Client({
-    endpoint: appEnv.STORAGE_ENDPOINT,
-    region: "auto",
-    forcePathStyle: true,
-    credentials: {
-      accessKeyId: appEnv.STORAGE_ACCESS_KEY,
-      secretAccessKey: appEnv.STORAGE_SECRET_KEY,
-    },
-  });
   await storage
     .send(new CreateBucketCommand({ Bucket: appEnv.STORAGE_BUCKET }))
     .catch((error: Error) => {

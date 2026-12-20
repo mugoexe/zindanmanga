@@ -1,5 +1,11 @@
+import { readyPages } from "@/lib/page-segments";
 import { cacheLife, cacheTag } from "next/cache";
-import { AgeRating, UserStatus, WorkStatus } from "@/generated/prisma/enums";
+import {
+  AgeRating,
+  PageStatus,
+  UserStatus,
+  WorkStatus,
+} from "@/generated/prisma/enums";
 import { cleanDocument, emptyDocument } from "@/lib/chapter-document";
 import { db } from "@/lib/db";
 import { authorTag, authorWorksTag, workTag } from "@/server/work-cache";
@@ -52,6 +58,7 @@ export async function getPublicWork(slug: string, canSeeAdult = false) {
       slug: true,
       synopsis: true,
       coverKey: true,
+      type: true,
       ageRating: true,
       stage: true,
       warnings: true,
@@ -144,6 +151,12 @@ export async function getPublicChapter(
       ...chapterFields,
       authorNote: true,
       text: { select: { content: true } },
+      // Görsel bölümde yalnızca işlenmiş sayfalar okura gider.
+      pages: {
+        where: { status: PageStatus.READY },
+        orderBy: { position: "asc" },
+        select: { id: true, segments: true },
+      },
     },
   });
   if (!chapter) return null;
@@ -161,9 +174,10 @@ export async function getPublicChapter(
     neighbour({ lt: chapter.number }, "desc"),
     neighbour({ gt: chapter.number }, "asc"),
   ]);
-  const { text, ...rest } = chapter;
+  const { text, pages, ...rest } = chapter;
   return {
     ...rest,
+    pages: readyPages(pages),
     content: cleanDocument(text?.content) ?? emptyDocument(),
     previous,
     next,

@@ -41,10 +41,15 @@ describe("okuma görünümü", () => {
       size: "22",
       font: "sans",
       leading: "1.5",
+      saver: "on",
     } as const;
     const value = readerCookie(settings).match(/=([^;]*);/)?.[1];
     expect(readerCookie(settings)).toContain(`${READER_COOKIE}=`);
     expect(parseReaderSettings(value)).toEqual(settings);
+  });
+
+  it("veri tasarrufu alanı olmayan eski çerez kapalı sayılır", () => {
+    expect(parseReaderSettings("dark_18_serif_2").saver).toBe("off");
   });
 
   it("bozuk çerezde yalnızca tanınmayan alan varsayılana döner", () => {
@@ -54,6 +59,7 @@ describe("okuma görünümü", () => {
       size: "20",
       font: "serif",
       leading: "1.75",
+      saver: "off",
     });
     expect(parseReaderSettings("dark_999_<script>_2")).toEqual({
       ...defaults,
