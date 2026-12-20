@@ -74,7 +74,7 @@ services:
       - scanner-data:/var/lib/clamav
 
   nginx:
-    image: docker.io/library/nginx:1.29-alpine
+    image: docker.io/library/nginx:1.31-alpine
     restart: unless-stopped
     depends_on: [app1, app2]
     ports:
