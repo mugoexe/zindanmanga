@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
       headers: securityHeaders({
         dev: process.env.NODE_ENV === "development",
         sentryDsn,
+        storageEndpoint: process.env.STORAGE_ENDPOINT,
       }),
     },
   ],

@@ -48,6 +48,15 @@ describe("CSP", () => {
     expect(csp).toContain(" https://o1.ingest.example;");
     expect(csp).not.toContain("anahtar");
   });
+
+  it("depo adresini yalnızca bağlantı kuralına ekler", () => {
+    const csp = contentSecurityPolicy({
+      dev: false,
+      storageEndpoint: "https://hesap.r2.example/kova",
+    });
+    expect(csp).toMatch(/connect-src [^;]* https:\/\/hesap\.r2\.example(;|$)/);
+    expect(csp).not.toMatch(/script-src [^;]*r2/);
+  });
 });
 
 it("Sentry olayından kişisel veri çıkarılır", () => {

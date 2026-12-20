@@ -5,6 +5,7 @@ import { log, routeConsoleToLog } from "@/lib/log";
 import { internalToken } from "@/lib/security/internal-token";
 import { redis } from "@/lib/redis";
 import { purgeClosedAccounts } from "@/server/account";
+import { cleanPendingPages } from "@/server/chapter-pages";
 import { publishDueChapters } from "@/server/chapters";
 import { applyRetention } from "@/server/retention";
 import { sendDigests } from "@/server/digest";
@@ -88,6 +89,11 @@ async function purgeAccountsDue(): Promise<void> {
   if (count > 0) log.info("account.purged_batch", { count });
 }
 
+async function cleanPagesDue(): Promise<void> {
+  const count = await cleanPendingPages(new Date());
+  if (count > 0) log.info("page.pending_cleaned", { count });
+}
+
 async function retentionDue(): Promise<void> {
   const counts = await applyRetention(new Date());
   log.info("retention.applied", counts);
@@ -107,6 +113,7 @@ const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
   "clean-notifications": { run: cleanNotifications, every: DAY },
   "purge-accounts": { run: purgeAccountsDue, every: HOUR },
   retention: { run: retentionDue, every: DAY },
+  "clean-pages": { run: cleanPagesDue, every: HOUR },
 };
 
 const queue = new Queue(QUEUE, { connection });
