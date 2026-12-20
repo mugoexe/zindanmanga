@@ -31,7 +31,7 @@ services:
       retries: 10
 
   redis:
-    image: docker.io/library/redis:7-alpine
+    image: docker.io/library/redis:8-alpine
     restart: unless-stopped
     # Kuyruk işleri ve sayaçlar kaybolmasın.
     command: redis-server --appendonly yes --maxmemory-policy noeviction
