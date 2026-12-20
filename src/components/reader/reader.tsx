@@ -40,6 +40,7 @@ export function Reader({
   heading,
   children,
   footer,
+  visual = false,
 }: {
   work: { slug: string; title: string };
   chapter: ChapterRef;
@@ -50,6 +51,8 @@ export function Reader({
   heading: React.ReactNode;
   children: React.ReactNode;
   footer: React.ReactNode;
+  /** Görsel bölüm: sayfalar okuma sütununu kenardan kenara doldurur. */
+  visual?: boolean;
 }) {
   const text = useRef<HTMLDivElement>(null);
   const { settings, change } = useReaderSettings(initialSettings);
@@ -57,7 +60,8 @@ export function Reader({
   const themeClass = THEME_CLASS[settings.theme];
 
   const percent = useReadingPosition(text, {
-    layoutKey: `${size} ${font} ${leading}`,
+    // Görsellerin ölçüsü önceden bilinir, yazı ayarları boyu değiştirmez.
+    layoutKey: visual ? "visual" : `${size} ${font} ${leading}`,
     getInitial() {
       if (isSignedIn) return initialPosition;
       const saved = findGuestProgress(readGuestStore(), work.slug);
@@ -113,6 +117,7 @@ export function Reader({
             settings={settings}
             onChange={change}
             themeClass={themeClass}
+            visual={visual}
           />
         </div>
         <div
@@ -129,8 +134,13 @@ export function Reader({
           />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-10 sm:px-6 sm:py-14">
-        {heading}
+      <main
+        className={cn(
+          "mx-auto w-full flex-1 py-10 sm:py-14",
+          visual ? "max-w-[720px]" : "max-w-2xl px-5 sm:px-6",
+        )}
+      >
+        <div className={visual ? "px-5 sm:px-6" : undefined}>{heading}</div>
         <div
           ref={text}
           className="scroll-mt-20"
@@ -147,7 +157,7 @@ export function Reader({
         >
           {children}
         </div>
-        {footer}
+        <div className={visual ? "px-5 sm:px-6" : undefined}>{footer}</div>
       </main>
     </div>
   );

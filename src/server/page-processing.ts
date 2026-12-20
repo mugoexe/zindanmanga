@@ -15,7 +15,12 @@ const GARBAGE_BATCH = 200;
 // Dosya adı içerikten türer, değişmez: CDN ve tarayıcı süresiz saklayabilir.
 const IMMUTABLE = "public, max-age=31536000, immutable";
 
-type ClaimedPage = { id: string; sourceKey: string; attempts: number };
+type ClaimedPage = {
+  id: string;
+  sourceKey: string;
+  attempts: number;
+  chapterId: string;
+};
 
 async function scan(data: Uint8Array): Promise<ScanResult> {
   // Canlıda adres zorunlu (env.ts). Geliştirmede tarayıcı açılmadıysa atlanır.
@@ -35,7 +40,7 @@ async function claim(tried: string[]): Promise<ClaimedPage | null> {
     const next = await db.chapterPage.findFirst({
       where: { status: PageStatus.UPLOADED, id: { notIn: tried } },
       orderBy: { createdAt: "asc" },
-      select: { id: true, sourceKey: true, attempts: true },
+      select: { id: true, sourceKey: true, attempts: true, chapterId: true },
     });
     if (!next) return null;
     const { count } = await db.chapterPage.updateMany({
@@ -187,7 +192,14 @@ async function recoverStale(now: Date): Promise<void> {
 }
 
 /** Yüklenmiş sayfaları tarar ve işler. İşlenen sayfa sayısını döner. */
-export async function processUploadedPages(now: Date): Promise<number> {
+/**
+ * `touched`: verilirse işlenen sayfaların bölümleri eklenir; worker bu
+ * bölümlerin herkese açık sayfasını tazeler.
+ */
+export async function processUploadedPages(
+  now: Date,
+  touched?: Set<string>,
+): Promise<number> {
   await recoverStale(now);
   let processed = 0;
   const tried: string[] = [];
@@ -196,6 +208,7 @@ export async function processUploadedPages(now: Date): Promise<number> {
     if (!page) break;
     tried.push(page.id);
     if ((await processOne(page)) === "scanner_down") break;
+    touched?.add(page.chapterId);
     processed++;
   }
   return processed;

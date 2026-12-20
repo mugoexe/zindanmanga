@@ -9,24 +9,27 @@ export const THEMES = ["site", "light", "sepia", "dark"] as const;
 export const SIZES = ["16", "18", "20", "22", "25"] as const;
 export const FONTS = ["serif", "sans"] as const;
 export const LEADINGS = ["1.5", "1.75", "2"] as const;
+/** Görsel bölümde veri tasarrufu: yalnızca en küçük sürüm, az ön yükleme. */
+export const SAVERS = ["off", "on"] as const;
 
 const schema = z.object({
   theme: z.enum(THEMES).catch("site"),
   size: z.enum(SIZES).catch("20"),
   font: z.enum(FONTS).catch("serif"),
   leading: z.enum(LEADINGS).catch("1.75"),
+  saver: z.enum(SAVERS).catch("off"),
 });
 
 export type ReaderSettings = z.output<typeof schema>;
 
 /** Bozuk veya eski çerezde yalnızca tanınmayan alan varsayılana döner. */
 export function parseReaderSettings(value = ""): ReaderSettings {
-  const [theme, size, font, leading] = value.split("_");
-  return schema.parse({ theme, size, font, leading });
+  const [theme, size, font, leading, saver] = value.split("_");
+  return schema.parse({ theme, size, font, leading, saver });
 }
 
 export function readerCookie(settings: ReaderSettings): string {
-  const { theme, size, font, leading } = settings;
-  const value = [theme, size, font, leading].join("_");
+  const { theme, size, font, leading, saver } = settings;
+  const value = [theme, size, font, leading, saver].join("_");
   return `${READER_COOKIE}=${value}; path=/oku; max-age=31536000; samesite=lax`;
 }

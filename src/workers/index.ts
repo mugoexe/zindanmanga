@@ -1,4 +1,5 @@
 import { Queue, Worker } from "bullmq";
+import { ChapterStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { log, routeConsoleToLog } from "@/lib/log";
@@ -99,8 +100,16 @@ async function cleanPagesDue(): Promise<void> {
 }
 
 async function processPagesDue(): Promise<void> {
-  const count = await processUploadedPages(new Date());
-  if (count > 0) log.info("page.processed_batch", { count });
+  const touched = new Set<string>();
+  const count = await processUploadedPages(new Date(), touched);
+  if (count === 0) return;
+  log.info("page.processed_batch", { count });
+  // Yayındaki bölüme eklenen sayfa okurun önüne hemen gelsin.
+  const live = await db.chapter.findMany({
+    where: { id: { in: [...touched] }, status: ChapterStatus.PUBLISHED },
+    select: { workId: true },
+  });
+  if (live.length > 0) await refreshPages(live.map(({ workId }) => workId));
 }
 
 async function purgeFilesDue(): Promise<void> {

@@ -772,6 +772,12 @@
       "2": "Geniş"
     },
     "reset": "Varsayılana dön",
+    "saver": "Veri tasarrufu",
+    "savers": {
+      "off": "Kapalı",
+      "on": "Açık"
+    },
+    "saverHint": "Açıkken sayfalar düşük çözünürlükte ve yalnızca yaklaştıkça yüklenir.",
     "ageNotice": "Bu eser {age} içindir.",
     "previous": "Önceki bölüm",
     "next": "Sonraki bölüm",
@@ -779,6 +785,7 @@
     "end": "Şimdilik son bölüm bu.",
     "allChapters": "Bütün bölümler",
     "note": "Yazar notu",
+    "noPages": "Bu bölümün sayfaları şu an hazırlanıyor. Biraz sonra yeniden dene.",
     "resumed": "Kaldığın yerden devam ediyorsun",
     "toTop": "Başa dön"
   },

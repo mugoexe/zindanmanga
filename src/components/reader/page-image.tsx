@@ -23,10 +23,16 @@ export function PageImage({
   segment,
   alt,
   eager = false,
+  priority = false,
+  saver = false,
 }: {
   segment: Segment;
   alt: string;
   eager?: boolean;
+  /** Sayfanın en üstündeki görsel: tarayıcı önce bunu indirir. */
+  priority?: boolean;
+  /** Veri tasarrufu: yalnızca en küçük sürüm. */
+  saver?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const placeholderHeight = Math.max(
@@ -54,7 +60,10 @@ export function PageImage({
     }
   }, [segment.blurhash, placeholderHeight]);
 
-  const largest = segment.variants.at(-1) ?? segment.variants[0];
+  const shown = saver
+    ? { ...segment, variants: segment.variants.slice(0, 1) }
+    : segment;
+  const largest = shown.variants.at(-1);
   return (
     <div
       className="relative w-full"
@@ -70,17 +79,18 @@ export function PageImage({
       <picture>
         <source
           type="image/avif"
-          srcSet={srcSet(segment, "avif")}
+          srcSet={srcSet(shown, "avif")}
           sizes={SIZES}
         />
         <img
           src={largest?.webp}
-          srcSet={srcSet(segment, "webp")}
+          srcSet={srcSet(shown, "webp")}
           sizes={SIZES}
           width={segment.width}
           height={segment.height}
           alt={alt}
           loading={eager ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
           decoding="async"
           draggable={false}
           className="relative block h-auto w-full"

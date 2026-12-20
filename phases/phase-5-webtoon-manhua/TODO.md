@@ -21,11 +21,11 @@
 - [x] Yayın öncesi önizleme (okuyucuyla aynı bileşen)
 
 ## Blok D: Dikey okuyucu
-- [ ] Sonsuz dikey kaydırma, lazy-load, blur önizleme
-- [ ] İlk 3 görseli önceden yükle, kalanını yaklaşırken yükle
-- [ ] Veri tasarruf modu (düşük çözünürlük)
-- [ ] Bölüm sonu yönlendirmesi, ilerleme kaydı
-- [ ] Ekran boyutuna göre doğru genişlik varyantı (`srcset`)
+- [x] Sonsuz dikey kaydırma, lazy-load, blur önizleme
+- [x] İlk 3 görseli önceden yükle, kalanını yaklaşırken yükle
+- [x] Veri tasarruf modu (düşük çözünürlük)
+- [x] Bölüm sonu yönlendirmesi, ilerleme kaydı
+- [x] Ekran boyutuna göre doğru genişlik varyantı (`srcset`)
 
 ## Blok E: Koruma ve kilit
 - [ ] Okurken kısa ömürlü imzalı URL, hotlink koruması

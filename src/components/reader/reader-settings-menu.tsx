@@ -11,6 +11,7 @@ import {
   FONTS,
   LEADINGS,
   parseReaderSettings,
+  SAVERS,
   SIZES,
   THEMES,
   type ReaderSettings,
@@ -62,10 +63,13 @@ export function ReaderSettingsMenu({
   settings,
   onChange,
   themeClass,
+  visual = false,
 }: {
   settings: ReaderSettings;
   onChange: (next: Partial<ReaderSettings>) => void;
   themeClass?: string;
+  /** Görsel bölüm: yazı ayarları yerine veri tasarrufu. */
+  visual?: boolean;
 }) {
   return (
     <Popover>
@@ -84,27 +88,44 @@ export function ReaderSettingsMenu({
             value={settings.theme}
             onChange={(theme) => onChange({ theme })}
           />
-          <Choice
-            legend={t.size}
-            values={SIZES}
-            labels={t.sizes}
-            value={settings.size}
-            onChange={(size) => onChange({ size })}
-          />
-          <Choice
-            legend={t.font}
-            values={FONTS}
-            labels={t.fonts}
-            value={settings.font}
-            onChange={(font) => onChange({ font })}
-          />
-          <Choice
-            legend={t.leading}
-            values={LEADINGS}
-            labels={t.leadings}
-            value={settings.leading}
-            onChange={(leading) => onChange({ leading })}
-          />
+          {visual ? (
+            <div>
+              <Choice
+                legend={t.saver}
+                values={SAVERS}
+                labels={t.savers}
+                value={settings.saver}
+                onChange={(saver) => onChange({ saver })}
+              />
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t.saverHint}
+              </p>
+            </div>
+          ) : (
+            <>
+              <Choice
+                legend={t.size}
+                values={SIZES}
+                labels={t.sizes}
+                value={settings.size}
+                onChange={(size) => onChange({ size })}
+              />
+              <Choice
+                legend={t.font}
+                values={FONTS}
+                labels={t.fonts}
+                value={settings.font}
+                onChange={(font) => onChange({ font })}
+              />
+              <Choice
+                legend={t.leading}
+                values={LEADINGS}
+                labels={t.leadings}
+                value={settings.leading}
+                onChange={(leading) => onChange({ leading })}
+              />
+            </>
+          )}
           <Button
             variant="outline"
             onClick={() => onChange(parseReaderSettings())}
