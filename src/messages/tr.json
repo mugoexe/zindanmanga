@@ -643,7 +643,29 @@
     "pages": {
       "title": "Sayfalar",
       "lead": "JPEG, PNG ya da WebP; dosya başına en fazla 20 MB, bölümde en fazla 200 sayfa. Seçilen dosyalar adlarına göre sıralanır (001, 002...).",
-      "drop": "Dosyaları buraya bırak ya da",
+      "zip": {
+        "hint": "Sayfaları tek ZIP arşivi olarak da yükleyebilirsin; görseller klasör ve ad sırasıyla eklenir.",
+        "opening": "ZIP açılıyor…",
+        "added": "{name}: {count} sayfa yükleme sırasına eklendi.",
+        "skipped": "{count} dosya alınmadı.",
+        "more": "ve {count} dosya daha",
+        "reasons": {
+          "UNSAFE_PATH": "arşivin dışını gösteren yol",
+          "NOT_IMAGE": "görsel değil (yalnızca JPEG, PNG, WebP)",
+          "FILE_TOO_LARGE": "açılınca 20 MB'tan büyük",
+          "UNSUPPORTED": "şifreli ya da desteklenmeyen sıkıştırma"
+        },
+        "errors": {
+          "NOT_ZIP": "Geçerli bir ZIP arşivi değil ya da bozuk.",
+          "ZIP_TOO_LARGE": "Arşiv 320 MB'tan büyük.",
+          "ZIP_UNSUPPORTED": "Bu arşiv biçimi desteklenmiyor (ZIP64 ya da çok parçalı). Standart ZIP olarak yeniden sıkıştır.",
+          "ZIP_TOO_MANY_ENTRIES": "Arşivde 1000'den fazla dosya var.",
+          "TOO_MANY_PAGES": "Arşivde 200'den fazla görsel var.",
+          "CHAPTER_TOO_LARGE": "Açılmış görseller bölüm sınırını (300 MB) aşıyor.",
+          "ZIP_EMPTY": "Arşivde görsel yok."
+        }
+      },
+      "drop": "Görselleri ya da ZIP arşivini buraya bırak ya da",
       "choose": "dosya seç",
       "empty": "Bu bölümde henüz sayfa yok.",
       "count": "{count} sayfa",
