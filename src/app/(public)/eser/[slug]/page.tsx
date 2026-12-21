@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { io } from "next/cache";
 import { Suspense } from "react";
 import { z } from "zod";
 import { CommentSection } from "@/components/comments/comment-section";
@@ -103,6 +104,8 @@ export default async function WorkPage(props: Props) {
   const { sira, sonra } = searchSchema.parse(await props.searchParams);
   const newestFirst = sira === "yeni";
   const chapters = await listPublicChapters(work.slug, newestFirst, sonra);
+  // Kilit rozeti istek anının saatine bakar, ön çizime girmez.
+  await io();
   const { author, first, latest } = work;
 
   return (
