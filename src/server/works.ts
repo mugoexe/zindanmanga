@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
-import { ReportTarget, Role } from "@/generated/prisma/enums";
+import { ReportTarget, Role, WorkType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { purgeWorkPages } from "@/server/cdn";
 import { COVER_SIZE } from "@/lib/images";
@@ -134,7 +134,7 @@ const flagWork = (ownerId: string, id: string, input: WorkInput) =>
 
 export async function createWork(
   user: { id: string; username: string | null },
-  input: WorkInput,
+  input: WorkInput & { type?: WorkType },
 ): Promise<ActionResult & { workId?: string }> {
   if (!user.username) return failure(409, "USERNAME_REQUIRED");
   const screened = await screenWork(input);
@@ -156,6 +156,7 @@ export async function createWork(
         return tx.work.create({
           data: {
             ...toData(input),
+            type: input.type ?? WorkType.NOVEL,
             slug,
             authorId: user.id,
             originalConfirmedAt: new Date(),

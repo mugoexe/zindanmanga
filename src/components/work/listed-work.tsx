@@ -6,12 +6,14 @@ import type { ListedWorkView } from "@/server/explore";
 
 /** Keşfet ve ana sayfadaki eser kartı: puan ve durum da görünür. */
 export function ListedWork({ work }: { work: ListedWorkView }) {
-  const { ratingAverage, stage } = work;
+  const { ratingAverage, stage, type } = work;
   return (
     <WorkCard
       href={`/eser/${work.slug}`}
       title={work.title}
       coverKey={work.coverKey}
+      // Okur çoğunlukla novel bekler: yalnızca görsel biçim işaretlenir.
+      badge={type === "NOVEL" ? undefined : tr.work.type[type]}
       genre={work.genre}
       chapterCount={work.chapterCount}
     >

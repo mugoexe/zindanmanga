@@ -1,4 +1,4 @@
-import { AgeRating, WorkStage } from "@/generated/prisma/enums";
+import { AgeRating, WorkStage, WorkType } from "@/generated/prisma/enums";
 import { z } from "@/lib/zod";
 
 export const CHAPTER_STEPS = [5, 10, 25, 50, 100] as const;
@@ -13,6 +13,7 @@ const slug = z
 /** Adresteki filtreler. Bozuk olan yok sayılır, sayfa yine açılır. */
 export const exploreSchema = z.object({
   q: z.string().trim().min(1).max(100).optional().catch(undefined),
+  bicim: z.enum(WorkType).optional().catch(undefined),
   tur: slug.optional().catch(undefined),
   etiket: slug.optional().catch(undefined),
   durum: z.enum(WorkStage).optional().catch(undefined),

@@ -1,5 +1,10 @@
 import { z } from "@/lib/zod";
-import { AgeRating, ContentWarning, WorkStage } from "@/generated/prisma/enums";
+import {
+  AgeRating,
+  ContentWarning,
+  WorkStage,
+  WorkType,
+} from "@/generated/prisma/enums";
 import { slugify } from "@/lib/slug";
 import { multiLine, singleLine } from "@/lib/validators/text";
 import tr from "@/messages/tr.json";
@@ -56,7 +61,11 @@ export const workSchema = fields.refine(isAgeRatingConsistent, {
   error: t.adultOnly,
 });
 
-export const newWorkSchema = fields
+// Biçim yalnızca açılışta seçilir: bölümlerin yapısı ona bağlı. Formda ilk
+// alan olduğu için hata sırasında da başta durur.
+export const newWorkSchema = z
+  .object({ type: z.enum(WorkType, t.type) })
+  .extend(fields.shape)
   .extend({ original: z.literal("on", t.original) })
   .refine(isAgeRatingConsistent, { path: ["ageRating"], error: t.adultOnly });
 

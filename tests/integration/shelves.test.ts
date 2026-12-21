@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AgeRating, WorkStage } from "@/generated/prisma/enums";
+import type { AgeRating, WorkStage, WorkType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { turkeyDate } from "@/lib/format-date";
 import { redis } from "@/lib/redis";
@@ -30,6 +30,7 @@ async function createWork(
     chapters = 1,
     ageRating = "GENERAL" as AgeRating,
     stage = "ONGOING" as WorkStage,
+    type = "NOVEL" as WorkType,
   } = {},
 ) {
   const publishedAt = new Date(now.getTime() + minute * 60_000);
@@ -42,6 +43,7 @@ async function createWork(
       genreSlug: "dram",
       ageRating,
       stage,
+      type,
       status: "PUBLISHED",
       originalConfirmedAt: now,
       publishedAt,
@@ -115,6 +117,26 @@ describe("ortak raflar", () => {
     const { newest, completed } = await getShelves();
     expect(titles(newest)).toEqual(["Dört", "Üç", "İki", "Bir"]);
     expect(titles(completed)).toEqual(["Bir", "Dört", "İki"]);
+  });
+
+  it("görsel biçimlerin rafı yalnızca kendi biçimini, en az üç eserle gösterir", async () => {
+    await createWork("Roman", { minute: 5 });
+    for (const [index, title] of ["Bir", "İki"].entries()) {
+      await createWork(title, { type: "WEBTOON", minute: index });
+    }
+    await createWork("Tomar", { type: "MANHUA" });
+    const shelf = async (type: string) =>
+      (await getShelves()).visual.find((item) => item.type === type)?.works ??
+      [];
+    expect(await shelf("WEBTOON")).toEqual([]);
+    await createWork("Üç", { type: "WEBTOON", minute: 3 });
+    expect(titles(await shelf("WEBTOON"))).toEqual(["Üç", "İki", "Bir"]);
+    expect(await shelf("MANHUA")).toEqual([]);
+    expect((await getShelves()).visual.map(({ type }) => type)).toEqual([
+      "WEBTOON",
+      "MANHUA",
+      "MANGA",
+    ]);
   });
 
   it("18 yaş üstünü, yayından kalkanı ve kapalı hesabın eserini göstermez", async () => {

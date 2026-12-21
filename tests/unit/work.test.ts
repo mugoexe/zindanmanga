@@ -53,14 +53,21 @@ describe("workSchema", () => {
       tags: "",
     });
     const messages = result.error?.issues.map(({ message }) => message) ?? [];
-    expect(messages).toHaveLength(4);
+    expect(messages).toHaveLength(5);
     expect(messages.join()).not.toMatch(/invalid|expected/i);
   });
 
-  it("yeni eser özgünlük onayı ister", () => {
-    expect(newWorkSchema.safeParse(valid).success).toBe(false);
+  it("yeni eser özgünlük onayı ve biçim ister", () => {
+    const type = "WEBTOON";
+    expect(newWorkSchema.safeParse({ ...valid, type }).success).toBe(false);
     expect(newWorkSchema.safeParse({ ...valid, original: "on" }).success).toBe(
-      true,
+      false,
     );
+    const result = newWorkSchema.safeParse({ ...valid, type, original: "on" });
+    expect(result.data?.type).toBe("WEBTOON");
+    expect(
+      newWorkSchema.safeParse({ ...valid, type: "COMIC", original: "on" })
+        .success,
+    ).toBe(false);
   });
 });

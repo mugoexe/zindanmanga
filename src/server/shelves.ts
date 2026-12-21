@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
-import { AgeRating, WorkStage } from "@/generated/prisma/enums";
+import { AgeRating, WorkStage, WorkType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { turkeyDate } from "@/lib/format-date";
 import { log } from "@/lib/log";
@@ -15,6 +15,13 @@ const SIZE = 12;
 const MIN_RANKED = 3;
 const CONTINUE_SIZE = 8;
 const WEEK = 7 * 24 * 60 * 60 * 1000;
+/** Ana sayfada kendi rafı olan görsel biçimler. */
+export const VISUAL_TYPES = [
+  WorkType.WEBTOON,
+  WorkType.MANHUA,
+  WorkType.MANGA,
+] as const;
+export type VisualType = (typeof VISUAL_TYPES)[number];
 
 // Ana sayfa ortak ekranda da açılır: 18 yaş ve üstü eser, yaşını onaylayana
 // bile burada gösterilmez.
@@ -26,11 +33,12 @@ const shelfWork: Prisma.WorkWhereInput = {
 async function findWorks(
   where: Prisma.WorkListingWhereInput,
   orderBy: Prisma.WorkListingOrderByWithRelationInput[],
+  take = SIZE,
 ) {
   const rows = await db.workListing.findMany({
     where: { AND: [{ work: shelfWork }, where] },
     orderBy,
-    take: SIZE,
+    take,
     select: listedFields,
   });
   return rows.map(toListedWork);
@@ -59,18 +67,28 @@ export async function getShelves() {
   cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
   cacheTag(SHELVES_TAG);
 
-  const [picks, popular, newest, completed] = await Promise.all([
+  const newestFirst: Prisma.WorkListingOrderByWithRelationInput[] = [
+    { publishedAt: "desc" },
+    { workId: "desc" },
+  ];
+  const [picks, popular, newest, completed, visual] = await Promise.all([
     findWorks({ work: { editorPick: { isNot: null } } }, [
       { work: { editorPick: { createdAt: "desc" } } },
       { workId: "desc" },
     ]),
     findPopular(),
-    findWorks({}, [{ publishedAt: "desc" }, { workId: "desc" }]),
+    findWorks({}, newestFirst),
     findWorks({ work: { stage: WorkStage.COMPLETED } }, [
       { popularity: "desc" },
       { publishedAt: "desc" },
       { workId: "desc" },
     ]),
+    // Üç biçim tek sorguda: en yeni görsel eserler biçimlerine paylaştırılır.
+    findWorks(
+      { work: { type: { in: [...VISUAL_TYPES] } } },
+      newestFirst,
+      SIZE * VISUAL_TYPES.length,
+    ),
   ]);
   const ranked = <T>(works: T[]) => (works.length < MIN_RANKED ? [] : works);
   return {
@@ -78,6 +96,11 @@ export async function getShelves() {
     popular: ranked(popular),
     newest,
     completed: ranked(completed),
+    // Az eserli biçim rafı "Yeni eserler"i tekrar eder, gösterilmez.
+    visual: VISUAL_TYPES.map((type) => ({
+      type,
+      works: ranked(visual.filter((work) => work.type === type).slice(0, SIZE)),
+    })),
   };
 }
 

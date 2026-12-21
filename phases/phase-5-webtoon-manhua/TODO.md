@@ -32,8 +32,8 @@
 - [x] Bölüm kilidi altyapısı (zamanlı açılış; jeton Faz 8’de)
 
 ## Blok F: Keşfet
-- [ ] Eser türü seçimi (webtoon/manhua) ve tür-özel keşfet rafları
-- [ ] Kapak oranı ve kart tasarımı görsel türlere uyarlanır
+- [x] Eser türü seçimi (webtoon/manhua) ve tür-özel keşfet rafları
+- [x] Kapak oranı ve kart tasarımı görsel türlere uyarlanır
 
 ## Kabul kriterleri
 - [ ] 60 görsellik bölüm mobilde akıcı açılıyor (LCP ve kayma hedefleri tutuyor)

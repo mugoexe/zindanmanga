@@ -13,7 +13,12 @@ import {
 } from "@/components/forms/form-field";
 import { useForm } from "@/components/forms/use-form";
 import { Button } from "@/components/ui/button";
-import { AgeRating, ContentWarning, WorkStage } from "@/generated/prisma/enums";
+import {
+  AgeRating,
+  ContentWarning,
+  WorkStage,
+  WorkType,
+} from "@/generated/prisma/enums";
 import { newWorkSchema, workSchema } from "@/lib/validators/work";
 import tr from "@/messages/tr.json";
 
@@ -158,6 +163,24 @@ export function NewWorkForm({ genres }: { genres: Genre[] }) {
 
   return (
     <form ref={form} onSubmit={onSubmit} noValidate className="grid gap-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <SelectField
+          name="type"
+          label={t.form.type}
+          hint={t.form.typeHint}
+          defaultValue=""
+          error={errors.type}
+        >
+          <option value="" disabled>
+            {t.form.typePlaceholder}
+          </option>
+          {Object.values(WorkType).map((value) => (
+            <option key={value} value={value}>
+              {tr.work.type[value]}
+            </option>
+          ))}
+        </SelectField>
+      </div>
       <WorkFields genres={genres} errors={errors} />
       <div className="border-t border-border pt-5">
         <CheckboxField

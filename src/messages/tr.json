@@ -40,6 +40,11 @@
       "popular": "Bu haftanın popülerleri",
       "newest": "Yeni eserler",
       "completed": "Tamamlananlar",
+      "visual": {
+        "WEBTOON": "Yeni webtoonlar",
+        "MANHUA": "Yeni manhualar",
+        "MANGA": "Yeni mangalar"
+      },
       "all": "Hepsini gör",
       "allOf": "{shelf}: hepsini gör"
     },
@@ -489,6 +494,12 @@
       "ABUSE": "İstismar"
     },
     "chapterCount": "{count} bölüm",
+    "type": {
+      "NOVEL": "Novel",
+      "WEBTOON": "Webtoon",
+      "MANHUA": "Manhua",
+      "MANGA": "Manga"
+    },
     "chapterStatus": {
       "DRAFT": "Taslak",
       "SCHEDULED": "Zamanlandı",
@@ -532,7 +543,10 @@
       "warnings": "İçerik uyarıları",
       "warningsHint": "Eserde geçenleri işaretle. Okur, okumadan önce görür.",
       "original": "Bu eser bana ait ve özgün. Başkasının eserinin kopyası veya izinsiz çevirisi değil.",
-      "stage": "Eserin durumu"
+      "stage": "Eserin durumu",
+      "type": "Biçim",
+      "typePlaceholder": "Biçim seç",
+      "typeHint": "Sonradan değişmez. Novel metinle, diğerleri görsel sayfalarla yayımlanır."
     },
     "cover": {
       "title": "Kapak",
@@ -556,6 +570,7 @@
       "tag": "Her etiket 1-30 karakter olmalı ve harf ya da rakam içermeli.",
       "tagCount": "En fazla 10 etiket ekleyebilirsin.",
       "ageRating": "Bir yaş sınıfı seç.",
+      "type": "Bir biçim seç.",
       "adultOnly": "Cinsel içerik uyarısı olan eser 18 yaş ve üstü olmalı.",
       "original": "Devam etmek için eserin özgün olduğunu onayla."
     },
@@ -959,6 +974,7 @@
     "searchButton": "Ara",
     "filters": "Filtreler",
     "genre": "Tür",
+    "type": "Biçim",
     "stage": "Durum",
     "age": "Yaş sınıfı",
     "chapters": "Bölüm sayısı",

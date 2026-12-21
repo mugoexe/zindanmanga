@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AgeRating, WorkStage } from "@/generated/prisma/enums";
+import type { AgeRating, WorkStage, WorkType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { redis } from "@/lib/redis";
 import { exploreSchema } from "@/lib/validators/explore";
@@ -29,6 +29,7 @@ interface Options {
   genre?: string;
   ageRating?: AgeRating;
   stage?: WorkStage;
+  type?: WorkType;
   status?: "PUBLISHED" | "DRAFT";
   chapters?: number;
   minute?: number;
@@ -46,6 +47,7 @@ async function createWork(title: string, options: Options = {}) {
       genreSlug: options.genre ?? "dram",
       ageRating: options.ageRating ?? "GENERAL",
       stage: options.stage,
+      type: options.type,
       status: options.status ?? "PUBLISHED",
       originalConfirmedAt: now,
       publishedAt,
@@ -126,6 +128,24 @@ describe("filtreler", () => {
     expect(
       await titles({ etiket: "deniz", tur: "fantastik", bolum: "10" }),
     ).toEqual(["Bir"]);
+  });
+
+  it("biçime göre süzer, bozuk biçimi yok sayar, kartta biçim gelir", async () => {
+    await createWork("Roman", { minute: 1 });
+    await createWork("Şerit", { type: "WEBTOON", minute: 2 });
+    await createWork("Tomar", { type: "MANHUA", genre: "fantastik" });
+    expect(await titles({ bicim: "WEBTOON" })).toEqual(["Şerit"]);
+    expect(await titles({ bicim: "MANHUA", tur: "fantastik" })).toEqual([
+      "Tomar",
+    ]);
+    expect(await titles({ bicim: "MANGA" })).toEqual([]);
+    expect(await titles({ bicim: "çizgi", sirala: "yeni" })).toEqual([
+      "Şerit",
+      "Roman",
+      "Tomar",
+    ]);
+    const { items } = await explore({ bicim: "WEBTOON" });
+    expect(items[0]?.type).toBe("WEBTOON");
   });
 
   it("bölüm geri çekilince sayı ve liste hemen değişir", async () => {

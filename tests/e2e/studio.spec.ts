@@ -28,7 +28,8 @@ test("eser açılır, kapak yüklenir, düzenlenir ve silinir", async ({
   const submit = page.getByRole("button", { name: "Eseri oluştur" });
   await page.getByRole("textbox", { name: "Eserin adı" }).fill("Işık Kulesi");
   await submit.click();
-  await expect(page.getByLabel("Tür", { exact: true })).toBeFocused();
+  await expect(page.getByLabel("Biçim")).toBeFocused();
+  await page.getByLabel("Biçim").selectOption("Novel");
   await page.getByLabel("Tür", { exact: true }).selectOption("Fantastik");
   await page.getByLabel("Yaş sınıfı").selectOption("13 yaş ve üstü");
   await page
