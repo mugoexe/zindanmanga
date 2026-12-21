@@ -3,8 +3,9 @@
 import { cn } from "cn";
 import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { ReaderProgressContext } from "@/components/reader/reader-progress";
 import { ReaderSettingsMenu } from "@/components/reader/reader-settings-menu";
 import { useReaderSettings } from "@/components/reader/use-reader-settings";
 import { useReadingPosition } from "@/components/reader/use-reading-position";
@@ -41,6 +42,7 @@ export function Reader({
   children,
   footer,
   visual = false,
+  paged = false,
 }: {
   work: { slug: string; title: string };
   chapter: ChapterRef;
@@ -53,39 +55,49 @@ export function Reader({
   footer: React.ReactNode;
   /** Görsel bölüm: sayfalar okuma sütununu kenardan kenara doldurur. */
   visual?: boolean;
+  /** Sayfa sayfa okuma (manga): kaydırma izlenmez, yeri okuyucu bildirir. */
+  paged?: boolean;
 }) {
   const text = useRef<HTMLDivElement>(null);
+  const none = useRef<HTMLDivElement>(null);
+  const [pagedPercent, setPagedPercent] = useState(0);
   const { settings, change } = useReaderSettings(initialSettings);
   const { size, font, leading } = settings;
   const themeClass = THEME_CLASS[settings.theme];
 
-  const percent = useReadingPosition(text, {
+  function getInitial() {
+    if (isSignedIn) return initialPosition;
+    const saved = findGuestProgress(readGuestStore(), work.slug);
+    return saved?.chapter.id === chapter.id ? saved.position : 0;
+  }
+
+  function save(position: number) {
+    if (!isSignedIn) {
+      saveGuestProgress(work.slug, { chapter, next, position });
+      return;
+    }
+    // keepalive: sekme kapanırken de ulaşır. Ulaşmazsa okuma bölünmez.
+    fetch("/api/progress", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chapterId: chapter.id, position }),
+      keepalive: true,
+    }).catch(() => undefined);
+  }
+
+  const scrolled = useReadingPosition(paged ? none : text, {
     // Görsellerin ölçüsü önceden bilinir, yazı ayarları boyu değiştirmez.
     layoutKey: visual ? "visual" : `${size} ${font} ${leading}`,
-    getInitial() {
-      if (isSignedIn) return initialPosition;
-      const saved = findGuestProgress(readGuestStore(), work.slug);
-      return saved?.chapter.id === chapter.id ? saved.position : 0;
-    },
-    save(position) {
-      if (!isSignedIn) {
-        saveGuestProgress(work.slug, { chapter, next, position });
-        return;
-      }
-      // keepalive: sekme kapanırken de ulaşır. Ulaşmazsa okuma bölünmez.
-      fetch("/api/progress", {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ chapterId: chapter.id, position }),
-        keepalive: true,
-      }).catch(() => undefined);
-    },
+    getInitial,
+    save,
     onResume() {
       toast(t.resumed, {
         action: { label: t.toTop, onClick: () => scrollTo({ top: 0 }) },
       });
     },
   });
+
+  const percent = paged ? pagedPercent : scrolled;
 
   // Tarayıcıdan sayılır: önden yüklenen ama açılmayan bölüm sayılmasın.
   useEffect(() => {
@@ -118,6 +130,7 @@ export function Reader({
             onChange={change}
             themeClass={themeClass}
             visual={visual}
+            paged={paged}
           />
         </div>
         <div
@@ -137,7 +150,11 @@ export function Reader({
       <main
         className={cn(
           "mx-auto w-full flex-1 py-10 sm:py-14",
-          visual ? "max-w-[720px]" : "max-w-2xl px-5 sm:px-6",
+          paged
+            ? "max-w-6xl"
+            : visual
+              ? "max-w-[720px]"
+              : "max-w-2xl px-5 sm:px-6",
         )}
       >
         <div className={visual ? "px-5 sm:px-6" : undefined}>{heading}</div>
@@ -155,9 +172,18 @@ export function Reader({
             } as React.CSSProperties
           }
         >
-          {children}
+          <ReaderProgressContext
+            value={{ getInitial, save, show: setPagedPercent }}
+          >
+            {children}
+          </ReaderProgressContext>
         </div>
-        <div className={visual ? "px-5 sm:px-6" : undefined}>{footer}</div>
+        <div
+          id="bolum-sonu"
+          className={cn("scroll-mt-20", visual && "px-5 sm:px-6")}
+        >
+          {footer}
+        </div>
       </main>
     </div>
   );

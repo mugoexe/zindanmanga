@@ -4,11 +4,11 @@
 **Önkoşul:** Faz 5 bitti (görsel hattı hazır).
 
 ## Blok A: Sayfa okuyucu
-- [ ] Tek sayfa ve çift sayfa modu
-- [ ] Sağdan sola (RTL) ve soldan sağa (LTR) yön seçimi, tercih hatırlanır
-- [ ] Yakınlaştırma, sürükleme, klavye (ok tuşları) ve dokunmatik (kaydırma) kontrol
-- [ ] Sonraki 2-3 sayfayı önceden yükleme
-- [ ] Sayfa numarası ve ilerleme kaydı
+- [x] Tek sayfa ve çift sayfa modu
+- [x] Sağdan sola (RTL) ve soldan sağa (LTR) yön seçimi, tercih hatırlanır
+- [x] Yakınlaştırma, sürükleme, klavye (ok tuşları) ve dokunmatik (kaydırma) kontrol
+- [x] Sonraki 2-3 sayfayı önceden yükleme
+- [x] Sayfa numarası ve ilerleme kaydı
 
 ## Blok B: ZIP içe aktarma
 - [ ] Stüdyoda ZIP yükleme, dosya adına göre doğal sıralama

@@ -1,66 +1,12 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import sharp from "sharp";
-import { createBucket, createUser, db, putFile } from "./helpers";
+import { createBucket, createUser, db, storedPage } from "./helpers";
 
 test.beforeAll(createBucket);
 
 test.afterAll(async () => {
   await db.$disconnect();
 });
-
-const HEIGHT = 1600;
-const WIDTHS = [720, 1080];
-
-/** Worker'ın ürettiği gibi: sürüm başına webp ve avif, içerikten türeyen ad. */
-async function storedPage(chapterId: string, position: number, color: string) {
-  const page = await db.chapterPage.create({
-    data: {
-      chapterId,
-      position,
-      sourceKey: `yuklemeler/${chapterId}/${position}`,
-      contentType: "image/png",
-      bytes: 1000,
-    },
-  });
-  const variants = [];
-  for (const width of WIDTHS) {
-    const height = Math.round((HEIGHT * width) / 720);
-    const base = sharp({
-      create: { width, height, channels: 3, background: color },
-    });
-    const name = `sayfalar/${page.id}/0-${width}-${randomBytes(8).toString("hex")}`;
-    await putFile(
-      `${name}.webp`,
-      await base.clone().webp().toBuffer(),
-      "image/webp",
-    );
-    await putFile(
-      `${name}.avif`,
-      await base.clone().avif().toBuffer(),
-      "image/avif",
-    );
-    variants.push({
-      width,
-      height,
-      webp: `${name}.webp`,
-      avif: `${name}.avif`,
-    });
-  }
-  const segments = [
-    {
-      width: 720,
-      height: HEIGHT,
-      blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
-      variants,
-    },
-  ];
-  await db.chapterPage.update({
-    where: { id: page.id },
-    data: { status: "READY", width: 720, height: HEIGHT, segments },
-  });
-  return page.id;
-}
 
 async function createVisualWork() {
   const author = await createUser({});
