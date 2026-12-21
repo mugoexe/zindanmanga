@@ -27,6 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { ChapterStatus } from "@/generated/prisma/enums";
 import { formatDateTime } from "@/lib/format-date";
 import { PAGE_TYPES } from "@/lib/page-limits";
+import { isZip, readZip, ZipError } from "@/lib/zip-import";
 import { AUTHOR_NOTE_MAX, CHAPTER_TITLE_MAX } from "@/lib/validators/chapter";
 import tr from "@/messages/tr.json";
 import type { StudioPage } from "@/server/chapter-pages";
@@ -74,6 +75,7 @@ export function PageManager({
   }, [chapter.id]);
 
   const uploads = usePageUploads(chapter.id, () => void refresh());
+  const zips = useZipImport(uploads.add, setAnnouncement);
 
   // İşlenen sayfa varken durum yoklanır, hepsi bitince durur.
   const working = pages.some(
@@ -167,7 +169,7 @@ export function PageManager({
           </div>
           <p className="mt-1 text-sm text-muted-foreground">{p.lead}</p>
 
-          <DropZone onFiles={uploads.add} />
+          <DropZone onFiles={zips.add} opening={zips.opening} />
           <UploadList
             items={uploads.items}
             onRetry={uploads.retry}
@@ -258,7 +260,71 @@ function useDetails(chapter: ManagedChapter) {
   return { form, flush };
 }
 
-function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
+const z = p.zip;
+
+/**
+ * Bırakılan ZIP arşivleri tarayıcıda açılır, içindeki görseller normal
+ * yükleme kuyruğuna girer. Arşivler sırayla açılır, sayfa sırası korunur.
+ */
+function useZipImport(
+  addFiles: (files: File[]) => void,
+  announce: (text: string) => void,
+) {
+  const [opening, setOpening] = useState(false);
+  const queue = useRef(Promise.resolve());
+
+  async function open(zip: File) {
+    setOpening(true);
+    announce(z.opening);
+    try {
+      const { files, skipped } = await readZip(zip);
+      if (files.length > 0) addFiles(files);
+      const added = z.added
+        .replace("{name}", zip.name)
+        .replace("{count}", String(files.length));
+      announce(added);
+      if (skipped.length === 0) {
+        toast.success(added);
+        return;
+      }
+      const shown = skipped
+        .slice(0, 5)
+        .map(({ name, reason }) => `${name}: ${z.reasons[reason]}`);
+      if (skipped.length > 5) {
+        shown.push(z.more.replace("{count}", String(skipped.length - 5)));
+      }
+      toast.warning(
+        `${added} ${z.skipped.replace("{count}", String(skipped.length))}`,
+        { description: shown.join("\n"), duration: 15_000 },
+      );
+    } catch (error) {
+      const code = error instanceof ZipError ? error.code : "NOT_ZIP";
+      const message = `${zip.name}: ${z.errors[code]}`;
+      announce(message);
+      toast.error(message);
+    } finally {
+      setOpening(false);
+    }
+  }
+
+  function add(files: File[]) {
+    const images = files.filter((file) => !isZip(file));
+    if (images.length > 0) addFiles(images);
+    for (const zip of files.filter(isZip)) {
+      queue.current = queue.current.then(() => open(zip));
+    }
+  }
+
+  return { add, opening };
+}
+
+function DropZone({
+  onFiles,
+  opening,
+}: {
+  onFiles: (files: File[]) => void;
+  opening: boolean;
+}) {
   const inputId = useId();
   const [over, setOver] = useState(false);
 
@@ -288,10 +354,11 @@ function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
         >
           {p.choose}
           <input
+            aria-describedby={`${inputId}-zip`}
             id={inputId}
             type="file"
             multiple
-            accept={PAGE_TYPES.join(",")}
+            accept={[...PAGE_TYPES, ".zip", "application/zip"].join(",")}
             className="sr-only"
             onChange={(event) => {
               onFiles([...(event.target.files ?? [])]);
@@ -299,6 +366,9 @@ function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
             }}
           />
         </label>
+      </p>
+      <p id={`${inputId}-zip`} className="mt-2 text-sm text-muted-foreground">
+        {opening ? z.opening : z.hint}
       </p>
     </div>
   );

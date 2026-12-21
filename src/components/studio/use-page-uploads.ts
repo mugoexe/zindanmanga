@@ -8,6 +8,7 @@ import {
   PAGE_TYPES,
   UPLOAD_BATCH_MAX,
 } from "@/lib/page-limits";
+import { naturalCompare } from "@/lib/zip-import";
 import type { ActionResult } from "@/server/result";
 
 const PARALLEL = 3;
@@ -72,8 +73,7 @@ function checkFile(file: File): string | undefined {
   return undefined;
 }
 
-const byName = (a: File, b: File) =>
-  a.name.localeCompare(b.name, "tr", { numeric: true, sensitivity: "base" });
+const byName = (a: File, b: File) => naturalCompare(a.name, b.name);
 
 /**
  * Sayfa yükleme kuyruğu. Dosyalar 50'lik gruplarla adres alır, aynı anda üçü

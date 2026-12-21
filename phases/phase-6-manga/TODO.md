@@ -11,9 +11,9 @@
 - [x] Sayfa numarası ve ilerleme kaydı
 
 ## Blok B: ZIP içe aktarma
-- [ ] Stüdyoda ZIP yükleme, dosya adına göre doğal sıralama
-- [ ] Güvenlik: dosya sayısı ve açılmış toplam boyut limiti (zip bomb), yol geçişi (path traversal) engeli, yalnızca görsel uzantıları
-- [ ] Mevcut Faz 5 worker hattından geçirme
+- [x] Stüdyoda ZIP yükleme, dosya adına göre doğal sıralama
+- [x] Güvenlik: dosya sayısı ve açılmış toplam boyut limiti (zip bomb), yol geçişi (path traversal) engeli, yalnızca görsel uzantıları
+- [x] Mevcut Faz 5 worker hattından geçirme
 
 ## Blok C: Tür entegrasyonu
 - [ ] Manga/manhua/webtoon için okuyucu modunun eser tipine göre otomatik seçimi

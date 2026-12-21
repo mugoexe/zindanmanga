@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
+import { makeZip } from "../zip-fixture";
 import { createBucket, createUser, db, fillSignIn } from "./helpers";
 
 test.beforeAll(createBucket);
@@ -146,4 +147,91 @@ test("görsel bölüm: yükle, işlen, sırala, önizle, sil, yayımla", async (
     page.getByText(/Bölüm yayımlandı|onayına gönderildi/),
   ).toBeVisible();
   expect(blocked).toEqual([]);
+});
+
+test("ZIP içe aktarma: doğal sıra, güvensiz ve görsel olmayan dosyalar atlanır", async ({
+  page,
+}) => {
+  const user = await createUser({});
+  const work = await db.work.create({
+    data: {
+      authorId: user.id,
+      title: "Kara Arşiv",
+      slug: `kara-arsiv-${randomUUID()}`,
+      type: "MANGA",
+      synopsis: "Özet",
+      genreSlug: "fantastik",
+      ageRating: "GENERAL",
+      originalConfirmedAt: new Date(),
+    },
+  });
+  const chapter = await db.chapter.create({
+    data: { workId: work.id, number: 1, title: "Bir" },
+  });
+  // Boyutları farklı: depoya hangi sırayla girdikleri bayttan anlaşılır.
+  const sized = (width: number, color: string) =>
+    sharp({ create: { width, height: 600, channels: 3, background: color } })
+      .jpeg()
+      .toBuffer();
+  const [one, two, ten] = await Promise.all([
+    sized(400, "#aa3355"),
+    sized(500, "#3355aa"),
+    sized(600, "#33aa55"),
+  ]);
+  const zip = makeZip([
+    { name: "bolum/10.jpg", data: ten, store: true },
+    { name: "bolum/2.jpg", data: two },
+    { name: "bolum/1.jpg", data: one },
+    { name: "../kacak.jpg", data: one },
+    { name: "bolum/notlar.txt", data: "taslak" },
+    { name: "__MACOSX/bolum/._1.jpg", data: "x" },
+  ]);
+
+  await page.goto(`/studyo/${work.id}/bolum/${chapter.id}`);
+  await fillSignIn(page, user.email);
+  await expect(page.getByRole("heading", { name: "Sayfalar" })).toBeVisible();
+  await expect(page.getByText("tek ZIP arşivi olarak")).toBeVisible();
+
+  const input = page.getByLabel("dosya seç");
+  await input.setInputFiles({
+    name: "bozuk.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from("bu bir arşiv değil"),
+  });
+  // Bildirim ve ekran okuyucu duyurusu aynı metni taşır.
+  const toasts = page.locator("[data-sonner-toast]");
+  await expect(
+    toasts.getByText("bozuk.zip: Geçerli bir ZIP arşivi değil ya da bozuk."),
+  ).toBeVisible();
+
+  await input.setInputFiles({
+    name: "bolum-1.zip",
+    mimeType: "application/zip",
+    buffer: zip,
+  });
+  await expect(
+    page.getByText(
+      "bolum-1.zip: 3 sayfa yükleme sırasına eklendi. 2 dosya alınmadı.",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("../kacak.jpg: arşivin dışını gösteren yol"),
+  ).toBeVisible();
+  await expect(page.getByText("bolum/notlar.txt: görsel değil")).toBeVisible();
+
+  const items = page.getByRole("main").getByRole("listitem");
+  await expect(items.filter({ hasText: "Sırada" })).toHaveCount(3);
+  // Normal hattan geçti: depoya yüklendi, worker sırasında bekliyor.
+  const pages = await db.chapterPage.findMany({
+    where: { chapterId: chapter.id },
+    orderBy: { position: "asc" },
+    select: { status: true, bytes: true, contentType: true },
+  });
+  expect(pages).toEqual(
+    [one, two, ten].map((buffer) => ({
+      status: "UPLOADED",
+      bytes: buffer.length,
+      contentType: "image/jpeg",
+    })),
+  );
 });
