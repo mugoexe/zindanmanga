@@ -1,3 +1,4 @@
+import { LOCK_MAX_DAYS } from "@/lib/chapter-lock";
 import { cleanDocument } from "@/lib/chapter-document";
 import { multiLine, stripHidden } from "@/lib/validators/text";
 import { z } from "@/lib/zod";
@@ -55,3 +56,19 @@ export const chapterStatusSchema = z.discriminatedUnion("status", [
 ]);
 
 export type ChapterStatusInput = z.output<typeof chapterStatusSchema>;
+
+const LOCK_MAX = LOCK_MAX_DAYS * 24 * 60 * 60 * 1000;
+
+/** null kilidi kaldırır. */
+export const chapterLockSchema = z.object({
+  unlockAt: z.iso
+    .datetime({ offset: true })
+    .transform((value) => new Date(value))
+    .refine((date) => {
+      const wait = date.getTime() - Date.now();
+      return wait > 0 && wait <= LOCK_MAX;
+    }, t.unlockAt)
+    .nullable(),
+});
+
+export type ChapterLockInput = z.output<typeof chapterLockSchema>;

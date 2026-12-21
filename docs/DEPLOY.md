@@ -30,6 +30,8 @@ Hesap açmak, ödeme yapmak ve anahtar girmek proje sahibinin işidir. Bu belge 
 5. Authenticated Origin Pulls: SSL/TLS, Origin Server bölümünden açılır. Böylece nginx'e yalnızca Cloudflare bağlanabilir.
 6. Güvenlik duvarı: sunucu 80 ve 443'ü yalnızca Cloudflare IP aralıklarına açar. Aralıklar https://www.cloudflare.com/ips/ adresindedir; `ufw` kuralları ile eklenir. 22 yalnızca yönetici IP'sine açılır.
 
+7. Hotlink koruması: Security (Scrape Shield) bölümünden "Hotlink Protection" açılır. Uygulama başka siteden gömülen sayfa görselini zaten reddeder, ama CDN'de önbellekteki kopya kaynağa sormadan verilir; bu ayar onu da kapatır.
+
 Neden önemli: nginx istemci IP'sini `CF-Connecting-IP` başlığından alır. Sunucuya Cloudflare'i atlayarak doğrudan bağlanılabilirse bu başlık taklit edilir ve IP bazlı sınırlar aşılır.
 
 ## 3. Hizmet anahtarları
@@ -46,6 +48,7 @@ Neden önemli: nginx istemci IP'sini `CF-Connecting-IP` başlığından alır. S
 | `GOOGLE_*` | Google Cloud Console, OAuth istemcisi. Yönlendirme adresi: `<AUTH_URL>/api/auth/callback/google` |
 | `EMAIL_SMTP_URL`, `EMAIL_FROM` | İşlemsel e-posta servisi (ör. Amazon SES, Postmark, Brevo) |
 | `SENTRY_DSN` | Sentry projesi (isteğe bağlı) |
+| `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | Alan adının Overview sayfasındaki Zone ID ve yalnızca o alanda "Cache Purge" izni olan API anahtarı (My Profile, API Tokens). Kaldırılan eserin görselleri CDN'den hemen silinir. Boşsa en geç 1 saatte düşer. |
 | `STAFF_ALLOWED_IPS` | Yönetim ekranlarına girilecek sabit IP'ler (boşsa her yer) |
 
 E-posta gönderen alan adı için SPF, DKIM ve DMARC kayıtları Cloudflare DNS'e eklenir. E-posta servisi bunları verir. Bunlar olmadan doğrulama e-postaları spam'e düşer.
@@ -96,6 +99,7 @@ Yedek alındıktan sonra ayda bir `db:restore-check` çalıştırılır.
 - [ ] Kayıt, doğrulama e-postası (gelen kutusuna düşüyor), giriş, Google ile giriş.
 - [ ] Kapak yükleme R2'ye gidiyor, `cdn.zindan.shvazar.com`'dan açılıyor.
 - [ ] Stüdyoda görsel bölüm sayfası yükleniyor (tarayıcı konsolunda CORS hatası yok).
+- [ ] Görsel bölüm okunuyor; sayfa görseli adresi `?e=…&s=…` olmadan açılınca 403 dönüyor.
 - [ ] Yönetici iki aşamalı girişi kuruldu, yedek kodlar saklandı.
 - [ ] Gece yedeği çalıştı, başka yere kopyalandı, `db:restore-check` başarılı.
 - [ ] Staging'de k6 okuma testi (docs/OPERATIONS.md) tekrarlandı.

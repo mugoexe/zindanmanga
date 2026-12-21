@@ -1,3 +1,4 @@
+import { LockIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -10,9 +11,12 @@ import { Reader } from "@/components/reader/reader";
 import { VisualPages } from "@/components/reader/visual-pages";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChapterContent } from "@/components/work/chapter-content";
+import { lockedUntil } from "@/lib/chapter-lock";
+import { formatDateTime } from "@/lib/format-date";
 import { READER_COOKIE } from "@/lib/reader-settings";
 import { getCurrentUser } from "@/lib/session";
 import tr from "@/messages/tr.json";
+import { signPages } from "@/server/page-urls";
 import { getPublicChapter } from "@/server/public-works";
 import { getPosition, openWork } from "@/server/reading";
 
@@ -54,8 +58,49 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
+/** Kilitli bölüm: başlık ve açılış tarihi, içerik ve görsel adresi verilmez. */
+function LockedChapter({
+  slug,
+  chapter,
+  number,
+  until,
+}: {
+  slug: string;
+  chapter: Awaited<ReturnType<typeof loadChapter>>["chapter"];
+  number: string;
+  until: Date;
+}) {
+  return (
+    <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-10 sm:px-6 sm:py-14">
+      {chapter.title && <p className="mb-2 text-muted-foreground">{number}</p>}
+      <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance wrap-break-word sm:text-4xl">
+        {chapter.title || number}
+      </h1>
+      <section className="mt-10 rounded-lg border border-border p-6">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <LockIcon aria-hidden className="size-5" />
+          {t.locked.replace("{date}", formatDateTime(until))}
+        </h2>
+        <p className="mt-2 text-pretty text-muted-foreground">{t.lockedLead}</p>
+      </section>
+      <ChapterNav slug={slug} previous={chapter.previous} next={chapter.next} />
+    </main>
+  );
+}
+
 export default async function ReaderPage(props: Props) {
   const { work, chapter, number } = await loadChapter(props);
+  const until = lockedUntil(chapter.unlockAt);
+  if (until) {
+    return (
+      <LockedChapter
+        slug={work.slug}
+        chapter={chapter}
+        number={number}
+        until={until}
+      />
+    );
+  }
   const [user, cookieStore] = await Promise.all([getCurrentUser(), cookies()]);
   const { next } = chapter;
   const visual = work.type !== "NOVEL";
@@ -130,7 +175,11 @@ export default async function ReaderPage(props: Props) {
       {!visual ? (
         <ChapterContent document={chapter.content} />
       ) : chapter.pages.length > 0 ? (
-        <VisualPages pages={chapter.pages} initialSettings={initialSettings} />
+        <VisualPages
+          // Adresler istek anında, kısa ömürlü imzayla verilir.
+          pages={signPages(chapter.pages)}
+          initialSettings={initialSettings}
+        />
       ) : (
         <p className="px-5 text-muted-foreground sm:px-6">{t.noPages}</p>
       )}

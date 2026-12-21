@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { ReportTarget, Role } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { purgeWorkPages } from "@/server/cdn";
 import { COVER_SIZE } from "@/lib/images";
 import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
@@ -219,6 +220,7 @@ export async function deleteWork(
     data: { deletedAt: new Date() },
   });
   if (!count) return NOT_FOUND;
+  await purgeWorkPages([workId]);
   log.info("work.deleted", { userId, workId });
   return success;
 }

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button-link";
-import { formatDate } from "@/lib/format-date";
+import { LockIcon } from "lucide-react";
+import { lockedUntil } from "@/lib/chapter-lock";
+import { formatDate, formatDateTime } from "@/lib/format-date";
 import tr from "@/messages/tr.json";
 
 const t = tr.workPage;
@@ -11,6 +13,7 @@ interface PublicChapter {
   title: string;
   wordCount: number;
   publishedAt: Date | null;
+  unlockAt: Date | null;
 }
 
 export function PublicChapterList({
@@ -47,28 +50,42 @@ export function PublicChapterList({
         </Link>
       </div>
       <ul className="mt-5 divide-y divide-border border-y border-border">
-        {chapters.map(({ id, number, title, wordCount, publishedAt }) => (
-          <li key={id}>
-            <Link
-              href={`/oku/${slug}/${id}`}
-              // Uzun listede her satır için önden yükleme yapılmasın.
-              prefetch={false}
-              className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-sm px-2 py-3.5 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <span className="min-w-0 flex-1 basis-60 font-medium wrap-break-word">
-                {tr.work.chapterNumber.replace("{number}", String(number))}
-                {title && `: ${title}`}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {tr.work.wordCount.replace(
-                  "{count}",
-                  wordCount.toLocaleString("tr-TR"),
-                )}
-                {publishedAt && `, ${formatDate(publishedAt)}`}
-              </span>
-            </Link>
-          </li>
-        ))}
+        {chapters.map(
+          ({ id, number, title, wordCount, publishedAt, unlockAt }) => {
+            const locked = lockedUntil(unlockAt);
+            return (
+              <li key={id}>
+                <Link
+                  href={`/oku/${slug}/${id}`}
+                  // Uzun listede her satır için önden yükleme yapılmasın.
+                  prefetch={false}
+                  className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-sm px-2 py-3.5 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <span className="min-w-0 flex-1 basis-60 font-medium wrap-break-word">
+                    {tr.work.chapterNumber.replace("{number}", String(number))}
+                    {title && `: ${title}`}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {tr.work.wordCount.replace(
+                      "{count}",
+                      wordCount.toLocaleString("tr-TR"),
+                    )}
+                    {publishedAt && `, ${formatDate(publishedAt)}`}
+                  </span>
+                  {locked && (
+                    <span className="flex basis-full items-center gap-1.5 text-sm text-muted-foreground">
+                      <LockIcon aria-hidden className="size-3.5" />
+                      {tr.reader.lockedBadge.replace(
+                        "{date}",
+                        formatDateTime(locked),
+                      )}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          },
+        )}
       </ul>
       {(next || !isFirstPage) && (
         <div className="mt-6 flex flex-wrap gap-3">

@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { ChapterStatus } from "@/generated/prisma/enums";
 import {
   CHAPTER_TITLE_MAX,
+  chapterLockSchema,
   chapterStatusSchema,
 } from "@/lib/validators/chapter";
 import { stripHidden } from "@/lib/validators/text";
@@ -15,6 +16,7 @@ import {
   deleteChapter,
   moveChapter,
   restoreVersion,
+  setChapterLock,
   setChapterStatus,
 } from "@/server/chapters";
 import { requireUser } from "@/server/guards";
@@ -80,6 +82,17 @@ export async function setChapterStatusAction(
     await setChapterStatus(user.id, id.data, parsed.data),
     id.data,
   );
+}
+
+export async function setChapterLockAction(
+  chapterId: unknown,
+  input: unknown,
+): Promise<ActionResult> {
+  const user = await requireUser("/studyo");
+  const id = idSchema.safeParse(chapterId);
+  const parsed = chapterLockSchema.safeParse(input);
+  if (!id.success || !parsed.success) return INVALID;
+  return refresh(await setChapterLock(user.id, id.data, parsed.data), id.data);
 }
 
 export async function moveChapterAction(

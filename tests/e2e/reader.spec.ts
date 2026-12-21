@@ -217,3 +217,44 @@ test("yaş kapısı: doğrudan adres aşamaz, küçük yaş yeniden deneyemez", 
     other.getByText("Paragraf 1.", { exact: false }).first(),
   ).toBeVisible();
 });
+
+test("kilitli bölüm listede görünür, açılış anına dek okunamaz", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const work = await createWork("AGE_13");
+  const chapterId = work.second.split("/").at(-1) ?? "";
+  await db.chapter.update({
+    where: { id: chapterId },
+    // Az sonra açılır: kilit önbellekten bağımsız, istek anında denetlenir.
+    data: { unlockAt: new Date(Date.now() + 20_000) },
+  });
+
+  await page.goto(work.path);
+  await expect(page.getByText(/^Kilitli, /)).toHaveCount(1);
+
+  await page.goto(work.second);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Beyaz Yol");
+  await expect(
+    page.getByRole("heading", { name: /tarihinde açılacak/ }),
+  ).toBeVisible();
+  // Metin sayfaya hiç gelmez, ilerleme ve yorum da yok.
+  await expect(page.getByText("Paragraf 1.")).toHaveCount(0);
+  await expect(
+    page.getByRole("progressbar", { name: "Okuma ilerlemesi" }),
+  ).toHaveCount(0);
+  expect(await page.content()).not.toContain("Deniz çekildi.");
+  await page.getByRole("link", { name: "Önceki bölüm" }).click();
+  await expect(page).toHaveURL(work.first);
+
+  // Açılış anı gelince aynı adres okunur.
+  await expect
+    .poll(
+      async () => {
+        await page.goto(work.second);
+        return page.getByText("Paragraf 1.").count();
+      },
+      { timeout: 30_000, intervals: [2_000] },
+    )
+    .toBeGreaterThan(0);
+});

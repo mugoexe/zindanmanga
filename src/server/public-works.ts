@@ -39,6 +39,8 @@ const chapterFields = {
   title: true,
   wordCount: true,
   publishedAt: true,
+  // Kilit önbellekten bağımsız, istek anında denetlenir (lockedUntil).
+  unlockAt: true,
 };
 
 /**

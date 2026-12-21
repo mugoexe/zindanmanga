@@ -10,6 +10,7 @@ import tr from "@/messages/tr.json";
 import { getPendingChapter } from "@/server/chapters";
 import { requireStaff } from "@/server/guards";
 import { canModerate } from "@/server/moderation-rules";
+import { signPages } from "@/server/page-urls";
 
 const t = tr.moderation.review;
 
@@ -55,7 +56,7 @@ export default async function ReviewPage({
         {work.type === "NOVEL" ? (
           <ChapterContent document={chapter.content} />
         ) : (
-          <PageStrip pages={chapter.pages} />
+          <PageStrip pages={signPages(chapter.pages)} />
         )}
         {chapter.authorNote && (
           <p className="mt-8 border-t border-border pt-4 text-sm whitespace-pre-line">

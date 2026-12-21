@@ -26,6 +26,10 @@ const schema = z
     STAFF_ALLOWED_IPS: optional,
     // ClamAV adresi, tcp://sunucu:3310.
     CLAMAV_URL: optional.pipe(z.url().optional()),
+    // Kaldırılan eserin görsellerini CDN'den silmek için. İkisi de boşsa
+    // kopyalar imza süresi (en çok 1 saat) dolunca düşer.
+    CLOUDFLARE_ZONE_ID: optional,
+    CLOUDFLARE_PURGE_TOKEN: optional,
   })
   // Canlıda yüklenen görseller taranmadan yayına girmez.
   .refine((env) => env.NODE_ENV !== "production" || env.CLAMAV_URL, {

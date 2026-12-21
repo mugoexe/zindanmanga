@@ -333,6 +333,9 @@ model Chapter {
   hiddenAt    DateTime?     @db.Timestamptz(3)
   // Takipçilere haber verildiği an. Bir bölüm yalnızca bir kez duyurulur.
   announcedAt DateTime?     @db.Timestamptz(3)
+  // Bölüm yayında ve listede görünür ama bu ana dek okunamaz (zamanlı kilit;
+  // jetonla erken açma Faz 8'de).
+  unlockAt    DateTime?     @db.Timestamptz(3)
 
   work          Work              @relation(fields: [workId], references: [id], onDelete: Cascade)
   text          ChapterText?

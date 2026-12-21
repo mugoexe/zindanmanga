@@ -710,7 +710,18 @@
     },
     "validation": {
       "note": "En fazla 1000 karakter olabilir.",
-      "publishAt": "Gelecekte, en fazla bir yıl sonrası olmalı."
+      "publishAt": "Gelecekte, en fazla bir yıl sonrası olmalı.",
+      "unlockAt": "Gelecekte, en fazla 90 gün sonrası olmalı."
+    },
+    "lock": {
+      "title": "Zamanlı kilit",
+      "lead": "Bölüm yayında ve listede görünür, seçtiğin ana dek okunamaz. Erken erişim gibi düşün.",
+      "date": "Açılış tarihi (Türkiye saati)",
+      "set": "Kilitle",
+      "remove": "Kilidi kaldır",
+      "locked": "Kilitli, {date} tarihinde açılır.",
+      "saved": "Kilit kaydedildi",
+      "removed": "Kilit kaldırıldı"
     }
   },
   "workPage": {
@@ -785,6 +796,9 @@
     "end": "Şimdilik son bölüm bu.",
     "allChapters": "Bütün bölümler",
     "note": "Yazar notu",
+    "locked": "Bu bölüm {date} tarihinde açılacak.",
+    "lockedLead": "Yazar bu bölümü şimdilik kilitledi. Açılınca buradan okuyabilirsin.",
+    "lockedBadge": "Kilitli, {date}",
     "noPages": "Bu bölümün sayfaları şu an hazırlanıyor. Biraz sonra yeniden dene.",
     "resumed": "Kaldığın yerden devam ediyorsun",
     "toTop": "Başa dön"
