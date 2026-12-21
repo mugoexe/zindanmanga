@@ -99,9 +99,21 @@ async function cleanPagesDue(): Promise<void> {
   if (count > 0) log.info("page.pending_cleaned", { count });
 }
 
+/**
+ * Bir turda kuyruk bitene veya süre dolana dek sürer: bir sayfa yaklaşık
+ * 2 saniye tutar, tek parti beklemeyle 60 sayfa 5 dakikayı bulurdu.
+ */
+const PAGE_BUDGET = 12_000;
+
 async function processPagesDue(): Promise<void> {
   const touched = new Set<string>();
-  const count = await processUploadedPages(new Date(), touched);
+  const started = Date.now();
+  let count = 0;
+  while (Date.now() - started < PAGE_BUDGET) {
+    const done = await processUploadedPages(new Date(), touched);
+    if (done === 0) break;
+    count += done;
+  }
   if (count === 0) return;
   log.info("page.processed_batch", { count });
   // Yayındaki bölüme eklenen sayfa okurun önüne hemen gelsin.

@@ -36,10 +36,10 @@
 - [x] Kapak oranı ve kart tasarımı görsel türlere uyarlanır
 
 ## Kabul kriterleri
-- [ ] 60 görsellik bölüm mobilde akıcı açılıyor (LCP ve kayma hedefleri tutuyor)
-- [ ] Yüklenen bölüm birkaç dakika içinde işlenip yayına hazır oluyor
-- [ ] Virüslü veya bozuk dosya reddediliyor
-- [ ] İmzasız veya süresi dolmuş görsel URL’si çalışmıyor
+- [x] 60 görsellik bölüm mobilde akıcı açılıyor (LCP ve kayma hedefleri tutuyor)
+- [x] Yüklenen bölüm birkaç dakika içinde işlenip yayına hazır oluyor
+- [x] Virüslü veya bozuk dosya reddediliyor
+- [x] İmzasız veya süresi dolmuş görsel URL’si çalışmıyor
 
 ## Başlangıç promptu
 ```

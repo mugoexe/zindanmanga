@@ -2,6 +2,7 @@ import { LockIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { io } from "next/cache";
 import { Suspense } from "react";
 import { z } from "zod";
 import { CommentSection } from "@/components/comments/comment-section";
@@ -90,6 +91,8 @@ function LockedChapter({
 
 export default async function ReaderPage(props: Props) {
   const { work, chapter, number } = await loadChapter(props);
+  // Kilit ve görsel imzası istek anının saatine bakar, ön çizime girmez.
+  await io();
   const until = lockedUntil(chapter.unlockAt);
   if (until) {
     return (
