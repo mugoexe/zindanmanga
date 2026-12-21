@@ -64,6 +64,19 @@ afterAll(async () => {
 });
 
 describe("eser oluşturma", () => {
+  it("biçimi kaydeder, verilmezse novel açar", async () => {
+    const user = await createUser("okur");
+    const { workId } = await createWork(user, {
+      ...input,
+      title: "Şerit",
+      type: "WEBTOON",
+    });
+    const type = async (id: string | undefined) =>
+      (await db.work.findUniqueOrThrow({ where: { id } })).type;
+    expect(await type(workId)).toBe("WEBTOON");
+    expect(await type(await open(user))).toBe("NOVEL");
+  });
+
   it("taslak açar, onayı kaydeder, okuru yazar yapar", async () => {
     const user = await createUser("okur");
     const work = await getOwnWork(user.id, await open(user));

@@ -150,6 +150,7 @@ test("iki yeni üye: biri yazıp yayımlar, diğeri okur ve kaldığı yere dön
   const { page: author, username } = await signUp("yazar");
   const title = `Uzun Kış ${randomUUID().slice(0, 6)}`;
   await author.getByRole("link", { name: "Yeni eser" }).click();
+  await author.getByLabel("Biçim").selectOption("Novel");
   await author.getByRole("textbox", { name: "Eserin adı" }).fill(title);
   await author.getByLabel("Tür", { exact: true }).selectOption("Fantastik");
   await author.getByLabel("Yaş sınıfı").selectOption("Genel izleyici");

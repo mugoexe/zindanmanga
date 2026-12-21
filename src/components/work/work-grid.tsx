@@ -27,6 +27,7 @@ export function WorkTile({
   title,
   coverKey,
   label,
+  badge,
   children,
 }: {
   href: string;
@@ -34,6 +35,8 @@ export function WorkTile({
   coverKey: string | null;
   /** Bağlantı eser sayfasından başka yere gidiyorsa adı. */
   label?: string;
+  /** Kapağın köşesindeki kısa etiket, örneğin görsel eserin biçimi. */
+  badge?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -43,11 +46,21 @@ export function WorkTile({
         aria-label={label}
         className="group block rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <WorkCover
-          title={title}
-          coverKey={coverKey}
-          sizes="(min-width: 640px) 200px, 50vw"
-        />
+        <span className="relative block">
+          <WorkCover
+            title={title}
+            coverKey={coverKey}
+            sizes="(min-width: 640px) 200px, 50vw"
+          />
+          {badge && (
+            <span
+              aria-hidden
+              className="absolute bottom-2 left-2 rounded-sm bg-foreground/85 px-1.5 py-0.5 text-xs font-semibold text-background"
+            >
+              {badge}
+            </span>
+          )}
+        </span>
         <span className="mt-3 line-clamp-2 font-semibold wrap-break-word underline-offset-4 group-hover:underline">
           {title}
         </span>
@@ -66,6 +79,7 @@ export function WorkCard({
   href: string;
   title: string;
   coverKey: string | null;
+  badge?: string;
   genre: string;
   chapterCount: number;
   children?: React.ReactNode;
@@ -73,6 +87,7 @@ export function WorkCard({
   return (
     <WorkTile {...tile}>
       <p className="mt-1 text-sm text-muted-foreground">
+        {tile.badge && `${tile.badge}, `}
         {genre}, {tr.work.chapterCount.replace("{count}", String(chapterCount))}
       </p>
       {children}

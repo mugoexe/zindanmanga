@@ -43,9 +43,14 @@ export default async function HomePage() {
     user ? getContinueShelf(user.id) : [],
   ]);
   const lists = [
-    { title: t.picks, works: shelves.picks },
+    { title: t.picks, works: shelves.picks, href: undefined },
     { title: t.popular, works: shelves.popular, href: "/kesfet" },
     { title: t.newest, works: shelves.newest, href: "/kesfet?sirala=yeni" },
+    ...shelves.visual.map(({ type, works }) => ({
+      title: t.visual[type],
+      works,
+      href: `/kesfet?bicim=${type}&sirala=yeni`,
+    })),
     {
       title: t.completed,
       works: shelves.completed,

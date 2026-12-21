@@ -10,6 +10,7 @@ import { WorkGrid } from "@/components/work/work-grid";
 import { clientIp } from "@/lib/security/client-ip";
 import { consumeRateLimitOnce } from "@/lib/security/rate-limit";
 import { getCurrentUser } from "@/lib/session";
+import { WorkType } from "@/generated/prisma/enums";
 import { explorePath, exploreSchema, SORTS } from "@/lib/validators/explore";
 import tr from "@/messages/tr.json";
 import { COUNT_MAX, exploreWorks, findTag } from "@/server/explore";
@@ -48,14 +49,32 @@ export default async function ExplorePage({
     listGenres(),
     query.etiket ? findTag(query.etiket) : null,
   ]);
-  const { sirala, ...rest } = filters;
-  const isFiltered = Object.values(rest).some((value) => value !== undefined);
+  const { sirala, bicim, ...rest } = filters;
+  const isFiltered =
+    bicim !== undefined ||
+    Object.values(rest).some((value) => value !== undefined);
   const tagName = tag?.name ?? query.etiket ?? "";
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
       <h1 className="text-4xl font-bold tracking-tight">{t.title}</h1>
-      <div className="mt-8 max-w-4xl">
+      <nav aria-label={t.type} className="mt-6 flex flex-wrap gap-2">
+        {[undefined, ...Object.values(WorkType)].map((type) => (
+          <Link
+            key={type ?? "hepsi"}
+            href={explorePath({ ...filters, bicim: type })}
+            aria-current={type === bicim ? "page" : undefined}
+            className={cn(
+              "inline-flex h-9 items-center rounded-full border border-border px-4 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+              type === bicim &&
+                "border-primary bg-primary text-primary-foreground hover:bg-primary/90",
+            )}
+          >
+            {type ? tr.work.type[type] : t.any}
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-6 max-w-4xl">
         {/* Adres değişince alanlar yeni seçimi göstersin. */}
         <FilterForm
           key={explorePath(filters)}

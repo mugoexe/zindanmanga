@@ -15,7 +15,11 @@ test("arama ve filtreler adreste durur, paylaşılan adres aynı listeyi açar",
   // Veritabanı öteki testlerle ortaktır, aramaya özgü bir kelime kullanılır.
   const word = `zk${randomUUID().replace(/\D/g, "").slice(0, 8)}`;
   const tag = await db.tag.create({ data: { slug: word, name: word } });
-  const create = (title: string, stage: "ONGOING" | "COMPLETED") =>
+  const create = (
+    title: string,
+    stage: "ONGOING" | "COMPLETED",
+    type: "NOVEL" | "WEBTOON" = "NOVEL",
+  ) =>
     db.work.create({
       data: {
         authorId: author.id,
@@ -25,6 +29,7 @@ test("arama ve filtreler adreste durur, paylaşılan adres aynı listeyi açar",
         genreSlug: "fantastik",
         ageRating: "GENERAL",
         stage,
+        type,
         originalConfirmedAt: now,
         status: "PUBLISHED",
         publishedAt: now,
@@ -47,7 +52,7 @@ test("arama ve filtreler adreste durur, paylaşılan adres aynı listeyi açar",
       },
     });
   await create("Deniz", "ONGOING");
-  await create("Orman", "COMPLETED");
+  await create("Orman", "COMPLETED", "WEBTOON");
 
   const main = page.getByRole("main");
   await page.setViewportSize({ width: 375, height: 740 });
@@ -81,6 +86,18 @@ test("arama ve filtreler adreste durur, paylaşılan adres aynı listeyi açar",
   await main.getByRole("link", { name: word, exact: true }).click();
   await expect(page).toHaveURL(`/kesfet?etiket=${word}`);
   await expect(main.getByText("2 eser", { exact: true })).toBeVisible();
+  // Biçim sekmesi öteki filtreleri korur, görsel eserin kartı biçimini yazar.
+  const types = main.getByRole("navigation", { name: "Biçim" });
+  await types.getByRole("link", { name: "Webtoon" }).click();
+  await expect(page).toHaveURL(`/kesfet?etiket=${word}&bicim=WEBTOON`);
+  await expect(main.getByText("1 eser", { exact: true })).toBeVisible();
+  await expect(types.getByRole("link", { name: "Webtoon" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(main.getByText("Webtoon, Fantastik, 1 bölüm")).toBeVisible();
+  await types.getByRole("link", { name: "Hepsi" }).click();
+  await expect(page).toHaveURL(`/kesfet?etiket=${word}`);
   await main.getByRole("link", { name: `${word} etiketini kaldır` }).click();
   await expect(page).toHaveURL("/kesfet");
 

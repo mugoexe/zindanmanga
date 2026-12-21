@@ -54,6 +54,7 @@ export const listedFields = {
       title: true,
       coverKey: true,
       stage: true,
+      type: true,
       genre: { select: { name: true } },
     },
   },
@@ -86,7 +87,7 @@ function findPage(where: Where, sort: Sort, take: number, cursor?: string) {
  */
 export async function exploreWorks(
   user: Pick<CurrentUser, "adultConfirmedAt"> | null,
-  { q, tur, etiket, durum, yas, bolum, sirala, imlec }: ExploreQuery,
+  { q, bicim, tur, etiket, durum, yas, bolum, sirala, imlec }: ExploreQuery,
 ) {
   const base: Where = {
     work: {
@@ -94,6 +95,7 @@ export async function exploreWorks(
       AND: [
         visibleWork(user ?? { adultConfirmedAt: null }),
         {
+          type: bicim,
           genreSlug: tur,
           stage: durum,
           ageRating: yas,

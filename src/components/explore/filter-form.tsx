@@ -32,7 +32,7 @@ export function FilterForm({
   canSeeAdult: boolean;
 }) {
   const router = useRouter();
-  const { q, tur, etiket, durum, yas, bolum, sirala } = query;
+  const { q, bicim, tur, etiket, durum, yas, bolum, sirala } = query;
   const isFiltered = Boolean(q || tur || etiket || durum || yas || bolum);
 
   return (
@@ -46,6 +46,7 @@ export function FilterForm({
         router.push(explorePath(exploreSchema.parse(data)));
       }}
     >
+      {bicim && <input type="hidden" name="bicim" value={bicim} />}
       {etiket && <input type="hidden" name="etiket" value={etiket} />}
       {sirala !== "populer" && (
         <input type="hidden" name="sirala" value={sirala} />
@@ -109,7 +110,7 @@ export function FilterForm({
           {t.apply}
         </Button>
         {isFiltered && (
-          <ButtonLink href={explorePath({ sirala })} variant="ghost">
+          <ButtonLink href={explorePath({ bicim, sirala })} variant="ghost">
             {t.clear}
           </ButtonLink>
         )}
