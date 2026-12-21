@@ -6,7 +6,13 @@ import {
   segmentHeights,
   variantWidths,
 } from "@/lib/page-images";
-import { pageFileKey, publicPageUrl } from "@/lib/page-segments";
+import { pageFileKey } from "@/lib/page-segments";
+import {
+  PAGE_URL_WINDOW,
+  pageUrlExpiry,
+  signPagePath,
+  verifyPagePath,
+} from "@/lib/page-url-signing";
 
 const image = (width: number, height: number) =>
   sharp({
@@ -144,9 +150,7 @@ describe("okur sayfa adresi", () => {
   const file = "0-720-96e5943330e3a7ee.avif";
 
   it("işlenmiş dosyanın adresi depo anahtarına geri döner", () => {
-    const key = `sayfalar/${id}/${file}`;
-    expect(publicPageUrl(key)).toBe(`/api/pages/${id}/${file}`);
-    expect(pageFileKey(id, file)).toBe(key);
+    expect(pageFileKey(id, file)).toBe(`sayfalar/${id}/${file}`);
   });
 
   it.each([
@@ -157,5 +161,58 @@ describe("okur sayfa adresi", () => {
     [`${id}/..`, file],
   ])("başka dosyaya çıkmaz: %s/%s", (page, name) => {
     expect(pageFileKey(page, name)).toBeNull();
+  });
+});
+
+describe("imzalı sayfa adresi", () => {
+  const key = Buffer.from("deneme-anahtari-deneme-anahtari-32");
+  const path =
+    "01a29559-a2b9-708f-b1c8-b709bcd8c5d3/0-720-96e5943330e3a7ee.avif";
+  const now = Date.UTC(2026, 11, 21, 10, 7);
+
+  function parts(url: string) {
+    const query = new URL(url, "http://x").searchParams;
+    return [query.get("e"), query.get("s")] as const;
+  }
+
+  it("aynı yarım saatte herkese aynı adres, 30 ile 60 dakika geçerli", () => {
+    const expires = pageUrlExpiry(now);
+    expect(pageUrlExpiry(now + 60_000)).toBe(expires);
+    const remaining = expires * 1000 - now;
+    expect(remaining).toBeGreaterThan(PAGE_URL_WINDOW);
+    expect(remaining).toBeLessThanOrEqual(2 * PAGE_URL_WINDOW);
+  });
+
+  it("süresi içinde geçerli, sonra değil", () => {
+    const [expires, signature] = parts(
+      signPagePath(key, path, pageUrlExpiry(now)),
+    );
+    expect(verifyPagePath(key, path, expires, signature, now)).toBe("ok");
+    const later = Number(expires) * 1000 + 1;
+    expect(verifyPagePath(key, path, expires, signature, later)).toBe(
+      "expired",
+    );
+  });
+
+  it("başka dosya, uzatılmış süre ya da başka anahtarla geçmez", () => {
+    const [expires, signature] = parts(
+      signPagePath(key, path, pageUrlExpiry(now)),
+    );
+    const other = path.replace("0-720", "1-720");
+    expect(verifyPagePath(key, other, expires, signature, now)).toBe("invalid");
+    const longer = String(Number(expires) + 3600);
+    expect(verifyPagePath(key, path, longer, signature, now)).toBe("invalid");
+    const stranger = Buffer.from("baska-anahtar-baska-anahtar-baska");
+    expect(verifyPagePath(stranger, path, expires, signature, now)).toBe(
+      "invalid",
+    );
+    expect(verifyPagePath(key, path, null, signature, now)).toBe("invalid");
+    expect(verifyPagePath(key, path, expires, null, now)).toBe("invalid");
+  });
+
+  it("çok ileri tarihli imza kabul edilmez", () => {
+    const far = pageUrlExpiry(now) + 24 * 3600;
+    const [expires, signature] = parts(signPagePath(key, path, far));
+    expect(verifyPagePath(key, path, expires, signature, now)).toBe("invalid");
   });
 });

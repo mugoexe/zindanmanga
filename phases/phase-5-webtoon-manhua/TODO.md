@@ -28,8 +28,8 @@
 - [x] Ekran boyutuna göre doğru genişlik varyantı (`srcset`)
 
 ## Blok E: Koruma ve kilit
-- [ ] Okurken kısa ömürlü imzalı URL, hotlink koruması
-- [ ] Bölüm kilidi altyapısı (zamanlı açılış; jeton Faz 8’de)
+- [x] Okurken kısa ömürlü imzalı URL, hotlink koruması
+- [x] Bölüm kilidi altyapısı (zamanlı açılış; jeton Faz 8’de)
 
 ## Blok F: Keşfet
 - [ ] Eser türü seçimi (webtoon/manhua) ve tür-özel keşfet rafları

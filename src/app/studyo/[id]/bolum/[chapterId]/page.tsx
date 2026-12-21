@@ -44,6 +44,7 @@ export default async function ChapterPage({
             authorNote: chapter.authorNote ?? "",
             status: chapter.status,
             publishAt: chapter.publishAt,
+            unlockAt: chapter.unlockAt,
           }}
         />
       ) : (
@@ -57,6 +58,7 @@ export default async function ChapterPage({
             authorNote: chapter.authorNote ?? "",
             status: chapter.status,
             publishAt: chapter.publishAt,
+            unlockAt: chapter.unlockAt,
             wordCount: chapter.wordCount,
             content: chapter.content,
             revision: chapter.revision,

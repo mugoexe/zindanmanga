@@ -25,6 +25,7 @@ export function PageImage({
   eager = false,
   priority = false,
   saver = false,
+  onError,
 }: {
   segment: Segment;
   alt: string;
@@ -33,6 +34,7 @@ export function PageImage({
   priority?: boolean;
   /** Veri tasarrufu: yalnızca en küçük sürüm. */
   saver?: boolean;
+  onError?: () => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const placeholderHeight = Math.max(
@@ -91,6 +93,7 @@ export function PageImage({
           alt={alt}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
+          onError={onError}
           decoding="async"
           draggable={false}
           className="relative block h-auto w-full"

@@ -12,11 +12,14 @@ export function PageStrip({
   pages,
   eagerCount = 1,
   saver = false,
+  onError,
 }: {
   pages: StripPage[];
   /** İlk ekranda görünen sayfalar beklemeden yüklenir. */
   eagerCount?: number;
   saver?: boolean;
+  /** Bir görsel yüklenemedi (ör. adresin süresi doldu). */
+  onError?: () => void;
 }) {
   return (
     <div className="mx-auto w-full max-w-[720px]">
@@ -33,6 +36,7 @@ export function PageStrip({
             eager={pageIndex < eagerCount}
             priority={pageIndex === 0 && index === 0}
             saver={saver}
+            onError={onError}
           />
         )),
       )}

@@ -13,6 +13,7 @@ import {
   type SaveStatus,
 } from "@/components/studio/autosave";
 import { EditorToolbar } from "@/components/studio/editor-toolbar";
+import { LockDialog } from "@/components/studio/lock-dialog";
 import { PublishDialog } from "@/components/studio/publish-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ export interface EditorChapter {
   authorNote: string;
   status: ChapterStatus;
   publishAt: Date | null;
+  unlockAt: Date | null;
   wordCount: number;
   content: ChapterDocument;
   revision: number;
@@ -178,6 +180,7 @@ export default function ChapterEditor({ chapter }: { chapter: EditorChapter }) {
           >
             {t.history.open}
           </Link>
+          <LockDialog chapterId={chapter.id} unlockAt={chapter.unlockAt} />
           <PublishDialog
             chapterId={chapter.id}
             status={chapter.status}
@@ -192,6 +195,11 @@ export default function ChapterEditor({ chapter }: { chapter: EditorChapter }) {
       {chapter.publishAt && (
         <p className="mt-3 text-sm text-muted-foreground">
           {t.scheduledFor.replace("{date}", formatDateTime(chapter.publishAt))}
+        </p>
+      )}
+      {chapter.unlockAt && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {t.lock.locked.replace("{date}", formatDateTime(chapter.unlockAt))}
         </p>
       )}
 

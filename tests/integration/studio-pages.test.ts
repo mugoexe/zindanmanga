@@ -7,9 +7,13 @@ import {
   getPendingChapter,
   publishDueChapters,
   saveChapterDetails,
+  setChapterLock,
   setChapterStatus,
 } from "@/server/chapters";
 import { processUploadedPages } from "@/server/page-processing";
+import { NextRequest } from "next/server";
+import { GET as servePage } from "@/app/api/pages/[page]/[file]/route";
+import { signPages } from "@/server/page-urls";
 import { getPublicChapter } from "@/server/public-works";
 import { createWork } from "@/server/works";
 import { resetDatabase } from "./reset";
@@ -21,7 +25,8 @@ vi.mock("@/lib/storage", () => ({
   deleteObject: async () => undefined,
   putObject: async () => undefined,
   // İşlenecek özgün dosya yok: sayfa hata koduyla kapanır, bölüm yine döner.
-  getObject: async () => null,
+  getObject: async (key: string) =>
+    key.startsWith("sayfalar/") ? new Uint8Array([1, 2, 3]) : null,
 }));
 vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 
@@ -314,8 +319,9 @@ describe("okur ve moderatör görünümü", () => {
     const variant = chapter?.pages[0]?.segments[0]?.variants[0];
     // Taranmamış özgün dosya (yuklemeler/) asla okura adres olarak gitmez.
     expect(variant).toMatchObject({
-      webp: "/api/pages/a.webp",
-      avif: "/api/pages/a.avif",
+      // Önbellekte depo anahtarı durur; imzalı adres istek anında kurulur.
+      webp: "sayfalar/a.webp",
+      avif: "sayfalar/a.avif",
     });
     expect(JSON.stringify(chapter)).not.toContain("yuklemeler/");
   });
@@ -334,5 +340,106 @@ describe("okur ve moderatör görünümü", () => {
     const touched = new Set<string>();
     await processUploadedPages(new Date(), touched);
     expect([...touched]).toEqual([chapterId]);
+  });
+});
+
+describe("okur sayfa adresi", () => {
+  const fileSegments = (pageId: string): PageSegments => [
+    {
+      ...segments[0]!,
+      variants: [
+        {
+          width: 720,
+          height: 1000,
+          webp: `sayfalar/${pageId}/0-720-0123456789abcdef.webp`,
+          avif: `sayfalar/${pageId}/0-720-0123456789abcdef.avif`,
+        },
+      ],
+    },
+  ];
+
+  async function signedPage() {
+    const user = await createUser("yazar");
+    const chapterId = await visualChapter(user);
+    const [page] = await addPages(chapterId, ["READY"]);
+    await db.chapterPage.update({
+      where: { id: page!.id },
+      data: { segments: fileSegments(page!.id) },
+    });
+    const [signed] = signPages([
+      { id: page!.id, segments: fileSegments(page!.id) },
+    ]);
+    const url = signed!.segments[0]!.variants[0]!.webp;
+    return { chapterId, url };
+  }
+
+  const fetchPage = (url: string, headers: Record<string, string> = {}) => {
+    const request = new NextRequest(new URL(url, "http://localhost"), {
+      headers,
+    });
+    const [page, file] = request.nextUrl.pathname.split("/").slice(3);
+    return servePage(request, {
+      params: Promise.resolve({ page: page!, file: file! }),
+    });
+  };
+
+  it("imzalı adres süresince önbelleklenir, eser etiketi taşır", async () => {
+    const { url } = await signedPage();
+    const response = await fetchPage(url);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/webp");
+    const maxAge = Number(
+      response.headers.get("cache-control")?.match(/max-age=(\d+)/)?.[1],
+    );
+    expect(maxAge).toBeGreaterThan(30 * 60 - 5);
+    expect(maxAge).toBeLessThanOrEqual(60 * 60);
+    expect(response.headers.get("cache-tag")).toMatch(/^eser-/);
+  });
+
+  it("imzasız, bozuk imzalı ya da başka siteye gömülü istek verilmez", async () => {
+    const { url } = await signedPage();
+    const bare = url.split("?")[0]!;
+    expect((await fetchPage(bare)).status).toBe(403);
+    expect((await fetchPage(url.replace(/s=[^&]+/, "s=x"))).status).toBe(403);
+    expect(
+      (await fetchPage(url, { "sec-fetch-site": "cross-site" })).status,
+    ).toBe(403);
+  });
+
+  it("gizlenen bölümün sayfası imza sürse de verilmez", async () => {
+    const { chapterId, url } = await signedPage();
+    await db.chapter.update({
+      where: { id: chapterId },
+      data: { hiddenAt: new Date() },
+    });
+    const response = await fetchPage(url);
+    expect(response.status).toBe(404);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+});
+
+describe("zamanlı kilit", () => {
+  it("yalnızca yazar kilitler ve kaldırır", async () => {
+    const owner = await createUser("sahip");
+    const other = await createUser("baska");
+    const chapterId = await visualChapter(owner);
+    const unlockAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    expect(
+      (await setChapterLock(other.id, chapterId, { unlockAt })).error?.code,
+    ).toBe("NOT_FOUND");
+    expect(
+      (await setChapterLock(owner.id, chapterId, { unlockAt })).error,
+    ).toBeNull();
+    const locked = await db.chapter.findUniqueOrThrow({
+      where: { id: chapterId },
+    });
+    expect(locked.unlockAt).toEqual(unlockAt);
+
+    await setChapterLock(owner.id, chapterId, { unlockAt: null });
+    const open = await db.chapter.findUniqueOrThrow({
+      where: { id: chapterId },
+    });
+    expect(open.unlockAt).toBeNull();
   });
 });

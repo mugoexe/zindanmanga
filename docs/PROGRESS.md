@@ -1,6 +1,6 @@
 # İlerleme (Claude her blok sonunda günceller, kısa tut)
 
-Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blok: Faz 5 Blok E (koruma ve kilit). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
+Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blok: Faz 5 Blok F (keşfet). Faz 3 Blok F (isteğe bağlı) sonraya bırakıldı. Faz 2 bitti.
 
 ## Biten bloklar
 - Faz 0 Blok B: yerel repo, .gitignore, .env.example, ilk commit.
@@ -35,10 +35,13 @@ Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blo
 - Faz 5 Blok B: worker 15 saniyede bir yüklenmiş sayfaları alır, ClamAV ile tarar (`src/lib/virus-scan.ts`), doğrular ve işler (`src/lib/page-images.ts`): EXIF silinir, en fazla 1440 px, 1800 px parçalar, 720/1080/1440 WebP ve AVIF, parça başına blurhash, içerikten türeyen dosya adları ve süresiz önbellek. Silinen sayfaların dosyaları tetikleyiciyle `StorageGarbage`'a yazılır, worker 5 dakikada bir depodan siler. `pnpm services:scan` ile yerel ClamAV.
 - Faz 5 Blok C: görsel eserin bölüm sayfasında metin editörü yerine sayfa yöneticisi (`src/components/studio/page-manager.tsx`): sürükle-bırak ya da dosya seçerek toplu yükleme (ada göre sıralı, 50'lik gruplar, aynı anda 3 dosya, ilerleme çubuğu), işlenme durumunun yoklanması, Türkçe hata mesajları, sürükle-bırak ve klavyeyle sıralama, silme, başlık ve not. Önizleme okuyucunun da kullanacağı `PageStrip` bileşeniyle (AVIF/WebP `srcset`, blurhash yer tutucu). Görsel bölüm ancak en az bir sayfası varsa ve hepsi işlenmişse yayımlanır; zamanlanmış bölüm sayfaları hazır olana dek bekler.
 - Faz 5 Blok D: görsel bölüm `/oku` altında dikey şeritle okunur (`src/components/reader/visual-pages.tsx`): 720 px sütun, kenardan kenara; ilk 3 sayfa beklemeden (ilki öncelikli), kalanı yaklaştıkça yüklenir. Görünüm menüsünde veri tasarrufu (yalnızca 720 px sürüm, tek sayfa önden). Kaldığı yer, önceki/sonraki bölüm ve bölüm sonu metin okuyucusuyla aynı. Dosyalar `/api/pages/<sayfa>/<dosya>` adresinden süresiz önbellekle verilir. Moderatörün onay ekranı sayfaları gösterir. Worker, yayındaki bölümün sayfası işlenince eser önbelleğini tazeler.
+- Faz 5 Blok E: okur görsel adresleri kısa ömürlü imzalı (`src/server/page-urls.ts`, 30 dakikalık dilim, 30-60 dakika geçerli); süresi dolunca okuyucu sayfayı kendisi tazeler. Sayfa rotası imzasız, süresi geçmiş ve başka siteden gömülen isteği (`Sec-Fetch-Site: cross-site`) reddeder; gizlenen, silinen ya da askıdaki yazarın içeriğini imza sürse de vermez. Kaldırma, telif, otomatik gizleme, askıya alma ve eser silmede Cloudflare önbelleği eser etiketiyle temizlenir (`src/server/cdn.ts`). Bölüme zamanlı kilit (`Chapter.unlockAt`, en çok 90 gün): stüdyoda "Zamanlı kilit", listede "Kilitli" rozeti, kilitli bölümde içerik ve görsel adresi verilmez, açılış anında kendiliğinden açılır.
 
 ## Alınan kararlar
 - Stüdyo önizlemesi dosyaları imzalı GET adresiyle depodan okur; imza saat başına sabitlenir, böylece yoklama her seferinde görselleri yeniden indirtmez. CSP `img-src` depo adresini içerir.
-- Okur görselleri uygulama adresinden verilir (`/api/pages`), depo herkese açılmaz: R2'de herkese açık erişim bütün kovaya uygulanır ve taranmamış özgün yüklemeleri (`yuklemeler/`) de açardı. Adres yalnızca işlenmiş dosya adına uyar (sayfa kimliği, parça, genişlik, 16 haneli içerik özeti); ad içerikten türediği için yanıt `immutable` önbelleklenir, Cloudflare kenarda saklar. Ad tahmin edilemez ama adres bilen yayında olmayan bölümün sayfasını da açabilir; kısa ömürlü imza Blok E'de.
+- Sayfa adresi imzası 30 dakikalık dilime sabitlenir: aynı dilimde herkes aynı adresi alır, CDN tek kopya saklar; yanıtın `max-age` süresi imzanın kalanı kadardır. İmza, görünürlüğü denetlenmiş bölüm için istek anında atılır, önbelleğe girmez. Kaynak sunucu ayrıca her istekte görünürlüğü sorar (CDN'de olmayan istek için bir sorgu).
+- Kilit önbellekten bağımsız, istek anında denetlenir (`lockedUntil`); açılış için worker işi gerekmez. Kilitli bölüm yayında sayılır, listede ve duyuruda yer alır. Jetonla erken açma Faz 8'de `src/lib/chapter-lock.ts` üzerinden eklenecek.
+- Okur görselleri uygulama adresinden verilir (`/api/pages`), depo herkese açılmaz: R2'de herkese açık erişim bütün kovaya uygulanır ve taranmamış özgün yüklemeleri (`yuklemeler/`) de açardı. Adres yalnızca işlenmiş dosya adına uyar (sayfa kimliği, parça, genişlik, 16 haneli içerik özeti); ad içerikten türediği için yanıt `immutable` önbelleklenir, Cloudflare kenarda saklar. Blok E'den beri adres ayrıca kısa ömürlü imza taşır.
 - Okuma ayarı çerezine beşinci alan (`saver`) eklendi; eski dört alanlı çerez "kapalı" sayılır. Çerez yalnızca /oku altında görünür, başka sayfadan istemci geçişinde ayar sunucunun okuduğu değerden alınır (önceden varsayılana dönüyordu).
 - Sayfa sırası tam liste olarak gönderilir; liste bu arada değişmişse (`PAGES_CHANGED`) reddedilir ve yenilenir. Konumlar iki adımda yazılır (benzersizlik çakışmasın), yüklemesi süren sayfalar sona kalır.
 - Dependabot `@types/node` ve PostgreSQL major sürümlerini önermez: tipler çalışma zamanıyla (Node 22) aynı major'da kalır; PostgreSQL major yükseltmesi veri taşıma ister, yerel, canlı ve CI birlikte elle yapılır.
@@ -145,7 +148,6 @@ Aktif faz: 5 (Faz 4'ün yayın işleri proje sahibinde sürerken). Sıradaki blo
 - Bölüm adresi /oku/[eser adresi]/[bölüm kimliği].
 
 ## Açık sorunlar
-- Kaldırılan ya da gizlenen eserin sayfa dosyaları, adresi bilen için CDN önbelleğinde kalabilir; kalıcı silmede ve telif kaldırmada CDN temizliği gerekecek (Blok E ile birlikte ele alınmalı).
 - Geliştirme sunucusu konsolunda bulunamadı sayfasında `SiteHeader` için "new Date() while prerendering" uyarısı görünüyor (Blok D'den önce de vardı, üretim derlemesini etkilemiyor).
 - Uygulama dışında çalışan betikler (tsx) eser ya da bölüm oluşturunca Next önbellek işlevlerinde takılıyor; deneme verisi arayüzden ya da testlerden kurulmalı.
 - Yazılımla silinen (deletedAt) bölüm ve eserlerin sayfa dosyaları, metinleri gibi saklanır; kalıcı silinince temizlenir.

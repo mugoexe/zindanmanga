@@ -21,6 +21,7 @@ import { log } from "@/lib/log";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import type {
   ChapterDetailsInput,
+  ChapterLockInput,
   ChapterStatusInput,
   SaveChapterInput,
 } from "@/lib/validators/chapter";
@@ -304,6 +305,19 @@ export async function saveChapterDetails(
   const { count } = await db.chapter.updateMany({
     where: own(userId, id),
     data: { title, authorNote: authorNote || null },
+  });
+  return count === 1 ? success : NOT_FOUND;
+}
+
+/** Zamanlı kilit: yalnızca yazar, silinmemiş bölümünde. */
+export async function setChapterLock(
+  userId: string,
+  chapterId: string,
+  { unlockAt }: ChapterLockInput,
+): Promise<ActionResult> {
+  const { count } = await db.chapter.updateMany({
+    where: own(userId, chapterId),
+    data: { unlockAt },
   });
   return count === 1 ? success : NOT_FOUND;
 }

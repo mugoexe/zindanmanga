@@ -32,11 +32,6 @@ export function pageFileKey(pageId: string, file: string): string | null {
     : null;
 }
 
-/** Okurun gördüğü adres: uygulama üzerinden, CDN önbelleğine uygun. */
-export function publicPageUrl(key: string): string {
-  return `/api/pages/${key.replace(/^sayfalar\//, "")}`;
-}
-
 /** Anahtarları adrese çevirir (eşzamanlı sürüm). */
 export function mapSegments(
   segments: PageSegments,
@@ -52,13 +47,13 @@ export function mapSegments(
   }));
 }
 
-/** Veritabanındaki hazır sayfalar okurun göreceği biçime: bozuk kayıt atlanır. */
+/** Veritabanındaki hazır sayfalar: bozuk kayıt atlanır, anahtarlar depodaki gibi kalır. */
 export function readyPages(
   pages: { id: string; segments: unknown }[],
 ): { id: string; segments: PageSegments }[] {
   return pages.flatMap(({ id, segments }) => {
     const parsed = pageSegmentsSchema.safeParse(segments).data;
-    return parsed ? [{ id, segments: mapSegments(parsed, publicPageUrl) }] : [];
+    return parsed ? [{ id, segments: parsed }] : [];
   });
 }
 

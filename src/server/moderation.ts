@@ -24,6 +24,7 @@ import type {
 } from "@/lib/validators/moderation";
 import { refreshAuthorListings, refreshListings } from "@/server/listings";
 import { mailClaimant } from "@/server/copyright-mail";
+import { purgeWorkPages } from "@/server/cdn";
 import { canModerate } from "@/server/moderation-rules";
 import { visibleWork } from "@/server/reading";
 import { failure, success, type ActionResult } from "@/server/result";
@@ -481,12 +482,21 @@ export async function expireTarget(
   ownerId: string,
 ) {
   if (found.workId) {
+    // Gizlenen eser ya da bölümün görselleri CDN'de de kalmasın.
+    if (type === ReportTarget.WORK || type === ReportTarget.CHAPTER) {
+      await purgeWorkPages([found.workId]);
+    }
     await refreshListings([found.workId]);
     await expireWorks({ id: found.workId });
     if (type === ReportTarget.RATING) expireRating(found.workId);
   }
   expireShelves();
   if (type === ReportTarget.USER) {
+    const works = await db.work.findMany({
+      where: { authorId: ownerId },
+      select: { id: true },
+    });
+    await purgeWorkPages(works.map(({ id }) => id));
     expireAuthor(ownerId);
     await refreshAuthorListings(ownerId);
   }
