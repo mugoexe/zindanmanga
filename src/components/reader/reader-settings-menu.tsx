@@ -8,11 +8,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {
+  DIRECTIONS,
   FONTS,
   LEADINGS,
   parseReaderSettings,
   SAVERS,
   SIZES,
+  SPREADS,
   THEMES,
   type ReaderSettings,
 } from "@/lib/reader-settings";
@@ -64,12 +66,15 @@ export function ReaderSettingsMenu({
   onChange,
   themeClass,
   visual = false,
+  paged = false,
 }: {
   settings: ReaderSettings;
   onChange: (next: Partial<ReaderSettings>) => void;
   themeClass?: string;
   /** Görsel bölüm: yazı ayarları yerine veri tasarrufu. */
   visual?: boolean;
+  /** Sayfa sayfa okuma: yön ve sayfa düzeni de seçilir. */
+  paged?: boolean;
 }) {
   return (
     <Popover>
@@ -88,6 +93,29 @@ export function ReaderSettingsMenu({
             value={settings.theme}
             onChange={(theme) => onChange({ theme })}
           />
+          {paged && (
+            <>
+              <Choice
+                legend={t.paged.direction}
+                values={DIRECTIONS}
+                labels={t.paged.directions}
+                value={settings.direction}
+                onChange={(direction) => onChange({ direction })}
+              />
+              <div>
+                <Choice
+                  legend={t.paged.spread}
+                  values={SPREADS}
+                  labels={t.paged.spreads}
+                  value={settings.spread}
+                  onChange={(spread) => onChange({ spread })}
+                />
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {t.paged.spreadHint}
+                </p>
+              </div>
+            </>
+          )}
           {visual ? (
             <div>
               <Choice

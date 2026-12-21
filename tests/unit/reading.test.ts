@@ -44,6 +44,8 @@ describe("okuma görünümü", () => {
       font: "sans",
       leading: "1.5",
       saver: "on",
+      direction: "ltr",
+      spread: "double",
     } as const;
     const value = readerCookie(settings).match(/=([^;]*);/)?.[1];
     expect(readerCookie(settings)).toContain(`${READER_COOKIE}=`);
@@ -54,6 +56,14 @@ describe("okuma görünümü", () => {
     expect(parseReaderSettings("dark_18_serif_2").saver).toBe("off");
   });
 
+  it("yön ve sayfa düzeni olmayan eski çerez sağdan sola, tek sayfa açar", () => {
+    expect(parseReaderSettings("dark_18_serif_2_on")).toMatchObject({
+      saver: "on",
+      direction: "rtl",
+      spread: "single",
+    });
+  });
+
   it("bozuk çerezde yalnızca tanınmayan alan varsayılana döner", () => {
     const defaults = parseReaderSettings();
     expect(defaults).toEqual({
@@ -62,6 +72,8 @@ describe("okuma görünümü", () => {
       font: "serif",
       leading: "1.75",
       saver: "off",
+      direction: "rtl",
+      spread: "single",
     });
     expect(parseReaderSettings("dark_999_<script>_2")).toEqual({
       ...defaults,

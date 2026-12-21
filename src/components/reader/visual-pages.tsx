@@ -12,6 +12,18 @@ const EAGER = 3;
 // yüklenemezse sayfa yeni adreslerle tazelenir, ama dakikada en çok bir kez.
 const REFRESH_GAP = 60_000;
 
+/** Görsel yüklenemezse sayfayı yeni imzalı adreslerle tazeler. */
+export function useRefreshOnError(): () => void {
+  const router = useRouter();
+  const refreshedAt = useRef(0);
+  return () => {
+    const now = Date.now();
+    if (now - refreshedAt.current < REFRESH_GAP) return;
+    refreshedAt.current = now;
+    router.refresh();
+  };
+}
+
 /** Okuyucudaki görsel bölüm: veri tasarrufu ayarını izler. */
 export function VisualPages({
   pages,
@@ -22,15 +34,7 @@ export function VisualPages({
 }) {
   const { settings } = useReaderSettings(initialSettings);
   const saver = settings.saver === "on";
-  const router = useRouter();
-  const refreshedAt = useRef(0);
-
-  function onError() {
-    const now = Date.now();
-    if (now - refreshedAt.current < REFRESH_GAP) return;
-    refreshedAt.current = now;
-    router.refresh();
-  }
+  const onError = useRefreshOnError();
 
   return (
     <PageStrip

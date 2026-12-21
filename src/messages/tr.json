@@ -804,6 +804,28 @@
       "on": "Açık"
     },
     "saverHint": "Açıkken sayfalar düşük çözünürlükte ve yalnızca yaklaştıkça yüklenir.",
+    "paged": {
+      "direction": "Okuma yönü",
+      "directions": {
+        "rtl": "Sağdan sola",
+        "ltr": "Soldan sağa"
+      },
+      "spread": "Sayfa düzeni",
+      "spreads": {
+        "single": "Tek sayfa",
+        "double": "Çift sayfa"
+      },
+      "spreadHint": "Çift sayfa geniş ekranda açılır, kapak tek durur.",
+      "pages": "Sayfalar",
+      "previous": "Önceki sayfa",
+      "next": "Sonraki sayfa",
+      "end": "Bölüm sonuna git",
+      "counter": "Sayfa {current} / {total}",
+      "counterSpread": "Sayfa {from}-{to} / {total}",
+      "zoomIn": "Yakınlaştır",
+      "zoomOut": "Uzaklaştır",
+      "help": "Ok tuşları, kenara dokunma veya kaydırma ile sayfa çevir."
+    },
     "ageNotice": "Bu eser {age} içindir.",
     "previous": "Önceki bölüm",
     "next": "Sonraki bölüm",

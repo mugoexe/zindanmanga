@@ -7,10 +7,10 @@ import type { PageSegments } from "@/lib/page-segments";
 type Segment = PageSegments[number];
 
 // Okuma sütunu en fazla 720 px; yüksek yoğunluklu ekran büyük sürümü seçer.
-const SIZES = "(min-width: 768px) 720px, 100vw";
+export const SIZES = "(min-width: 768px) 720px, 100vw";
 const PLACEHOLDER_WIDTH = 32;
 
-const srcSet = (segment: Segment, format: "webp" | "avif") =>
+export const srcSet = (segment: Segment, format: "webp" | "avif") =>
   segment.variants
     .map((variant) => `${variant[format]} ${variant.width}w`)
     .join(", ");
