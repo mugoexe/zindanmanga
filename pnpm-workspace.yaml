@@ -12,3 +12,8 @@ allowBuilds:
 # Prisma yeni sürüm çıkarınca kaldırılabilir.
 overrides:
   effect: ">=3.22.1 <4"
+  # Prisma'nın getirdiği mysql2'deki açık (GHSA-f763-mv98-7rv9). Proje MySQL kullanmaz.
+  mysql2: ">=3.25.0 <4"
+  # mailparser > htmlparser2 > domutils (GHSA-42h4-gpjh-8xhf). mailparser yalnızca
+  # e2e'de kendi e-postalarımızı okur; en yeni sürümü de domutils 3 getirir.
+  domutils: ">=4.1.0 <5"
