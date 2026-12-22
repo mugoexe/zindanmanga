@@ -17,6 +17,8 @@ export async function exportUserData(userId: string) {
     reports,
     appeals,
     decisions,
+    addresses,
+    cart,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
@@ -83,6 +85,24 @@ export async function exportUserData(userId: string) {
       },
     }),
     db.appeal.findMany({ where: { userId } }),
+    db.address.findMany({
+      where: { userId },
+      omit: { userId: true },
+    }),
+    db.cartItem.findMany({
+      where: { cart: { userId } },
+      select: {
+        quantity: true,
+        addedAt: true,
+        variant: {
+          select: {
+            sku: true,
+            name: true,
+            product: { select: { name: true } },
+          },
+        },
+      },
+    }),
     db.moderationAction.findMany({
       where: { userId },
       select: {
@@ -107,5 +127,7 @@ export async function exportUserData(userId: string) {
     reports,
     appeals,
     moderationDecisions: decisions,
+    addresses,
+    cart,
   };
 }

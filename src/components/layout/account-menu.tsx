@@ -1,4 +1,5 @@
 import { GuestProgressSync } from "@/components/library/guest-progress-sync";
+import { GuestCartSync } from "@/components/shop/guest-cart-sync";
 import { UserMenu } from "@/components/layout/user-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -20,6 +21,7 @@ export async function AccountMenu() {
   return (
     <>
       <GuestProgressSync />
+      <GuestCartSync />
       <NotificationBell user={user} />
       <UserMenu
         name={user.name}

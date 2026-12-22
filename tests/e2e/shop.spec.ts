@@ -104,7 +104,7 @@ test("mağaza yöneticisi esere bağlı ürünü yazar onayıyla yayımlar; okur
 
   await main.getByRole("button", { name: "Yayımla" }).click();
   await expect(m.getByText("Durum güncellendi")).toBeVisible();
-  await expect(main.getByText("Yayında", { exact: true })).toBeVisible();
+  await expect(main.getByRole("button", { name: "Taslağa al" })).toBeVisible();
 
   // Okur.
   await page.goto("/magaza?kategori=poster");

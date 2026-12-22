@@ -15,9 +15,9 @@
 - [x] Admin: ürün ekle/düzenle, görsel yükleme, stok girişi
 
 ## Blok C: Sepet ve adres
-- [ ] Sepet (misafir için tarayıcı, girişli kullanıcı için DB), stok kontrolü
-- [ ] Adres defteri, kupon kodu
-- [ ] Kargo ücreti hesabı (basit kural)
+- [x] Sepet (misafir için tarayıcı, girişli kullanıcı için DB), stok kontrolü
+- [x] Adres defteri, kupon kodu
+- [x] Kargo ücreti hesabı (basit kural)
 
 ## Blok D: Ödeme
 - [ ] Sağlayıcı seçimi (iyzico veya PayTR), önce sandbox/test anahtarlarıyla

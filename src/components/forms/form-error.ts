@@ -52,6 +52,9 @@ const messages: Record<string, string> = {
   LAST_VARIANT: t.lastVariant,
   TOO_MANY_IMAGES: t.tooManyImages,
   SKU_TAKEN: t.skuTaken,
+  OUT_OF_STOCK: t.outOfStock,
+  CART_FULL: t.cartFull,
+  ADDRESS_LIMIT: t.addressLimit,
 };
 
 /** Sunucudan gelen İngilizce metin gösterilmez, yalnızca kodu çevrilir. */

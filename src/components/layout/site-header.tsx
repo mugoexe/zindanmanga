@@ -1,9 +1,11 @@
+import { ShoppingBagIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { MainNav } from "@/components/layout/main-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import tr from "@/messages/tr.json";
 
@@ -20,6 +22,14 @@ export function SiteHeader() {
         <MainNav />
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
+          <ButtonLink
+            href="/sepet"
+            variant="ghost"
+            size="icon"
+            aria-label={tr.cart.open}
+          >
+            <ShoppingBagIcon aria-hidden />
+          </ButtonLink>
           <Suspense fallback={<Skeleton className="h-8 w-20" />}>
             <AccountMenu />
           </Suspense>
