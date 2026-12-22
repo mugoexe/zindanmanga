@@ -349,6 +349,23 @@ export async function applyPayment(
     outcome.paidKurus !== order.totalKurus
   ) {
     log.error("payment.mismatch", { orderId, paymentId: outcome.paymentId });
+    // Para çekilmiş olabilir: siparişe bir kez iz bırakılır. Satırlar
+    // yazılmaz, iade yanlış tutarla kendiliğinden yapılamasın (elle iade).
+    await db.$transaction(async (tx) => {
+      const { count } = await tx.order.updateMany({
+        where: { id: orderId, paymentRef: null },
+        data: { paymentRef: outcome.paymentId },
+      });
+      if (count !== 1) return;
+      await tx.orderEvent.create({
+        data: {
+          orderId,
+          from: order.status,
+          to: order.status,
+          note: `Ödeme siparişle uyuşmuyor (alınan ${outcome.paidKurus} kuruş, beklenen ${order.totalKurus}): iyzico panelinden kontrol edilip iade edilmeli`,
+        },
+      });
+    });
     return;
   }
 

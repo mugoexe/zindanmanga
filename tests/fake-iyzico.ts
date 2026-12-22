@@ -36,6 +36,14 @@ export class FakeIyzico {
   /** Bu kadar iade isteğinden sonrakiler başarısız olsun (yarıda kalan iade). */
   refundsBeforeFailure = Number.POSITIVE_INFINITY;
   readonly refunds: { transactionId: string; kurus: number }[] = [];
+  /**
+   * Sorgu yanıtını doğru imzayla ama değiştirilmiş alanlarla döndürür:
+   * sunucunun imzaya güvenip içeriği ayrıca denetlediği sınanır.
+   */
+  readonly tampered = new Map<
+    string,
+    { paidKurus?: number; currency?: string; basketId?: string }
+  >();
 
   constructor(readonly baseUrl: string) {}
 
@@ -126,6 +134,18 @@ export class FakeIyzico {
         session.status === "SUCCESS" ? "SUCCESS" : "FAILURE";
       // iyzico tutarı sayı olarak, sondaki sıfırlarla döner.
       const price = (priceToKurus(session.price)! / 100).toFixed(2);
+      const tamper = this.tampered.get(data.token) ?? {};
+      const paidKurus = tamper.paidKurus ?? priceToKurus(session.price)!;
+      const paidPrice = (paidKurus / 100).toFixed(2);
+      const currency = tamper.currency ?? "TRY";
+      const basketId = tamper.basketId ?? session.basketId;
+      // Satırlar ödenen tutarla tutarlı kalır (fark ilk satıra yazılır).
+      const shift = paidKurus - priceToKurus(session.price)!;
+      const items = session.items.map((item, index) => ({
+        itemId: item.itemId,
+        paymentTransactionId: item.transactionId,
+        paidPrice: ((item.paid + (index === 0 ? shift : 0)) / 100).toFixed(2),
+      }));
       const paymentId =
         session.status === "SUCCESS" ? session.paymentId : undefined;
       return json(200, {
@@ -135,22 +155,18 @@ export class FakeIyzico {
         paymentStatus,
         paymentId,
         price,
-        paidPrice: price,
-        currency: "TRY",
-        basketId: session.basketId,
+        paidPrice,
+        currency,
+        basketId,
         fraudStatus: 1,
-        itemTransactions: session.items.map((item) => ({
-          itemId: item.itemId,
-          paymentTransactionId: item.transactionId,
-          paidPrice: (item.paid / 100).toFixed(2),
-        })),
+        itemTransactions: items,
         signature: responseSignature(FAKE_KEYS.secretKey, [
           paymentStatus,
           paymentId ?? "",
-          "TRY",
-          session.basketId,
+          currency,
+          basketId,
           session.conversationId,
-          signaturePrice(price),
+          signaturePrice(paidPrice),
           signaturePrice(price),
           data.token,
         ]),
