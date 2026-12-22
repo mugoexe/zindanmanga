@@ -87,6 +87,7 @@ model User {
   returnRequests       ReturnRequest[]       @relation("ReturnRequester")
   returnDecisions      ReturnRequest[]       @relation("ReturnDecider")
   wallet               Wallet?
+  chapterUnlocks       ChapterUnlock[]
   tokenPurchases       TokenPurchase[]
   productReviews       ProductReview[]
   wishlist             Wishlist[]
@@ -345,9 +346,12 @@ model Chapter {
   hiddenAt    DateTime?     @db.Timestamptz(3)
   // Takipçilere haber verildiği an. Bir bölüm yalnızca bir kez duyurulur.
   announcedAt DateTime?     @db.Timestamptz(3)
-  // Bölüm yayında ve listede görünür ama bu ana dek okunamaz (zamanlı kilit;
-  // jetonla erken açma Faz 8'de).
+  // Bölüm yayında ve listede görünür ama bu ana dek okunamaz (zamanlı kilit,
+  // erken erişim).
   unlockAt    DateTime?     @db.Timestamptz(3)
+  // Jetonla açma fiyatı. unlockAt doluysa o ana dek erken erişim fiyatı,
+  // boşsa bölüm kalıcı olarak ücretlidir. null: jetonla açılmaz.
+  unlockPrice Int?
 
   work          Work              @relation(fields: [workId], references: [id], onDelete: Cascade)
   text          ChapterText?
@@ -357,6 +361,7 @@ model Chapter {
   comments      Comment[]
   pages         ChapterPage[]
   notifications Notification[]
+  unlocks       ChapterUnlock[]
 
   // Silinen bölümün numarası yeniden kullanılabilir.
   @@unique([workId, number], where: { deletedAt: null })
@@ -1303,6 +1308,7 @@ model WalletTx {
 
   wallet   Wallet         @relation(fields: [userId], references: [userId], onDelete: Restrict)
   purchase TokenPurchase? @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  unlock   ChapterUnlock?
 
   @@index([userId, id])
 }
@@ -1332,4 +1338,24 @@ model TokenPurchase {
 
   @@index([userId, createdAt])
   @@index([status, expiresAt])
+}
+
+// Okurun jetonla açtığı bölüm: erişim kalıcıdır, bölüm sonra ücretsizleşse de
+// fiyatı değişse de kayıt kalır. Bir okur bir bölümü bir kez açar. Bölüm
+// silinirse (yazar hesabını silerse) kayıt gider, cüzdan hareketi kalır.
+model ChapterUnlock {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @db.Uuid
+  chapterId  String   @db.Uuid
+  // Ödenen jeton ve karşılığı olan cüzdan hareketi.
+  price      Int
+  walletTxId String   @unique @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  chapter  Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  walletTx WalletTx @relation(fields: [walletTxId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, chapterId])
+  @@index([chapterId])
 }

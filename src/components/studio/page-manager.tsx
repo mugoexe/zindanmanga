@@ -12,7 +12,7 @@ import { ConfirmDelete } from "@/components/forms/confirm-delete";
 import { formErrorMessage } from "@/components/forms/form-error";
 import { useAction } from "@/components/forms/use-action";
 import { PageStrip } from "@/components/reader/page-strip";
-import { LockDialog } from "@/components/studio/lock-dialog";
+import { LockDialog, lockSummary } from "@/components/studio/lock-dialog";
 import { PublishDialog } from "@/components/studio/publish-dialog";
 import {
   postJson,
@@ -53,6 +53,7 @@ export type ManagedChapter = {
   status: ChapterStatus;
   publishAt: Date | null;
   unlockAt: Date | null;
+  unlockPrice: number | null;
 };
 
 export function PageManager({
@@ -121,7 +122,11 @@ export function PageManager({
           >
             {previewing ? p.closePreview : p.preview}
           </Button>
-          <LockDialog chapterId={chapter.id} unlockAt={chapter.unlockAt} />
+          <LockDialog
+            chapterId={chapter.id}
+            unlockAt={chapter.unlockAt}
+            unlockPrice={chapter.unlockPrice}
+          />
           <PublishDialog
             chapterId={chapter.id}
             status={chapter.status}
@@ -138,9 +143,9 @@ export function PageManager({
           {t.scheduledFor.replace("{date}", formatDateTime(chapter.publishAt))}
         </p>
       )}
-      {chapter.unlockAt && (
+      {lockSummary(chapter.unlockAt, chapter.unlockPrice) && (
         <p className="mt-3 text-sm text-muted-foreground">
-          {t.lock.locked.replace("{date}", formatDateTime(chapter.unlockAt))}
+          {lockSummary(chapter.unlockAt, chapter.unlockPrice)}
         </p>
       )}
 

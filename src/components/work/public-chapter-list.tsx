@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button-link";
 import { LockIcon } from "lucide-react";
-import { lockedUntil } from "@/lib/chapter-lock";
+import { chapterLock, type ChapterLock } from "@/lib/chapter-lock";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 import tr from "@/messages/tr.json";
 
@@ -14,6 +14,19 @@ interface PublicChapter {
   wordCount: number;
   publishedAt: Date | null;
   unlockAt: Date | null;
+  unlockPrice: number | null;
+}
+
+/** Listede kilit rozeti: tarih, erken erişim fiyatı ya da kalıcı fiyat. */
+function lockBadge({ until, price }: ChapterLock): string {
+  const t = tr.reader;
+  if (!until) return t.lockedBadgePaid.replace("{price}", String(price));
+  const date = formatDateTime(until);
+  return price
+    ? t.lockedBadgePrice
+        .replace("{price}", String(price))
+        .replace("{date}", date)
+    : t.lockedBadge.replace("{date}", date);
 }
 
 export function PublicChapterList({
@@ -51,8 +64,16 @@ export function PublicChapterList({
       </div>
       <ul className="mt-5 divide-y divide-border border-y border-border">
         {chapters.map(
-          ({ id, number, title, wordCount, publishedAt, unlockAt }) => {
-            const locked = lockedUntil(unlockAt);
+          ({
+            id,
+            number,
+            title,
+            wordCount,
+            publishedAt,
+            unlockAt,
+            unlockPrice,
+          }) => {
+            const locked = chapterLock({ unlockAt, unlockPrice });
             return (
               <li key={id}>
                 <Link
@@ -75,10 +96,7 @@ export function PublicChapterList({
                   {locked && (
                     <span className="flex basis-full items-center gap-1.5 text-sm text-muted-foreground">
                       <LockIcon aria-hidden className="size-3.5" />
-                      {tr.reader.lockedBadge.replace(
-                        "{date}",
-                        formatDateTime(locked),
-                      )}
+                      {lockBadge(locked)}
                     </span>
                   )}
                 </Link>

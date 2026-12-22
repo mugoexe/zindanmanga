@@ -219,7 +219,10 @@
       "termsRequired": "Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onayla.",
       "waiverRequired": "Devam etmek için cayma hakkı istisnasını onayla.",
       "addressRequired": "Önce bir fatura adresi ekle.",
-      "tokenPaymentFailed": "Ödeme sayfası açılamadı. Biraz sonra yeniden dene."
+      "tokenPaymentFailed": "Ödeme sayfası açılamadı. Biraz sonra yeniden dene.",
+      "insufficientTokens": "Bakiyen yetmiyor. Cüzdanından jeton alabilirsin.",
+      "unlockPriceChanged": "Yazar fiyatı az önce değiştirdi. Yeni fiyatı gör ve yeniden dene.",
+      "notForSale": "Bu bölüm jetonla açılmıyor, açılış tarihini bekle."
     }
   },
   "mail": {
@@ -874,17 +877,23 @@
     "validation": {
       "note": "En fazla 1000 karakter olabilir.",
       "publishAt": "Gelecekte, en fazla bir yıl sonrası olmalı.",
-      "unlockAt": "Gelecekte, en fazla 90 gün sonrası olmalı."
+      "unlockAt": "Gelecekte, en fazla 90 gün sonrası olmalı.",
+      "unlockPrice": "1 ile 500 arasında bir tam sayı olmalı."
     },
     "lock": {
-      "title": "Zamanlı kilit",
-      "lead": "Bölüm yayında ve listede görünür, seçtiğin ana dek okunamaz. Erken erişim gibi düşün.",
-      "date": "Açılış tarihi (Türkiye saati)",
+      "title": "Kilit ve erken erişim",
+      "lead": "Bölüm yayında ve listede görünür ama kilitliyken okunamaz. Yalnızca tarih verirsen okurlar o ana dek bekler. Fiyat da verirsen okurlar jetonla erken açabilir. Yalnızca fiyat verirsen bölüm kalıcı olarak ücretli olur.",
+      "date": "Ücretsiz açılış tarihi (Türkiye saati, isteğe bağlı)",
       "set": "Kilitle",
       "remove": "Kilidi kaldır",
       "locked": "Kilitli, {date} tarihinde açılır.",
       "saved": "Kilit kaydedildi",
-      "removed": "Kilit kaldırıldı"
+      "removed": "Kilit kaldırıldı",
+      "price": "Jetonla açma fiyatı (isteğe bağlı)",
+      "priceHint": "1 ile 500 jeton arası. Boş bırakırsan bölüm jetonla açılmaz. Daha önce açan okurlar etkilenmez.",
+      "empty": "Bir tarih ya da fiyat gir.",
+      "lockedPrice": "Erken erişim: {price} jeton, {date} tarihinde ücretsiz açılır.",
+      "lockedPaid": "Ücretli: {price} jeton."
     }
   },
   "workPage": {
@@ -992,7 +1001,19 @@
     "lockedBadge": "Kilitli, {date}",
     "noPages": "Bu bölümün sayfaları şu an hazırlanıyor. Biraz sonra yeniden dene.",
     "resumed": "Kaldığın yerden devam ediyorsun",
-    "toTop": "Başa dön"
+    "toTop": "Başa dön",
+    "lockedPaidTitle": "Bu bölüm {price} jetonla açılıyor.",
+    "lockedEarly": "Bu bölüm {date} tarihinde herkese açılacak. Beklemek istemezsen {price} jetonla şimdi açabilirsin.",
+    "lockedPaidLead": "Açtığın bölüm hesabında kalır, istediğin zaman yeniden okursun.",
+    "unlock": "{price} jetonla aç",
+    "unlocking": "Açılıyor…",
+    "unlocked": "Bölüm açıldı",
+    "balance": "Bakiyen: {count} jeton",
+    "notEnough": "Bakiyen yetmiyor.",
+    "buyTokens": "Jeton al",
+    "signInToUnlock": "Açmak için giriş yap",
+    "lockedBadgePrice": "Erken erişim: {price} jeton, {date} ücretsiz",
+    "lockedBadgePaid": "{price} jeton"
   },
   "library": {
     "title": "Kütüphane",
@@ -2232,6 +2253,7 @@
       "ADJUSTMENT": "Düzeltme"
     },
     "paidWith": "{price} ödendi",
+    "spentOn": "{work}, {chapter}",
     "after": "Sonrası: {count}",
     "result": {
       "PAID": "Ödemen alındı, {tokens} jeton cüzdanına yüklendi.",

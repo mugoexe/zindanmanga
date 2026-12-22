@@ -426,17 +426,30 @@ describe("zamanlı kilit", () => {
     const unlockAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     expect(
-      (await setChapterLock(other.id, chapterId, { unlockAt })).error?.code,
+      (
+        await setChapterLock(other.id, chapterId, {
+          unlockAt,
+          unlockPrice: null,
+        })
+      ).error?.code,
     ).toBe("NOT_FOUND");
     expect(
-      (await setChapterLock(owner.id, chapterId, { unlockAt })).error,
+      (
+        await setChapterLock(owner.id, chapterId, {
+          unlockAt,
+          unlockPrice: null,
+        })
+      ).error,
     ).toBeNull();
     const locked = await db.chapter.findUniqueOrThrow({
       where: { id: chapterId },
     });
     expect(locked.unlockAt).toEqual(unlockAt);
 
-    await setChapterLock(owner.id, chapterId, { unlockAt: null });
+    await setChapterLock(owner.id, chapterId, {
+      unlockAt: null,
+      unlockPrice: null,
+    });
     const open = await db.chapter.findUniqueOrThrow({
       where: { id: chapterId },
     });
