@@ -20,6 +20,19 @@ const samples: Record<string, [string, string]> = {
     tr.mail.copyright.subject.replace("{id}", "1a2b3c4d"),
     tr.mail.copyright.removed,
   ],
+  ...Object.fromEntries(
+    (["received", "shipped", "cancelled"] as const).map((kind) => [
+      `siparis-${kind}`,
+      [
+        tr.mail.order.subjects[kind],
+        tr.mail.order[kind]
+          .replace("{items}", "- Kara Kule posteri (50×70) × 1")
+          .replace("{total}", "₺179,80")
+          .replace("{carrier}", tr.orders.carriers.yurtici)
+          .replace("{tracking}", "YK123456789"),
+      ] as [string, string],
+    ]),
+  ),
 };
 
 mkdirSync("mail-preview", { recursive: true });
@@ -31,7 +44,9 @@ for (const [name, [subject, text]] of Object.entries(samples)) {
         ? "1a2b3c4d"
         : key === "note"
           ? "İhlal doğrulandı."
-          : url,
+          : key === "number"
+            ? "1042"
+            : url,
   );
   writeFileSync(`mail-preview/${name}.html`, mailHtml(subject, filled));
 }

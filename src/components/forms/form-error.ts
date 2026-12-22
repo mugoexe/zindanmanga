@@ -59,6 +59,8 @@ const messages: Record<string, string> = {
   COUPON_INVALID: t.couponInvalid,
   PRICE_CHANGED: t.priceChanged,
   PAYMENT_UNAVAILABLE: t.paymentUnavailable,
+  STATUS_CHANGED: t.statusChanged,
+  TRACKING_TAKEN: t.trackingTaken,
 };
 
 /** Sunucudan gelen İngilizce metin gösterilmez, yalnızca kodu çevrilir. */

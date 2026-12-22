@@ -27,9 +27,9 @@
 - [x] Stok düşümü veritabanı transaction’ı ile (yarış durumu yok)
 
 ## Blok E: Sipariş yönetimi
-- [ ] Siparişlerim sayfası, durum takibi, kargo takip numarası
-- [ ] E-posta bildirimleri (sipariş alındı, kargolandı)
-- [ ] Admin: sipariş listesi, durum değiştirme, kargo bilgisi girme
+- [x] Siparişlerim sayfası, durum takibi, kargo takip numarası
+- [x] E-posta bildirimleri (sipariş alındı, kargolandı)
+- [x] Admin: sipariş listesi, durum değiştirme, kargo bilgisi girme
 
 ## Blok F: İade, fatura, hukuk
 - [ ] İade/iptal talebi akışı

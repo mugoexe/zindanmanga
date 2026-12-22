@@ -19,6 +19,7 @@ export async function exportUserData(userId: string) {
     decisions,
     addresses,
     cart,
+    orders,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
@@ -85,6 +86,16 @@ export async function exportUserData(userId: string) {
       },
     }),
     db.appeal.findMany({ where: { userId } }),
+    db.moderationAction.findMany({
+      where: { userId },
+      select: {
+        kind: true,
+        targetType: true,
+        targetId: true,
+        note: true,
+        createdAt: true,
+      },
+    }),
     db.address.findMany({
       where: { userId },
       omit: { userId: true },
@@ -103,14 +114,32 @@ export async function exportUserData(userId: string) {
         },
       },
     }),
-    db.moderationAction.findMany({
+    db.order.findMany({
       where: { userId },
+      orderBy: { number: "asc" },
       select: {
-        kind: true,
-        targetType: true,
-        targetId: true,
-        note: true,
+        number: true,
+        status: true,
+        subtotalKurus: true,
+        shippingKurus: true,
+        discountKurus: true,
+        totalKurus: true,
+        couponCode: true,
+        addressSnapshot: true,
+        contactEmail: true,
         createdAt: true,
+        items: {
+          select: {
+            productName: true,
+            variantName: true,
+            unitPriceKurus: true,
+            quantity: true,
+          },
+        },
+        shipments: {
+          select: { carrier: true, trackingNo: true, shippedAt: true },
+        },
+        events: { select: { to: true, createdAt: true } },
       },
     }),
   ]);
@@ -129,5 +158,6 @@ export async function exportUserData(userId: string) {
     moderationDecisions: decisions,
     addresses,
     cart,
+    orders,
   };
 }
