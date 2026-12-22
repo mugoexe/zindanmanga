@@ -38,13 +38,13 @@
 - [ ] İşletme ve vergi kaydı, ETBİS gibi yükümlülükleri mali müşavirle doğrula
 
 ## Blok G: Testler
-- [ ] Çifte ödeme, webhook tekrarı, stok yarışı, eksik/yanlış tutar testleri
-- [ ] Gerçek ödeme küçük tutarla bir kez denenir
+- [x] Çifte ödeme, webhook tekrarı, stok yarışı, eksik/yanlış tutar testleri
+- [ ] Gerçek ödeme küçük tutarla bir kez denenir (proje sahibi, docs/DEPLOY.md bölüm 8)
 
 ## Kabul kriterleri
-- [ ] Test ortamında uçtan uca sipariş (sepet, ödeme, durum, e-posta)
-- [ ] Yarış ve tekrar testleri geçti
-- [ ] Kart verisi hiçbir yerde sunucuya/loga düşmüyor
+- [ ] Test ortamında uçtan uca sipariş (sepet, ödeme, durum, e-posta) (sahte iyzico ile e2e geçti; iyzico sandbox turu proje sahibinde)
+- [x] Yarış ve tekrar testleri geçti
+- [x] Kart verisi hiçbir yerde sunucuya/loga düşmüyor
 - [ ] Hukuki metinler onaylı
 
 ## Başlangıç promptu

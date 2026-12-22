@@ -106,6 +106,22 @@ Yedek alındıktan sonra ayda bir `db:restore-check` çalıştırılır.
 - [ ] Staging'de k6 okuma testi (docs/OPERATIONS.md) tekrarlandı.
 - [ ] Yasal metinlerdeki köşeli parantezli yerler dolduruldu, hukukçu onayı alındı.
 
+## 8. Gerçek ödeme denemesi (mağaza açılmadan önce bir kez)
+
+Ön koşul: şirket ve vergi kaydı, ETBİS, e-arşiv düzeni mali müşavirle bitti; yasal metinler hukukçu onaylı ve yer tutucular dolu; iyzico canlı hesabı onaylandı.
+
+1. Sandbox'ta uçtan uca bir tur: sipariş, ödeme (iyzico'nun test kartıyla), "Hazırlanıyor", kargo, teslim; sonra ikinci siparişte iade talebi ve onayı. Gelen e-postalara bak.
+2. Panelde bildirim adresi canlı alan adına yazılı, bildirim imzası açık.
+3. `.env.production` içinde `IYZICO_BASE_URL=https://api.iyzipay.com` ve canlı anahtarlar. Sunucuda `bash deploy/deploy.sh`.
+4. Ucuz (ör. 10 TL) bir deneme ürünü yayınla; kargo ücretini geçici olarak düşük tut ya da ücretsiz kargo eşiğini aş.
+5. Kendi kartınla satın al. Kart bilgisini yalnızca iyzico'nun sayfasına gir; adres çubuğunda iyzico alan adını gör.
+6. Kontrol: sipariş "Ödendi", iyzico panelinde aynı tutar ve sipariş numarası (conversationId sipariş kimliği), "Siparişin alındı" e-postası geldi, sunucu günlüğünde `payment.mismatch` ya da `payment.unverified` yok.
+7. Aynı siparişi yönetimden iade et. iyzico panelinde iade görünmeli, siparişte "İade edildi", e-posta geldi. Banka iadesi kartına birkaç gün içinde düşer.
+8. Faturayı (e-arşiv) kes ve siparişe ekle, sipariş sayfasından indir.
+9. Ürünü kaldır ya da gerçek fiyatına çek. Sonucu docs/PROGRESS.md'ye tarihle yaz.
+
+Sorun çıkarsa: `IYZICO_API_KEY`'i boşaltıp yeniden başlatmak ödemeyi kapatır, sepet çalışmaya devam eder.
+
 ## Yerelde deneme (20.12.2026)
 
 Aynı yığın bu makinede podman ile kuruldu (8080/8443, kendinden imzalı sertifika):
