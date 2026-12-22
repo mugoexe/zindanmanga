@@ -168,11 +168,11 @@ describe("fiyat ve stok", () => {
     const cart = await db.cart.create({ data: { userId: buyer.id } });
     await expect(
       db.cartItem.create({
-        data: { cartId: cart.id, variantId, quantity: 0 },
+        data: { cartId: cart.id, variantId, quantity: 0, seenPriceKurus: 9990 },
       }),
     ).rejects.toThrow(/quantity_range/);
     await db.cartItem.create({
-      data: { cartId: cart.id, variantId, quantity: 2 },
+      data: { cartId: cart.id, variantId, quantity: 2, seenPriceKurus: 9990 },
     });
   });
 });

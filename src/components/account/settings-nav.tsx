@@ -8,6 +8,7 @@ const items = [
   { href: "/hesap", label: tr.account.profileTab },
   { href: "/hesap/bildirimler", label: tr.notifications.tab },
   { href: "/hesap/kararlar", label: tr.decisions.tab },
+  { href: "/hesap/adresler", label: tr.addresses.tab },
   { href: "/hesap/guvenlik", label: tr.account.securityTab },
   { href: "/hesap/veriler", label: tr.account.dataTab },
 ] as const;

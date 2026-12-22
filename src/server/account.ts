@@ -1,3 +1,4 @@
+import { ProductStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import tr from "@/messages/tr.json";
 import { graceStart } from "@/server/account-restore";
@@ -69,8 +70,25 @@ async function purgeUser(
     select: { coverKey: true },
   });
   await db.$transaction([
+    // Eser giderse ürünü satıştan kalkar, bağı ve yazar onayı silinir. Ürün
+    // satırı kalır: geçmiş siparişler ona bağlıdır.
+    db.product.updateMany({
+      where: { work: { authorId: userId }, status: ProductStatus.PUBLISHED },
+      data: { status: ProductStatus.ARCHIVED },
+    }),
+    db.product.updateMany({
+      where: { OR: [{ work: { authorId: userId } }, { licensedById: userId }] },
+      data: {
+        workId: null,
+        licensedById: null,
+        licensedAt: null,
+        licenseReference: null,
+      },
+    }),
     // Bölümler, metinler, sürümler ve esere bağlı her şey birlikte gider.
     db.work.deleteMany({ where: { authorId: userId } }),
+    db.address.deleteMany({ where: { userId } }),
+    db.cart.deleteMany({ where: { userId } }),
     // Yanıtı olan yorum, okurun kendi silmesindeki gibi boş bir yer tutucu kalır.
     db.comment.updateMany({
       where: { userId, deletedAt: null },

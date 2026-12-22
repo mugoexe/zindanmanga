@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import { useId, useState } from "react";
+import { AddToCart } from "@/components/shop/add-to-cart";
 import { formatKurus } from "@/lib/money";
 import { stockState } from "@/lib/shop";
 import tr from "@/messages/tr.json";
@@ -27,8 +28,7 @@ function StockLine({ stock }: { stock: number }) {
 }
 
 /**
- * Seçenek ve fiyat. Stoğu olan ilk seçenek seçili gelir. Sepet düğmesi
- * Blok C'de buraya eklenir; seçilen varyantın kimliği o zaman gönderilir.
+ * Seçenek, fiyat ve sepet düğmesi. Stoğu olan ilk seçenek seçili gelir.
  */
 export function VariantPicker({ variants }: { variants: Variant[] }) {
   const legendId = useId();
@@ -72,7 +72,7 @@ export function VariantPicker({ variants }: { variants: Variant[] }) {
         </fieldset>
       )}
       <StockLine stock={selected.stock} />
-      <p className="text-sm text-muted-foreground">{t.buySoon}</p>
+      <AddToCart variantId={selected.id} disabled={selected.stock <= 0} />
     </div>
   );
 }
