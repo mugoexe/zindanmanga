@@ -65,3 +65,15 @@ export async function requireStaff(
   if (!user.twoFactorEnabled) redirect("/hesap/guvenlik?iki-asama=gerekli");
   return user;
 }
+
+/** Yönlendirmesiz yönetici denetimi (dosya indirme uçları için). */
+export async function isStaff(
+  user: CurrentUser,
+  ...allowed: Role[]
+): Promise<boolean> {
+  return (
+    hasRole(user.role, allowed) &&
+    user.twoFactorEnabled === true &&
+    (await isAllowedIp())
+  );
+}

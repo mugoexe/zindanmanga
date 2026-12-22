@@ -21,7 +21,9 @@ const samples: Record<string, [string, string]> = {
     tr.mail.copyright.removed,
   ],
   ...Object.fromEntries(
-    (["received", "shipped", "cancelled"] as const).map((kind) => [
+    (
+      ["received", "shipped", "refunded", "returnRejected", "invoice"] as const
+    ).map((kind) => [
       `siparis-${kind}`,
       [
         tr.mail.order.subjects[kind],
@@ -29,7 +31,8 @@ const samples: Record<string, [string, string]> = {
           .replace("{items}", "- Kara Kule posteri (50×70) × 1")
           .replace("{total}", "₺179,80")
           .replace("{carrier}", tr.orders.carriers.yurtici)
-          .replace("{tracking}", "YK123456789"),
+          .replace("{tracking}", "YK123456789")
+          .replace("{note}", "Ürün kullanılmış olarak geri geldi."),
       ] as [string, string],
     ]),
   ),

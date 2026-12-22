@@ -140,6 +140,19 @@ export async function exportUserData(userId: string) {
           select: { carrier: true, trackingNo: true, shippedAt: true },
         },
         events: { select: { to: true, createdAt: true } },
+        refundedKurus: true,
+        invoiceNumber: true,
+        termsAcceptedAt: true,
+        termsVersion: true,
+        returns: {
+          select: {
+            reason: true,
+            details: true,
+            status: true,
+            decisionNote: true,
+            createdAt: true,
+          },
+        },
       },
     }),
   ]);

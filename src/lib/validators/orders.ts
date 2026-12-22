@@ -14,5 +14,5 @@ export const shipSchema = z.object({
 });
 
 export const statusChangeSchema = z.object({
-  to: z.enum(["PREPARING", "DELIVERED", "CANCELLED"]),
+  to: z.enum(["PREPARING", "DELIVERED", "CANCELLED", "REFUNDED"]),
 });

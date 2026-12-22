@@ -21,7 +21,8 @@
     "notice": "Aydınlatma metni",
     "terms": "Kullanım şartları",
     "cookies": "Çerezler",
-    "faq": "SSS"
+    "faq": "SSS",
+    "returns": "Cayma ve iade"
   },
   "nav": {
     "explore": "Keşfet",
@@ -207,7 +208,15 @@
       "priceChanged": "Tutar değişti. Yeni tutarı kontrol edip yeniden dene.",
       "paymentUnavailable": "Ödeme sayfası açılamadı, sipariş iptal edildi. Biraz sonra yeniden dene.",
       "statusChanged": "Siparişin durumu bu arada değişti. Sayfayı yenileyip yeniden dene.",
-      "trackingTaken": "Bu takip numarası başka bir siparişte kayıtlı."
+      "trackingTaken": "Bu takip numarası başka bir siparişte kayıtlı.",
+      "refundFailed": "İade iyzico tarafından kabul edilmedi. Biraz sonra yeniden dene; sürerse iyzico panelinden kontrol et.",
+      "refundManual": "Bu siparişin ödeme satırları kayıtlı değil. İadeyi iyzico panelinden yap.",
+      "refundInProgress": "Bu sipariş için iade zaten sürüyor.",
+      "returnOpen": "Bu sipariş için açık bir talebin zaten var.",
+      "returnWindow": "Teslimden bu yana 14 gün geçtiği için talep açılamıyor.",
+      "invoiceFile": "Dosya 2 MB'ı geçmeyen bir PDF olmalı.",
+      "invoiceNumberTaken": "Bu fatura numarası başka bir siparişte kayıtlı.",
+      "termsRequired": "Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onayla."
     }
   },
   "mail": {
@@ -243,11 +252,15 @@
       "subjects": {
         "received": "Siparişin alındı (#{number})",
         "shipped": "Siparişin kargoda (#{number})",
-        "cancelled": "Siparişin iptal edildi (#{number})"
+        "refunded": "Ödemen iade edildi (#{number})",
+        "returnRejected": "İade talebin hakkında (#{number})",
+        "invoice": "Faturan hazır (#{number})"
       },
       "received": "Merhaba,\n\n#{number} numaralı siparişinin ödemesi alındı. Hazırlamaya başlıyoruz.\n\n{items}\n\nToplam: {total}\n\nSiparişini buradan takip edebilirsin: {link}\n\nZindan",
       "shipped": "Merhaba,\n\n#{number} numaralı siparişin kargoya verildi.\n\nKargo: {carrier}\nTakip numarası: {tracking}\n\nSipariş ayrıntısı: {link}\n\nZindan",
-      "cancelled": "Merhaba,\n\n#{number} numaralı siparişin iptal edildi. Ödediğin {total} kartına iade edilecek; bankana göre birkaç iş günü sürebilir.\n\nSipariş ayrıntısı: {link}\n\nZindan"
+      "refunded": "Merhaba,\n\n#{number} numaralı siparişin için ödediğin {total} kartına iade edildi. Bankana göre hesabına yansıması birkaç iş günü sürebilir.\n\nSipariş ayrıntısı: {link}\n\nZindan",
+      "returnRejected": "Merhaba,\n\n#{number} numaralı siparişin için açtığın iade talebi incelendi ve onaylanmadı.\n\nGerekçe: {note}\n\nBir yanlışlık olduğunu düşünüyorsan bu e-postaya yanıt verebilirsin.\n\nSipariş ayrıntısı: {link}\n\nZindan",
+      "invoice": "Merhaba,\n\n#{number} numaralı siparişinin faturası kesildi. Sipariş sayfandan PDF olarak indirebilirsin: {link}\n\nZindan"
     }
   },
   "account": {
@@ -1470,7 +1483,8 @@
               "İçerik: yazdığın eserler, bölümler, yorumlar, puanlar ve incelemeler.",
               "Kullanım bilgileri: kütüphane, okuma ilerlemesi, takipler, bildirim ayarları.",
               "Güvenlik kayıtları: oturumların tarayıcı bilgisi ve IP adresi, iki aşamalı giriş durumu, hata kayıtları.",
-              "Şikâyet, itiraz ve telif bildirimlerinde verdiğin bilgiler."
+              "Şikâyet, itiraz ve telif bildirimlerinde verdiğin bilgiler.",
+              "Sipariş bilgileri: teslimat adresi, telefon, sipariş içeriği, tutar, ödeme işlem numarası, kargo takip numarası, iade talepleri ve fatura. Kart bilgileri Zindan'a gelmez, ödeme kuruluşunda kalır."
             ]
           },
           {
@@ -1479,7 +1493,8 @@
               "Hesabını açmak ve hizmeti sunmak: sözleşmenin kurulması ve ifası (KVKK m.5/2-c).",
               "Reşit olmayanları +18 içerikten korumak, kötüye kullanımı ve dolandırıcılığı önlemek, güvenliği sağlamak: hukuki yükümlülük ve meşru menfaat (m.5/2-ç, f).",
               "Şikâyet, telif ve moderasyon süreçlerini yürütmek, yasal taleplere yanıt vermek: hukuki yükümlülük ve bir hakkın tesisi, kullanılması veya korunması (m.5/2-ç, e).",
-              "Bildirim ve özet e-postaları göndermek: sözleşmenin ifası; özet e-postalarını ayarlardan kapatabilirsin."
+              "Bildirim ve özet e-postaları göndermek: sözleşmenin ifası; özet e-postalarını ayarlardan kapatabilirsin.",
+              "Siparişin teslimi, ödeme, iade ve faturalandırma: sözleşmenin kurulması ve ifası (KVKK m.5/2-c) ile vergi ve tüketici mevzuatından doğan yükümlülükler (m.5/2-ç). Sipariş ve fatura kayıtları hesabın silinse de yasal süre boyunca saklanır."
             ]
           },
           {
@@ -1488,7 +1503,8 @@
               "Barındırma, veritabanı ve dosya depolama hizmeti aldığımız sağlayıcılar.",
               "E-posta gönderim sağlayıcısı (doğrulama, şifre sıfırlama ve bildirim e-postaları).",
               "Bot korumasında Cloudflare Turnstile, hata takibinde Sentry. Bu sağlayıcıların bir kısmı yurt dışındadır; yurt dışına aktarım KVKK m.9 kapsamında yapılır.",
-              "Yetkili kamu kurum ve kuruluşları, yalnızca kanuni talep olduğunda."
+              "Yetkili kamu kurum ve kuruluşları, yalnızca kanuni talep olduğunda.",
+              "Ödeme için iyzico'ya (ödeme kuruluşu); teslimat için seçilen kargo firmasına ad, adres ve telefon; fatura için mali müşavir ya da e-fatura entegratörüne."
             ]
           },
           {
@@ -1619,7 +1635,8 @@
               "Kapanmış şikâyetlerin içerik kopyası: kapanıştan 1 yıl sonra silinir.",
               "Sonuçlanmış telif bildirimlerinde bildirenin adı ve e-postası: karardan 2 yıl sonra silinir.",
               "Moderasyon ve yönetim kararlarının kaydı: hukuki uyuşmazlıklarda delil olarak 10 yıl (TBK genel zamanaşımı); hesap silinse de kişi bilgisi olmadan saklanır.",
-              "Sunucu ve hata kayıtları: en fazla 90 gün."
+              "Sunucu ve hata kayıtları: en fazla 90 gün.",
+              "Sipariş, ödeme, iade ve fatura kayıtları: vergi ve ticaret mevzuatı gereği 10 yıl; hesap silinse de saklanır, yalnızca yetkili personel erişir."
             ]
           },
           {
@@ -1628,6 +1645,136 @@
               "Silme, veritabanından kalıcı kaldırma; dosyalar için depolamadan silme şeklinde yapılır. Yedeklerdeki kopyalar yedek saklama süresi dolunca (en fazla 30 gün) silinir.",
               "Anonimleştirmede kişiyi tanımlayan alanlar (ad, kullanıcı adı, e-posta, fotoğraf) kalıcı olarak değiştirilir.",
               "Süreler, her gün çalışan otomatik bir işle uygulanır."
+            ]
+          }
+        ]
+      },
+      "on-bilgilendirme": {
+        "title": "Ön bilgilendirme formu",
+        "lead": "6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, siparişini onaylamadan önce bilmen gerekenler.",
+        "sections": [
+          {
+            "title": "Satıcı",
+            "items": [
+              "Satıcı: [işletme unvanı], [adres], [telefon], [e-posta], MERSİS/vergi no: [numara] (yayından önce eklenecek).",
+              "Sipariş ve iade yazışmaları için: [başvuru e-posta adresi]."
+            ]
+          },
+          {
+            "title": "Ürün ve fiyat",
+            "items": [
+              "Ürünlerin adı, seçeneği, adedi, birim fiyatı ve vergiler dahil toplam fiyatı ödeme sayfasındaki sipariş özetinde gösterilir; bu özet formun parçasıdır.",
+              "Kargo ücreti özetin ayrı bir satırıdır. Belirli tutarın üzerindeki siparişlerde kargo ücretsizdir.",
+              "Fiyatlar Türk lirası ve KDV dahildir."
+            ]
+          },
+          {
+            "title": "Ödeme ve teslimat",
+            "items": [
+              "Ödeme, iyzico'nun güvenli ödeme sayfasında banka veya kredi kartıyla tek çekim yapılır. Kart bilgilerin Zindan'a ulaşmaz.",
+              "Sipariş, ödeme onaylandıktan sonra en geç [gün] gün içinde kargoya verilir ve teslimat adresine gönderilir. Yasal üst sınır 30 gündür.",
+              "Kargo takip numarası e-postayla ve hesabındaki Siparişler sayfasında paylaşılır."
+            ]
+          },
+          {
+            "title": "Cayma hakkı",
+            "items": [
+              "Ürünü teslim aldığın günden başlayarak 14 gün içinde gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayabilirsin.",
+              "Cayma bildirimini hesabındaki sipariş sayfasından iade talebiyle ya da [başvuru e-posta adresi] adresine yazarak yaparsın.",
+              "Ürünü bildirimden sonra 10 gün içinde geri gönderirsin. Ödediğin tutar, ürün bize ulaştıktan sonra en geç 14 gün içinde ödemeyi yaptığın karta iade edilir.",
+              "Kişiye özel üretilen ürünlerde cayma hakkı kullanılamaz; böyle bir ürün varsa ürün sayfasında açıkça belirtilir."
+            ]
+          },
+          {
+            "title": "Şikâyet ve itiraz",
+            "items": [
+              "Şikâyetlerini [başvuru e-posta adresi] adresine iletebilirsin.",
+              "Uyuşmazlıklarda, her yıl Ticaret Bakanlığınca belirlenen parasal sınırlar içinde yerleşim yerindeki tüketici hakem heyetine, sınırın üzerinde tüketici mahkemesine başvurabilirsin."
+            ]
+          }
+        ]
+      },
+      "mesafeli-satis": {
+        "title": "Mesafeli satış sözleşmesi",
+        "lead": "Bu sözleşme, Zindan mağazasından verdiğin sipariş için satıcı ile senin (alıcı) aranda, siparişi onayladığın anda kurulur.",
+        "sections": [
+          {
+            "title": "Taraflar",
+            "items": [
+              "Satıcı: [işletme unvanı], [adres], [telefon], [e-posta], MERSİS/vergi no: [numara] (yayından önce eklenecek).",
+              "Alıcı: siparişi veren hesap sahibi; ad, teslimat adresi ve iletişim bilgileri siparişte kayıtlıdır."
+            ]
+          },
+          {
+            "title": "Konu",
+            "items": [
+              "Sözleşmenin konusu, sipariş özetinde nitelikleri ve fiyatı gösterilen ürünlerin satışı ve teslimidir.",
+              "Ön bilgilendirme formu bu sözleşmenin ayrılmaz parçasıdır."
+            ]
+          },
+          {
+            "title": "Satıcının yükümlülükleri",
+            "items": [
+              "Ürünü sipariş özetinde belirtilen niteliklerde, sağlam ve eksiksiz olarak teslim etmek.",
+              "Ürünü en geç 30 gün içinde teslim etmek; edemeyecekse alıcıya bildirmek ve ödediğini 14 gün içinde iade etmek.",
+              "Faturayı düzenleyip alıcıya iletmek."
+            ]
+          },
+          {
+            "title": "Alıcının yükümlülükleri",
+            "items": [
+              "Teslimat ve iletişim bilgilerini doğru vermek.",
+              "Teslimde paketi kontrol etmek; hasarlı paketi kargo görevlisine tutanakla bildirmek."
+            ]
+          },
+          {
+            "title": "Cayma hakkı ve iade",
+            "items": [
+              "Alıcı, ürünü teslim aldığı günden başlayarak 14 gün içinde gerekçe göstermeden cayabilir. Ayrıntılar Cayma ve iade koşulları metnindedir.",
+              "Cayma halinde ödenen tutar, iade edilen ürünün satıcıya ulaşmasından sonra en geç 14 gün içinde, ödemenin yapıldığı karta iade edilir.",
+              "Ayıplı ürün için alıcının 6502 sayılı Kanundan doğan seçimlik hakları saklıdır."
+            ]
+          },
+          {
+            "title": "Uyuşmazlık",
+            "items": [
+              "Uyuşmazlıklarda tüketici hakem heyetleri ve tüketici mahkemeleri yetkilidir.",
+              "Sözleşme, siparişin onaylandığı tarihte yürürlüğe girer ve elektronik ortamda saklanır; alıcı siparişine hesabından ulaşabilir."
+            ]
+          }
+        ]
+      },
+      "iade-ve-cayma": {
+        "title": "Cayma ve iade koşulları",
+        "lead": "Siparişinden vazgeçmek, iade etmek ya da sorunlu bir ürünü bildirmek için yapman gerekenler.",
+        "sections": [
+          {
+            "title": "Kargoya çıkmadan önce",
+            "items": [
+              "Sipariş henüz kargoya verilmediyse, sipariş sayfandan iptal talebi aç. Onaylanınca ödediğin tutarın tamamı kartına iade edilir."
+            ]
+          },
+          {
+            "title": "Teslimden sonra 14 gün",
+            "items": [
+              "Ürünü teslim aldığın günden başlayarak 14 gün içinde gerekçe göstermeden cayabilirsin.",
+              "Sipariş sayfandan iade talebi aç. İade adresi ve kargo bilgisi e-postayla iletilir.",
+              "Ürünü kullanılmamış, mümkünse orijinal ambalajıyla ve faturasıyla birlikte gönder.",
+              "Cayma hakkını kullandığında iade kargo ücreti [satıcı/alıcı tarafından] karşılanır (yayından önce netleşecek)."
+            ]
+          },
+          {
+            "title": "Hasarlı, eksik ya da yanlış ürün",
+            "items": [
+              "Hasarlı ya da yanlış ürünü iade talebinde nedenini seçerek ve kısaca açıklayarak bildir.",
+              "Ayıplı ürün için 14 günlük süreyle sınırlı olmaksızın kanundan doğan haklarını kullanabilirsin: ücretsiz onarım, değişim, indirim ya da iade."
+            ]
+          },
+          {
+            "title": "Para iadesi",
+            "items": [
+              "İade, ödemeyi yaptığın karta iyzico üzerinden yapılır.",
+              "Tutarın hesabına yansıması bankana göre birkaç iş günü sürebilir."
             ]
           }
         ]
@@ -1899,7 +2046,11 @@
       "failedLead": "Kartından para çekilmedi. Ürünler sepetinde duruyor, yeniden deneyebilirsin.",
       "toShop": "Mağazaya dön",
       "notFound": "Sipariş bulunamadı."
-    }
+    },
+    "terms": "{pre} ve {contract} metinlerini okudum, onaylıyorum.",
+    "termsPre": "Ön bilgilendirme formu",
+    "termsContract": "Mesafeli satış sözleşmesi",
+    "termsReturns": "Cayma ve iade koşulları"
   },
   "orders": {
     "tab": "Siparişler",
@@ -1920,7 +2071,7 @@
     "tracking": "{carrier}, takip numarası {tracking}",
     "noShipment": "Kargoya verilince takip numarası burada görünür.",
     "pendingNote": "Ödeme tamamlanmadı. 40 dakika içinde ödenmezse sipariş iptal edilir.",
-    "cancelledNote": "Sipariş iptal edildi. Ödeme alındıysa tutar kartına iade edilir.",
+    "cancelledNote": "Sipariş iptal edildi.",
     "status": {
       "PENDING": "Ödeme bekleniyor",
       "PAID": "Ödendi",
@@ -1967,9 +2118,6 @@
       "prepare": "Hazırlanıyor olarak işaretle",
       "deliver": "Teslim edildi olarak işaretle",
       "cancel": "Siparişi iptal et",
-      "cancelTitle": "Sipariş iptal edilsin mi?",
-      "cancelText": "Stok ve kupon hakkı geri döner, alıcıya e-posta gider. Ödeme alınmışsa iadeyi iyzico panelinden yapman gerekir.",
-      "cancelled": "Sipariş iptal edildi",
       "updated": "Durum güncellendi",
       "ship": "Kargoya ver",
       "shipped": "Kargoya verildi, alıcıya e-posta gitti",
@@ -1979,7 +2127,65 @@
       "validation": {
         "carrier": "Kargo firmasını seç.",
         "trackingNo": "Takip numarası 4-60 karakter; harf, rakam ve tire."
-      }
+      },
+      "cancelTitle": "Sipariş iptal edilsin mi?",
+      "cancelText": "Ödeme alınmamış sipariş iptal edilir, ayrılan stok ve kupon hakkı geri döner.",
+      "cancelled": "Sipariş iptal edildi",
+      "refund": "İptal et ve parayı iade et",
+      "refundShipped": "Parayı iade et",
+      "refundTitle": "Ödeme iade edilsin mi?",
+      "refundText": "Ödenen tutarın tamamı iyzico üzerinden alıcının kartına geri gönderilir ve sipariş \"İade edildi\" olur. Kargoya çıkmamış siparişin stoğu ve kupon hakkı geri döner. Bu işlem geri alınamaz.",
+      "refundShippedText": "Ürün sana geri ulaştıysa onayla. Ödenen tutarın tamamı iyzico üzerinden alıcının kartına geri gönderilir. Stok kendiliğinden artmaz; ürün satılabilir durumdaysa ürün sayfasından ekle. Bu işlem geri alınamaz.",
+      "refunded": "Ödeme iade edildi, alıcıya e-posta gitti",
+      "refundedAmount": "İade edilen: {amount}",
+      "returns": "Bekleyen iade talepleri",
+      "noReturns": "Bekleyen iade talebi yok.",
+      "returnRequest": "İade talebi",
+      "returnReason": "Neden: {reason}",
+      "returnDetails": "Açıklama: {details}",
+      "approve": "Onayla ve parayı iade et",
+      "reject": "Reddet",
+      "rejectNote": "Ret gerekçesi (alıcıya gider)",
+      "rejected": "Talep reddedildi, alıcıya e-posta gitti",
+      "invoice": "Fatura",
+      "invoiceNumber": "Fatura numarası",
+      "invoiceFile": "Fatura PDF'i",
+      "invoiceHint": "En fazla 2 MB, PDF. Yeniden yüklersen eskisinin yerine geçer.",
+      "invoiceUpload": "Faturayı yükle",
+      "invoiceUploaded": "Fatura yüklendi",
+      "invoiceCurrent": "Yüklü fatura: {number}",
+      "invoiceDownload": "İndir"
+    },
+    "refundedNote": "Ödediğin tutar kartına iade edildi. Bankana göre hesabına yansıması birkaç iş günü sürebilir.",
+    "invoice": "Fatura",
+    "invoiceReady": "Fatura no {number}: PDF indir",
+    "invoicePending": "Fatura kesilince buradan indirebilirsin."
+  },
+  "returns": {
+    "title": "İade veya iptal talebi",
+    "lead": "Teslimden sonraki 14 gün içinde gerekçe göstermeden cayabilirsin. Kargoya çıkmamış sipariş için talep, iptal talebidir.",
+    "reason": "Neden",
+    "reasons": {
+      "CHANGED_MIND": "Vazgeçtim",
+      "DAMAGED": "Ürün hasarlı geldi",
+      "WRONG_ITEM": "Yanlış ürün geldi",
+      "NOT_DELIVERED": "Sipariş elime ulaşmadı",
+      "OTHER": "Başka bir neden"
+    },
+    "details": "Açıklama (isteğe bağlı)",
+    "detailsHint": "Hasarlı ya da yanlış ürün için kısaca ne olduğunu yaz.",
+    "submit": "Talebi gönder",
+    "sent": "Talebin alındı. Sonucu e-postayla bildireceğiz.",
+    "statusOpen": "İade talebin inceleniyor ({date}).",
+    "statusRejected": "İade talebin reddedildi: {note}",
+    "statusRefunded": "İade talebin onaylandı, ödeme iade edildi.",
+    "returnHow": "Kargoya çıkmış ürünü iade adresimize gönderdikten sonra ödeme iade edilir; kargo ve adres bilgisi talebine yanıt olarak e-postayla iletilir.",
+    "windowClosed": "Teslimden bu yana 14 gün geçtiği için yeni talep açılamıyor. Hasarlı ya da ayıplı ürün için iletişim adresimize yaz.",
+    "validation": {
+      "reason": "Bir neden seç.",
+      "details": "Açıklama en fazla 1000 karakter olabilir.",
+      "note": "Ret gerekçesi 10-500 karakter olmalı.",
+      "invoiceNumber": "Fatura numarası 3-40 karakter; harf, rakam ve tire."
     }
   }
 }

@@ -20,12 +20,22 @@ type Session = {
   callbackUrl: string;
   status: "INIT" | "SUCCESS" | "FAILURE";
   paymentId: string;
+  /** Sepet satırları: işlem numarası, ödenen ve iade edilen (kuruş). */
+  items: {
+    itemId: string;
+    transactionId: string;
+    paid: number;
+    refunded: number;
+  }[];
 };
 
 export class FakeIyzico {
   readonly sessions = new Map<string, Session>();
   /** Bir sonraki başlatma isteği başarısız olsun. */
   failNextInitialize = false;
+  /** Bu kadar iade isteğinden sonrakiler başarısız olsun (yarıda kalan iade). */
+  refundsBeforeFailure = Number.POSITIVE_INFINITY;
+  readonly refunds: { transactionId: string; kurus: number }[] = [];
 
   constructor(readonly baseUrl: string) {}
 
@@ -68,7 +78,7 @@ export class FakeIyzico {
         this.failNextInitialize = false;
         return json(200, { status: "failure", errorCode: "5000" });
       }
-      const items = data.basketItems as { price: string }[];
+      const items = data.basketItems as { id: string; price: string }[];
       const sum = items.reduce(
         (total, item) => total + priceToKurus(item.price)!,
         0,
@@ -89,6 +99,12 @@ export class FakeIyzico {
         callbackUrl: data.callbackUrl,
         status: "INIT",
         paymentId: String(Math.floor(Math.random() * 1e8)),
+        items: items.map((item) => ({
+          itemId: item.id,
+          transactionId: String(Math.floor(Math.random() * 1e9)),
+          paid: priceToKurus(item.price)!,
+          refunded: 0,
+        })),
       });
       return json(200, {
         status: "success",
@@ -123,6 +139,11 @@ export class FakeIyzico {
         currency: "TRY",
         basketId: session.basketId,
         fraudStatus: 1,
+        itemTransactions: session.items.map((item) => ({
+          itemId: item.itemId,
+          paymentTransactionId: item.transactionId,
+          paidPrice: (item.paid / 100).toFixed(2),
+        })),
         signature: responseSignature(FAKE_KEYS.secretKey, [
           paymentStatus,
           paymentId ?? "",
@@ -133,6 +154,33 @@ export class FakeIyzico {
           signaturePrice(price),
           data.token,
         ]),
+      });
+    }
+
+    if (path === "/payment/refund") {
+      const item = [...this.sessions.values()]
+        .filter((candidate) => candidate.status === "SUCCESS")
+        .flatMap((candidate) => candidate.items)
+        .find(
+          (candidate) => candidate.transactionId === data.paymentTransactionId,
+        );
+      const kurus = priceToKurus(data.price) ?? 0;
+      if (
+        !item ||
+        kurus <= 0 ||
+        item.refunded + kurus > item.paid ||
+        this.refunds.length >= this.refundsBeforeFailure
+      ) {
+        return json(200, { status: "failure", errorCode: "5093" });
+      }
+      item.refunded += kurus;
+      this.refunds.push({ transactionId: item.transactionId, kurus });
+      return json(200, {
+        status: "success",
+        conversationId: data.conversationId,
+        paymentTransactionId: item.transactionId,
+        price: kurus / 100,
+        currency: "TRY",
       });
     }
 

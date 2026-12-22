@@ -22,7 +22,7 @@ export const PAYMENT_CALLBACK_PATH = "/api/odeme/iyzico/donus";
  */
 const UNKNOWN_IDENTITY = "11111111111";
 
-function config(): IyzicoConfig | null {
+export function config(): IyzicoConfig | null {
   return env.IYZICO_API_KEY && env.IYZICO_SECRET_KEY
     ? {
         baseUrl: env.IYZICO_BASE_URL,

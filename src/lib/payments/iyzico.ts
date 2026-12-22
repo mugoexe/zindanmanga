@@ -151,9 +151,26 @@ const retrieveSchema = z.union([
     basketId: z.string().optional(),
     fraudStatus: z.number().optional(),
     signature: z.string().optional(),
+    itemTransactions: z
+      .array(
+        z.object({
+          itemId: z.string(),
+          paymentTransactionId: z.union([z.string(), z.number()]),
+          paidPrice: amount,
+        }),
+      )
+      .optional(),
   }),
   failureSchema,
 ]);
+
+/** Sepet satırının ödemedeki karşılığı; iade satır satır yapılır. */
+export type PaymentItem = {
+  itemId: string;
+  transactionId: string;
+  paidKurus: number;
+  refundedKurus: number;
+};
 
 export type CheckoutRequest = {
   conversationId: string;
@@ -266,6 +283,7 @@ export type PaymentResult =
       basketId: string;
       conversationId: string;
       inReview: boolean;
+      items: PaymentItem[];
     }
   | { kind: "failed"; reason: string }
   /** Sonuç doğrulanamadı (ağ, imza): sipariş olduğu gibi kalır. */
@@ -320,6 +338,21 @@ export async function retrieveCheckout(
   if (paidKurus === null || currency !== "TRY") {
     return { kind: "unknown", reason: "BAD_AMOUNT" };
   }
+  const items: PaymentItem[] = [];
+  for (const item of result.itemTransactions ?? []) {
+    const itemPaid = priceToKurus(item.paidPrice);
+    if (itemPaid === null) return { kind: "unknown", reason: "BAD_AMOUNT" };
+    items.push({
+      itemId: item.itemId,
+      transactionId: String(item.paymentTransactionId),
+      paidKurus: itemPaid,
+      refundedKurus: 0,
+    });
+  }
+  // Satırların toplamı ödenen tutarı tutmalı; tutmazsa iade hesaplanamaz.
+  if (items.reduce((sum, item) => sum + item.paidKurus, 0) !== paidKurus) {
+    return { kind: "unknown", reason: "BAD_ITEMS" };
+  }
   return {
     kind: "paid",
     paymentId: String(paymentId),
@@ -327,5 +360,65 @@ export async function retrieveCheckout(
     basketId,
     conversationId: result.conversationId ?? "",
     inReview: result.fraudStatus === 0,
+    items,
   };
+}
+
+const refundSchema = z.union([
+  z.object({
+    status: z.literal("success"),
+    conversationId: z.string().optional(),
+    paymentTransactionId: z.union([z.string(), z.number()]).optional(),
+    price: amount.optional(),
+    currency: z.string().optional(),
+  }),
+  failureSchema,
+]);
+
+export type RefundResult =
+  { kind: "refunded" } | { kind: "failed"; reason: string };
+
+/**
+ * Bir sepet satırını (kısmen ya da tamamen) iade eder: POST /payment/refund.
+ * Yanıtın işlem numarası, tutarı ve para birimi istekle aynı olmalı.
+ */
+export async function refundItem(
+  config: IyzicoConfig,
+  input: {
+    conversationId: string;
+    transactionId: string;
+    kurus: number;
+    ip: string;
+  },
+): Promise<RefundResult> {
+  let result: z.output<typeof refundSchema>;
+  try {
+    result = await post(
+      config,
+      "/payment/refund",
+      {
+        locale: "tr",
+        conversationId: input.conversationId,
+        paymentTransactionId: input.transactionId,
+        price: toPrice(input.kurus),
+        currency: "TRY",
+        ip: input.ip,
+      },
+      refundSchema,
+    );
+  } catch (error) {
+    return { kind: "failed", reason: String(error) };
+  }
+  if (result.status === "failure") {
+    return { kind: "failed", reason: result.errorCode ?? "UNKNOWN" };
+  }
+  const price = result.price === undefined ? null : priceToKurus(result.price);
+  if (
+    String(result.paymentTransactionId ?? "") !== input.transactionId ||
+    price !== input.kurus ||
+    (result.currency ?? "TRY") !== "TRY"
+  ) {
+    return { kind: "failed", reason: "MISMATCH" };
+  }
+  return { kind: "refunded" };
 }

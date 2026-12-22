@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { SettingsSection } from "@/components/account/settings-section";
-import { OrderActions } from "@/components/admin/order-forms";
+import {
+  InvoiceForm,
+  OrderActions,
+  ReturnDecision,
+} from "@/components/admin/order-forms";
 import {
   carrierName,
   OrderAddressBlock,
@@ -17,6 +21,9 @@ import { orderAddress } from "@/lib/orders";
 import tr from "@/messages/tr.json";
 import { requireStaff } from "@/server/guards";
 import { getAdminOrder } from "@/server/order-admin";
+import { canRefund } from "@/server/refunds";
+import { formatKurus } from "@/lib/money";
+import { OrderStatus } from "@/generated/prisma/enums";
 
 const t = tr.orders.admin;
 
@@ -69,8 +76,78 @@ export default async function AdminOrderPage({
         </div>
       </SettingsSection>
       <SettingsSection title={t.actions}>
-        <OrderActions orderId={order.id} status={order.status} />
+        <OrderActions
+          orderId={order.id}
+          status={order.status}
+          refundable={canRefund(order)}
+        />
+        {order.refundedKurus > 0 ? (
+          <p className="mt-4 text-sm text-muted-foreground">
+            {t.refundedAmount.replace(
+              "{amount}",
+              formatKurus(order.refundedKurus),
+            )}
+          </p>
+        ) : null}
       </SettingsSection>
+      {order.returns.length > 0 ? (
+        <SettingsSection title={t.returnRequest}>
+          <ul className="grid gap-6">
+            {order.returns.map((request) => (
+              <li key={request.id} className="grid gap-2 text-sm">
+                <p className="flex flex-wrap gap-x-3">
+                  <span className="font-medium">
+                    {t.returnReason.replace(
+                      "{reason}",
+                      tr.returns.reasons[request.reason],
+                    )}
+                  </span>
+                  <time
+                    dateTime={request.createdAt.toISOString()}
+                    className="text-muted-foreground"
+                  >
+                    {formatDateTime(request.createdAt)}
+                  </time>
+                </p>
+                {request.details ? (
+                  <p className="whitespace-pre-line">
+                    {t.returnDetails.replace("{details}", request.details)}
+                  </p>
+                ) : null}
+                {request.status === "REQUESTED" ? (
+                  <ReturnDecision
+                    requestId={request.id}
+                    shipped={
+                      order.status === "SHIPPED" || order.status === "DELIVERED"
+                    }
+                  />
+                ) : (
+                  <p className="text-muted-foreground">
+                    {request.status === "REJECTED"
+                      ? tr.returns.statusRejected.replace(
+                          "{note}",
+                          request.decisionNote ?? "",
+                        )
+                      : tr.returns.statusRefunded}
+                    {request.decidedBy?.username
+                      ? ` (@${request.decidedBy.username})`
+                      : ""}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </SettingsSection>
+      ) : null}
+      {INVOICEABLE.includes(order.status) ? (
+        <SettingsSection title={t.invoice}>
+          <InvoiceForm
+            orderId={order.id}
+            orderNumber={order.number}
+            current={order.invoiceNumber}
+          />
+        </SettingsSection>
+      ) : null}
       {order.shipments.length > 0 ? (
         <SettingsSection title={tr.orders.shipping}>
           <ul className="grid gap-2">
@@ -127,3 +204,11 @@ export default async function AdminOrderPage({
     </>
   );
 }
+
+const INVOICEABLE: readonly OrderStatus[] = [
+  OrderStatus.PAID,
+  OrderStatus.PREPARING,
+  OrderStatus.SHIPPED,
+  OrderStatus.DELIVERED,
+  OrderStatus.REFUNDED,
+];

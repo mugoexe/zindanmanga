@@ -32,9 +32,9 @@
 - [x] Admin: sipariş listesi, durum değiştirme, kargo bilgisi girme
 
 ## Blok F: İade, fatura, hukuk
-- [ ] İade/iptal talebi akışı
-- [ ] Fatura/e-arşiv akışı (başta manuel olabilir, entegratör kararı)
-- [ ] Mesafeli satış sözleşmesi ve ön bilgilendirme formu taslağı (**hukukçu onaylar**)
+- [x] İade/iptal talebi akışı
+- [x] Fatura/e-arşiv akışı (başta manuel olabilir, entegratör kararı)
+- [x] Mesafeli satış sözleşmesi ve ön bilgilendirme formu taslağı (**hukukçu onaylar**)
 - [ ] İşletme ve vergi kaydı, ETBİS gibi yükümlülükleri mali müşavirle doğrula
 
 ## Blok G: Testler

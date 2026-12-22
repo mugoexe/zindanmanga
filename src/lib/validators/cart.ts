@@ -47,4 +47,6 @@ export const checkoutSchema = z.object({
   addressId: z.uuid(),
   coupon: couponCodeSchema.optional(),
   expectedTotalKurus: z.number().int().positive(),
+  // Ön bilgilendirme ve mesafeli satış sözleşmesinin onayı (işlemde denetlenir).
+  acceptTerms: z.boolean(),
 });
