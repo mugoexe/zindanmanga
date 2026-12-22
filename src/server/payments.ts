@@ -20,7 +20,7 @@ export const PAYMENT_CALLBACK_PATH = "/api/odeme/iyzico/donus";
  * Kimlik numarası toplanmıyor; iyzico alanı zorunlu tutar. Fatura (Blok F)
  * için gerçek numara istenecekse buradan değişir.
  */
-const UNKNOWN_IDENTITY = "11111111111";
+export const UNKNOWN_IDENTITY = "11111111111";
 
 export function config(): IyzicoConfig | null {
   return env.IYZICO_API_KEY && env.IYZICO_SECRET_KEY
@@ -34,7 +34,7 @@ export function config(): IyzicoConfig | null {
 
 export const paymentsEnabled = () => config() !== null;
 
-function splitName(fullName: string): { name: string; surname: string } {
+export function splitName(fullName: string): { name: string; surname: string } {
   const parts = fullName.trim().split(/\s+/);
   if (parts.length < 2)
     return { name: parts[0] ?? "-", surname: parts[0] ?? "-" };

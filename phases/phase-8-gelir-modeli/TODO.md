@@ -5,9 +5,9 @@
 **Önemli:** Yazarlara ödeme yapmak (pazaryeri modeli) hukuki ve finansal olarak karmaşıktır (alt üye işyeri, vergi, fatura). Başlangıçta manuel ve küçük ölçekli tut, otomasyonu hukuki yapı kurulunca yap. Dijital içerikte (jeton) cayma hakkı istisnası için açık onay ekranı gerekir, hukukçuya teyit ettir.
 
 ## Blok A: Cüzdan ve jeton
-- [ ] Prisma: `Wallet`, `WalletTx` (çift yazımı önleyen, değiştirilemez hareket kaydı)
-- [ ] Jeton satın alma (Faz 7 ödeme altyapısıyla)
-- [ ] Bakiye ve hareket geçmişi sayfası
+- [x] Prisma: `Wallet`, `WalletTx` (çift yazımı önleyen, değiştirilemez hareket kaydı)
+- [x] Jeton satın alma (Faz 7 ödeme altyapısıyla)
+- [x] Bakiye ve hareket geçmişi sayfası
 
 ## Blok B: Kilitli ve erken erişim bölümler
 - [ ] Yazar bölüm fiyatı/kilit ayarı, zamanlı ücretsiz açılış

@@ -86,7 +86,11 @@ export class FakeIyzico {
         this.failNextInitialize = false;
         return json(200, { status: "failure", errorCode: "5000" });
       }
-      const items = data.basketItems as { id: string; price: string }[];
+      const items = data.basketItems as {
+        id: string;
+        price: string;
+        itemType: string;
+      }[];
       const sum = items.reduce(
         (total, item) => total + priceToKurus(item.price)!,
         0,
@@ -95,6 +99,10 @@ export class FakeIyzico {
         sum !== priceToKurus(data.price) ||
         items.some((item) => priceToKurus(item.price)! <= 0) ||
         !data.buyer?.identityNumber ||
+        !data.billingAddress?.address ||
+        // Fiziksel ürün varsa kargo adresi zorunlu.
+        (items.some((item) => item.itemType === "PHYSICAL") &&
+          !data.shippingAddress?.address) ||
         !/^\+905\d{9}$|^\+90[2-4]\d{9}$/.test(data.buyer?.gsmNumber ?? "")
       ) {
         return json(200, { status: "failure", errorCode: "5020" });

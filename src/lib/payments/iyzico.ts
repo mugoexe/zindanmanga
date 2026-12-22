@@ -194,7 +194,14 @@ export type CheckoutRequest = {
     address: string;
     zipCode?: string;
   };
-  items: { id: string; name: string; category: string; priceKurus: number }[];
+  items: {
+    id: string;
+    name: string;
+    category: string;
+    priceKurus: number;
+    /** Jeton gibi dijital ürün: kargo adresi gönderilmez. */
+    virtual?: boolean;
+  }[];
 };
 
 export type InitializeResult =
@@ -238,13 +245,16 @@ export async function initializeCheckout(
         country: "Turkey",
         ip: request.buyer.ip,
       },
-      shippingAddress: address,
+      // Yalnızca fiziksel ürün varsa kargo adresi gerekir.
+      ...(request.items.some((item) => !item.virtual)
+        ? { shippingAddress: address }
+        : {}),
       billingAddress: address,
       basketItems: request.items.map((item) => ({
         id: item.id,
         name: item.name,
         category1: item.category,
-        itemType: "PHYSICAL",
+        itemType: item.virtual ? "VIRTUAL" : "PHYSICAL",
         price: toPrice(item.priceKurus),
       })),
     },

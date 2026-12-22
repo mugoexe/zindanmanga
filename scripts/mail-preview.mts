@@ -20,6 +20,12 @@ const samples: Record<string, [string, string]> = {
     tr.mail.copyright.subject.replace("{id}", "1a2b3c4d"),
     tr.mail.copyright.removed,
   ],
+  jeton: [
+    tr.mail.tokens.subject.replace("{tokens}", "350"),
+    tr.mail.tokens.body
+      .replace(/\{tokens\}/g, "350")
+      .replace("{price}", "₺94,90"),
+  ],
   ...Object.fromEntries(
     (
       ["received", "shipped", "refunded", "returnRejected", "invoice"] as const

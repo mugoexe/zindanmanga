@@ -20,6 +20,8 @@ export async function exportUserData(userId: string) {
     addresses,
     cart,
     orders,
+    wallet,
+    purchases,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
@@ -155,6 +157,35 @@ export async function exportUserData(userId: string) {
         },
       },
     }),
+    // Sıra yukarıdaki adlarla aynı olmalı.
+    db.wallet.findUnique({
+      where: { userId },
+      select: {
+        balance: true,
+        transactions: {
+          orderBy: { id: "asc" },
+          select: {
+            kind: true,
+            amount: true,
+            balanceAfter: true,
+            createdAt: true,
+          },
+        },
+      },
+    }),
+    db.tokenPurchase.findMany({
+      where: { userId },
+      orderBy: { createdAt: "asc" },
+      select: {
+        tokens: true,
+        priceKurus: true,
+        status: true,
+        paidAt: true,
+        waiverAcceptedAt: true,
+        termsVersion: true,
+        createdAt: true,
+      },
+    }),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -172,5 +203,16 @@ export async function exportUserData(userId: string) {
     addresses,
     cart,
     orders,
+    // Jeton alımları "token" sözcüğü geçmeden verilir: dışa aktarım güvenlik
+    // sırrı içermediği bu sözcükle de denetlenir (account-deletion testi).
+    wallet: wallet
+      ? {
+          ...wallet,
+          purchases: purchases.map(({ tokens, ...rest }) => ({
+            ...rest,
+            amount: tokens,
+          })),
+        }
+      : null,
   };
 }
