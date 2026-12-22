@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { quoteCartAction } from "@/app/(public)/sepet/actions";
 import { startCheckoutAction } from "@/app/(public)/odeme/actions";
 import { FormError } from "@/components/forms/form-field";
@@ -29,6 +30,8 @@ export function CheckoutView({
     addresses.find((address) => address.isDefault)?.id ?? addresses[0]?.id,
   );
   const [error, setError] = useState<string | null>(null);
+  const [accepted, setAccepted] = useState(false);
+  const termsBox = useRef<HTMLInputElement>(null);
   const [loading, startLoading] = useTransition();
   const [paying, startPaying] = useTransition();
 
@@ -47,12 +50,18 @@ export function CheckoutView({
 
   function pay() {
     if (!quote || !addressId) return;
+    if (!accepted) {
+      setError(tr.auth.errors.termsRequired);
+      termsBox.current?.focus();
+      return;
+    }
     setError(null);
     startPaying(async () => {
       const result = await startCheckoutAction({
         addressId,
         coupon,
         expectedTotalKurus: quote.amounts.totalKurus,
+        acceptTerms: true,
       }).catch(() => ({ error: { status: 500 }, url: undefined }));
       if (result.error || !result.url) {
         setError(formErrorMessage(result.error ?? { status: 500 }));
@@ -176,6 +185,9 @@ export function CheckoutView({
             {formatKurus(amounts.totalKurus)}
           </dd>
         </dl>
+        {enabled ? (
+          <Terms box={termsBox} checked={accepted} onChange={setAccepted} />
+        ) : null}
         <FormError message={error} />
         {enabled ? (
           <>
@@ -191,6 +203,60 @@ export function CheckoutView({
           {t.backToCart}
         </ButtonLink>
       </section>
+    </div>
+  );
+}
+
+const legalLink =
+  "rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
+function Terms({
+  box,
+  checked,
+  onChange,
+}: {
+  box: React.RefObject<HTMLInputElement | null>;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const [before, middle, after] = t.terms.split(/\{pre\}|\{contract\}/);
+  return (
+    <div className="grid gap-2 text-sm">
+      <label className="flex items-start gap-3">
+        <input
+          ref={box}
+          type="checkbox"
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+          className="mt-0.5 size-4 shrink-0 accent-primary"
+        />
+        <span>
+          {before}
+          <Link
+            href="/yasal/on-bilgilendirme"
+            target="_blank"
+            className={legalLink}
+          >
+            {t.termsPre}
+          </Link>
+          {middle}
+          <Link
+            href="/yasal/mesafeli-satis"
+            target="_blank"
+            className={legalLink}
+          >
+            {t.termsContract}
+          </Link>
+          {after}
+        </span>
+      </label>
+      <Link
+        href="/yasal/iade-ve-cayma"
+        target="_blank"
+        className={`justify-self-start text-muted-foreground ${legalLink}`}
+      >
+        {t.termsReturns}
+      </Link>
     </div>
   );
 }

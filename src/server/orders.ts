@@ -3,8 +3,9 @@ import { OrderStatus } from "@/generated/prisma/enums";
 import { couponProblem } from "@/lib/coupon";
 import { db } from "@/lib/db";
 import { log } from "@/lib/log";
-import type { PaymentResult } from "@/lib/payments/iyzico";
+import type { PaymentItem, PaymentResult } from "@/lib/payments/iyzico";
 import { orderAmounts } from "@/lib/money";
+import { TERMS_VERSION } from "@/lib/orders";
 import { shippingKurus } from "@/lib/shipping";
 import { mailOrder } from "@/server/order-mail";
 import { failure, type ActionResult } from "@/server/result";
@@ -59,7 +60,12 @@ export type PlacedOrder = {
  */
 export async function placeOrder(
   userId: string,
-  input: { addressId: string; coupon?: string; expectedTotalKurus: number },
+  input: {
+    addressId: string;
+    coupon?: string;
+    expectedTotalKurus: number;
+    acceptTerms?: boolean;
+  },
   now = new Date(),
 ): Promise<ActionResult & { order?: PlacedOrder }> {
   const [user, address, cartItems] = await Promise.all([
@@ -199,6 +205,8 @@ export async function placeOrder(
             addressSnapshot: address,
             contactEmail: user.email,
             paymentProvider: "iyzico",
+            termsAcceptedAt: input.acceptTerms ? now : null,
+            termsVersion: input.acceptTerms ? TERMS_VERSION : null,
             expiresAt: new Date(now.getTime() + PENDING_MINUTES * 60_000),
             items: {
               create: items.map(({ variant, quantity }) => ({
@@ -355,6 +363,7 @@ export async function applyPayment(
           status: OrderStatus.PAID,
           paidAt: new Date(),
           paymentRef: outcome.paymentId,
+          paymentItems: outcome.items,
           expiresAt: null,
         },
       });
@@ -376,7 +385,7 @@ export async function applyPayment(
     return;
   }
   if (order.status === OrderStatus.CANCELLED) {
-    await revive(order, outcome.paymentId);
+    await revive(order, outcome.paymentId, outcome.items);
   }
 }
 
@@ -405,6 +414,7 @@ async function revive(
     items: { variantId: string | null; quantity: number }[];
   },
   paymentId: string,
+  paymentItems: PaymentItem[],
 ): Promise<void> {
   const already = await db.order.count({ where: { paymentRef: paymentId } });
   if (already > 0) return;
@@ -425,6 +435,7 @@ async function revive(
           status: OrderStatus.PAID,
           paidAt: new Date(),
           paymentRef: paymentId,
+          paymentItems,
           cancelledAt: null,
         },
       });
@@ -451,7 +462,7 @@ async function revive(
   await db.$transaction([
     db.order.update({
       where: { id: order.id },
-      data: { paymentRef: paymentId },
+      data: { paymentRef: paymentId, paymentItems },
     }),
     db.orderEvent.create({
       data: {
@@ -508,6 +519,13 @@ export function getOwnOrder(userId: string, number: number) {
       couponCode: true,
       addressSnapshot: true,
       createdAt: true,
+      refundedKurus: true,
+      invoiceNumber: true,
+      returns: {
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { status: true, createdAt: true, decisionNote: true },
+      },
       items: {
         select: {
           id: true,

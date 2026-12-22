@@ -22,6 +22,7 @@ export async function startCheckoutAction(
   });
   if (!limit.allowed) return failure(429);
 
+  if (!values.data.acceptTerms) return failure(400, "TERMS_REQUIRED");
   const placed = await placeOrder(user.id, values.data);
   if (!placed.order) return placed;
   const payment = await startPayment(placed.order, {

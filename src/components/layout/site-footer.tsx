@@ -9,6 +9,7 @@ const links = [
   { href: "/yasal/gizlilik", label: tr.layout.privacy },
   { href: "/yasal/aydinlatma", label: tr.layout.notice },
   { href: "/yasal/cerezler", label: tr.layout.cookies },
+  { href: "/yasal/iade-ve-cayma", label: tr.layout.returns },
 ] as const;
 
 export function SiteFooter() {

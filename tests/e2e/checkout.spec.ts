@@ -3,7 +3,10 @@ import type { Server } from "node:http";
 import { expect, test } from "@playwright/test";
 import { IYZICO_PORT } from "../../playwright.config";
 import { FakeIyzico } from "../fake-iyzico";
-import { createUser, db, fillSignIn } from "./helpers";
+import { createUser, db, fillSignIn, openAsStaff } from "./helpers";
+
+const TERMS_REQUIRED =
+  "Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onayla.";
 
 // Faz 7 Blok D: sepetten ödemeye, sahte iyzico'nun barındırılan sayfasıyla.
 
@@ -90,6 +93,11 @@ test("ödeme: sipariş, iyzico sayfası, dönüş ve ödenmiş sipariş", async 
       .getByRole("region", { name: "Sipariş", exact: true })
       .getByText("₺549,70"),
   ).toBeVisible();
+  // Sözleşme onaylanmadan sipariş verilmez.
+  await page.getByRole("button", { name: "Siparişi ver ve öde" }).click();
+  await expect(page.getByText(TERMS_REQUIRED)).toBeVisible();
+  expect(await stockOf(variantId)).toBe(5);
+  await page.getByRole("checkbox", { name: /Ön bilgilendirme formu/ }).check();
   await page.getByRole("button", { name: "Siparişi ver ve öde" }).click();
 
   await expect(page).toHaveURL(/localhost:3127\/odeme-sayfasi\//);
@@ -120,6 +128,7 @@ test("ödemeden vazgeçince sipariş iptal, stok geri, sepet yerinde", async ({
   await page.goto("/odeme");
   await fillSignIn(page, user.email);
   await expect(page).toHaveURL("/odeme");
+  await page.getByRole("checkbox", { name: /Ön bilgilendirme formu/ }).check();
   await page.getByRole("button", { name: "Siparişi ver ve öde" }).click();
   await expect(page).toHaveURL(/odeme-sayfasi/);
   expect(await stockOf(variantId)).toBe(0);
@@ -146,7 +155,60 @@ test("tutar değiştiyse sipariş verilmez", async ({ page }) => {
     where: { id: variantId },
     data: { priceKurus: 26990 },
   });
+  await page.getByRole("checkbox", { name: /Ön bilgilendirme formu/ }).check();
   await page.getByRole("button", { name: "Siparişi ver ve öde" }).click();
   await expect(page.getByText("Tutar değişti.")).toBeVisible();
   expect(await db.order.count({ where: { userId: user.id } })).toBe(0);
+});
+
+test("okur iade talebi açar, yönetim onaylar; para sahte iyzico'dan geri döner", async ({
+  page,
+  browser,
+}) => {
+  const { user, variantId } = await readyReader(5);
+  await page.goto("/odeme");
+  await fillSignIn(page, user.email);
+  await page.getByRole("checkbox", { name: /Ön bilgilendirme formu/ }).check();
+  await page.getByRole("button", { name: "Siparişi ver ve öde" }).click();
+  await page.getByRole("button", { name: "Öde" }).click();
+  await expect(page).toHaveURL(/\/odeme\/sonuc\?siparis=/);
+  const order = await db.order.findFirstOrThrow({ where: { userId: user.id } });
+  expect(order.termsVersion).not.toBeNull();
+
+  await page.goto(`/hesap/siparisler/${order.number}`);
+  const main = page.getByRole("main");
+  await main.getByLabel("Neden").selectOption("CHANGED_MIND");
+  await main.getByRole("button", { name: "Talebi gönder" }).click();
+  await expect(main.getByText(/İade talebin inceleniyor/)).toBeVisible();
+
+  const staff = await createUser({ role: "SHOP_MANAGER" });
+  const admin = await openAsStaff(
+    browser,
+    staff.email,
+    `/admin/siparisler/${order.number}`,
+  );
+  await admin.main
+    .getByRole("button", { name: "Onayla ve parayı iade et" })
+    .click();
+  await admin.page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Onayla ve parayı iade et" })
+    .click();
+  await expect(
+    admin.page.getByText("Ödeme iade edildi, alıcıya e-posta gitti"),
+  ).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await db.order.findUniqueOrThrow({ where: { id: order.id } })).status,
+    )
+    .toBe("REFUNDED");
+  // Kargoya çıkmamıştı: stok geri döner.
+  expect(await stockOf(variantId)).toBe(5);
+
+  await page.reload();
+  await expect(
+    main.getByText("İade talebin onaylandı, ödeme iade edildi."),
+  ).toBeVisible();
+  await admin.page.context().close();
 });

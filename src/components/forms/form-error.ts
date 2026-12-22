@@ -61,6 +61,14 @@ const messages: Record<string, string> = {
   PAYMENT_UNAVAILABLE: t.paymentUnavailable,
   STATUS_CHANGED: t.statusChanged,
   TRACKING_TAKEN: t.trackingTaken,
+  REFUND_FAILED: t.refundFailed,
+  REFUND_MANUAL: t.refundManual,
+  REFUND_IN_PROGRESS: t.refundInProgress,
+  RETURN_OPEN: t.returnOpen,
+  RETURN_WINDOW: t.returnWindow,
+  INVOICE_FILE: t.invoiceFile,
+  INVOICE_NUMBER_TAKEN: t.invoiceNumberTaken,
+  TERMS_REQUIRED: t.termsRequired,
 };
 
 /** Sunucudan gelen İngilizce metin gösterilmez, yalnızca kodu çevrilir. */

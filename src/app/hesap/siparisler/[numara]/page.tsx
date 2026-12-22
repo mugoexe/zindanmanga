@@ -10,12 +10,14 @@ import {
   OrderLines,
   OrderStatusBadge,
 } from "@/components/shop/order-parts";
-import { OrderStatus } from "@/generated/prisma/enums";
+import { ReturnForm } from "@/components/shop/return-form";
+import { OrderStatus, ReturnStatus } from "@/generated/prisma/enums";
 import { formatDate, formatDateTime } from "@/lib/format-date";
 import { orderAddress } from "@/lib/orders";
 import tr from "@/messages/tr.json";
 import { requireUser } from "@/server/guards";
 import { getOwnOrder } from "@/server/orders";
+import { returnProblem } from "@/server/returns";
 
 const t = tr.orders;
 
@@ -37,6 +39,8 @@ export default async function OrderPage({
   const order = await getOwnOrder(user.id, number.data);
   if (!order) notFound();
   const address = orderAddress(order.addressSnapshot);
+  const open = order.returns[0]?.status === ReturnStatus.REQUESTED;
+  const problem = open ? "OPEN" : await returnProblem(order);
 
   return (
     <>
@@ -60,6 +64,9 @@ export default async function OrderPage({
           {order.status === OrderStatus.CANCELLED ? (
             <p className="text-sm text-muted-foreground">{t.cancelledNote}</p>
           ) : null}
+          {order.status === OrderStatus.REFUNDED ? (
+            <p className="text-sm text-muted-foreground">{t.refundedNote}</p>
+          ) : null}
         </div>
       </SettingsSection>
       <SettingsSection title={t.shipping}>
@@ -77,6 +84,25 @@ export default async function OrderPage({
           </ul>
         )}
       </SettingsSection>
+      {PAID_ONCE.includes(order.status) ? (
+        <SettingsSection title={t.invoice}>
+          {order.invoiceNumber ? (
+            <a
+              href={`/api/fatura/${order.number}`}
+              className="rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {t.invoiceReady.replace("{number}", order.invoiceNumber)}
+            </a>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t.invoicePending}</p>
+          )}
+        </SettingsSection>
+      ) : null}
+      <ReturnSection
+        number={order.number}
+        latest={order.returns[0] ?? null}
+        problem={problem}
+      />
       <SettingsSection title={t.items}>
         <div className="grid gap-4">
           <OrderLines items={order.items} />
@@ -104,5 +130,56 @@ export default async function OrderPage({
         </ol>
       </SettingsSection>
     </>
+  );
+}
+
+const PAID_ONCE: readonly OrderStatus[] = [
+  OrderStatus.PAID,
+  OrderStatus.PREPARING,
+  OrderStatus.SHIPPED,
+  OrderStatus.DELIVERED,
+  OrderStatus.REFUNDED,
+];
+
+function ReturnSection({
+  number,
+  latest,
+  problem,
+}: {
+  number: number;
+  latest: {
+    status: ReturnStatus;
+    createdAt: Date;
+    decisionNote: string | null;
+  } | null;
+  problem: "OPEN" | "STATUS" | "WINDOW" | null;
+}) {
+  const r = tr.returns;
+  // Talep açılamıyor ve geçmiş talep de yoksa bölüm hiç görünmez.
+  if (!latest && problem === "STATUS") return null;
+  let status: string | null = null;
+  if (latest?.status === ReturnStatus.REQUESTED) {
+    status = r.statusOpen.replace("{date}", formatDate(latest.createdAt));
+  } else if (latest?.status === ReturnStatus.REJECTED) {
+    status = r.statusRejected.replace("{note}", latest.decisionNote ?? "");
+  } else if (latest?.status === ReturnStatus.REFUNDED) {
+    status = r.statusRefunded;
+  }
+  return (
+    <SettingsSection
+      title={r.title}
+      lead={problem === null ? r.lead : undefined}
+    >
+      <div className="grid gap-4">
+        {status ? <p role="status">{status}</p> : null}
+        {latest?.status === ReturnStatus.REQUESTED ? (
+          <p className="text-sm text-muted-foreground">{r.returnHow}</p>
+        ) : null}
+        {problem === "WINDOW" ? (
+          <p className="text-sm text-muted-foreground">{r.windowClosed}</p>
+        ) : null}
+        {problem === null ? <ReturnForm orderNumber={number} /> : null}
+      </div>
+    </SettingsSection>
   );
 }

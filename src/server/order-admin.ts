@@ -51,6 +51,10 @@ export function getAdminOrder(number: number) {
         include: { actor: { select: { name: true, username: true } } },
       },
       user: { select: { name: true, username: true } },
+      returns: {
+        orderBy: { createdAt: "desc" },
+        include: { decidedBy: { select: { name: true, username: true } } },
+      },
     },
   });
 }
@@ -77,7 +81,8 @@ export async function setOrderStatus(
   if (!MANUAL_NEXT[from]?.includes(to)) return CONFLICT;
   const changed = await db.$transaction(async (tx) => {
     const { count } = await tx.order.updateMany({
-      where: { id: orderId, status: from },
+      // İade sürerken durum değişmez.
+      where: { id: orderId, status: from, refundLockedAt: null },
       data: { status: to },
     });
     if (count !== 1) return false;
@@ -113,7 +118,11 @@ export async function shipOrder(
   try {
     const changed = await db.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
-        where: { id: orderId, status: OrderStatus.PREPARING },
+        where: {
+          id: orderId,
+          status: OrderStatus.PREPARING,
+          refundLockedAt: null,
+        },
         data: { status: OrderStatus.SHIPPED },
       });
       if (count !== 1) return false;
@@ -147,8 +156,8 @@ export async function shipOrder(
 }
 
 /**
- * İptal: stok ve kupon geri döner. Ödenmiş siparişte para iadesi şimdilik
- * iyzico panelinden elle yapılır (otomatik iade Blok F); geçmişe not düşülür.
+ * Ödenmemiş siparişin iptali: ayrılan stok ve kupon geri döner. Ödenmiş
+ * sipariş iptal edilmez, iade edilir (server/refunds.ts).
  */
 export async function cancelOrder(
   actorId: string,
@@ -156,55 +165,10 @@ export async function cancelOrder(
 ): Promise<ActionResult> {
   const from = await currentStatus(orderId);
   if (!from) return failure(404, "NOT_FOUND");
-  if (!MANUAL_NEXT[from]?.includes(OrderStatus.CANCELLED)) return CONFLICT;
-
-  if (from === OrderStatus.PENDING) {
-    if (!(await releaseOrder(orderId, "Yönetim iptal etti", actorId))) {
-      return CONFLICT;
-    }
-    await recordAudit(actorId, "order.cancel", "ORDER", orderId, { from });
-    return success;
+  if (from !== OrderStatus.PENDING) return CONFLICT;
+  if (!(await releaseOrder(orderId, "Yönetim iptal etti", actorId))) {
+    return CONFLICT;
   }
-
-  const changed = await db.$transaction(async (tx) => {
-    const { count } = await tx.order.updateMany({
-      where: { id: orderId, status: from },
-      data: { status: OrderStatus.CANCELLED, cancelledAt: new Date() },
-    });
-    if (count !== 1) return false;
-    const order = await tx.order.findUniqueOrThrow({
-      where: { id: orderId },
-      select: {
-        couponId: true,
-        items: { select: { variantId: true, quantity: true } },
-      },
-    });
-    for (const { variantId, quantity } of order.items) {
-      if (!variantId) continue;
-      await tx.productVariant.updateMany({
-        where: { id: variantId },
-        data: { stock: { increment: quantity } },
-      });
-    }
-    if (order.couponId) {
-      await tx.coupon.updateMany({
-        where: { id: order.couponId, usedCount: { gt: 0 } },
-        data: { usedCount: { decrement: 1 } },
-      });
-    }
-    await tx.orderEvent.create({
-      data: {
-        orderId,
-        from,
-        to: OrderStatus.CANCELLED,
-        actorId,
-        note: "Yönetim iptal etti; ödeme iadesi iyzico panelinden yapılmalı",
-      },
-    });
-    await recordAudit(actorId, "order.cancel", "ORDER", orderId, { from }, tx);
-    return true;
-  });
-  if (!changed) return CONFLICT;
-  await mailOrder(orderId, "cancelled");
+  await recordAudit(actorId, "order.cancel", "ORDER", orderId, { from });
   return success;
 }

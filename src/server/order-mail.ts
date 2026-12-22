@@ -8,7 +8,8 @@ import tr from "@/messages/tr.json";
 
 const t = tr.mail.order;
 
-export type OrderMail = "received" | "shipped" | "cancelled";
+export type OrderMail =
+  "received" | "shipped" | "refunded" | "returnRejected" | "invoice";
 
 /**
  * Sipariş e-postası. Gönderilemezse sipariş bozulmaz, yalnızca günlüğe yazılır.
@@ -17,6 +18,7 @@ export type OrderMail = "received" | "shipped" | "cancelled";
 export async function mailOrder(
   orderId: string,
   kind: OrderMail,
+  note = "",
 ): Promise<void> {
   const order = await db.order.findUnique({
     where: { id: orderId },
@@ -52,6 +54,7 @@ export async function mailOrder(
         : shipment.carrier
       : "",
     tracking: shipment?.trackingNo ?? "",
+    note,
   };
   const fill = (text: string) =>
     text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");

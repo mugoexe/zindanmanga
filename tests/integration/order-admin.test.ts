@@ -104,6 +104,7 @@ async function order(userId = readerId, paid = true) {
       basketId: id,
       conversationId: id,
       inReview: false,
+      items: [],
     });
   }
   return { id, number };
@@ -204,22 +205,12 @@ describe("sipariş yönetimi", () => {
     expect(await statusOf(second.id)).toBe("PREPARING");
   });
 
-  it("ödenmiş sipariş iptal edilince stok döner, okura e-posta gider", async () => {
+  it("ödenmiş sipariş iptal edilmez (iade edilir, returns.test.ts)", async () => {
     const { id } = await order();
-    expect(await stock()).toBe(2);
-    expect((await cancelOrder(staffId, id)).error).toBeNull();
-    expect(await statusOf(id)).toBe("CANCELLED");
-    expect(await stock()).toBe(3);
-    expect(sent.at(-1)!.subject).toContain("iptal");
-    const last = await db.orderEvent.findFirstOrThrow({
-      where: { orderId: id, to: "CANCELLED" },
-    });
-    expect(last.note).toContain("iyzico");
-    // İkinci iptal stoğu ikinci kez artırmaz.
     expect((await cancelOrder(staffId, id)).error).toMatchObject({
       code: "STATUS_CHANGED",
     });
-    expect(await stock()).toBe(3);
+    expect(await statusOf(id)).toBe("PAID");
   });
 
   it("bekleyen sipariş iptal edilir, e-posta gitmez", async () => {

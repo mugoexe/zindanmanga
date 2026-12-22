@@ -84,6 +84,8 @@ model User {
   addresses            Address[]
   orders               Order[]
   orderEvents          OrderEvent[]          @relation("OrderEventActor")
+  returnRequests       ReturnRequest[]       @relation("ReturnRequester")
+  returnDecisions      ReturnRequest[]       @relation("ReturnDecider")
   productReviews       ProductReview[]
   wishlist             Wishlist[]
 }
@@ -1092,14 +1094,29 @@ model Order {
   expiresAt       DateTime?   @db.Timestamptz(3)
   paidAt          DateTime?   @db.Timestamptz(3)
   cancelledAt     DateTime?   @db.Timestamptz(3)
+  // iyzico'nun sepet satırı başına işlem numaraları; iade bunlarla yapılır.
+  // [{ itemId, transactionId, paidKurus, refundedKurus }]
+  paymentItems    Json?
+  refundedKurus   Int         @default(0)
+  refundedAt      DateTime?   @db.Timestamptz(3)
+  // İki yönetici aynı anda iade başlatmasın diye kısa süreli sahiplik.
+  refundLockedAt  DateTime?   @db.Timestamptz(3)
+  // Fatura şimdilik elle kesilir, PDF'i buraya yüklenir.
+  invoiceNumber   String?     @unique @db.VarChar(40)
+  invoiceKey      String?     @db.VarChar(200)
+  invoicedAt      DateTime?   @db.Timestamptz(3)
+  // Ön bilgilendirme ve mesafeli satış sözleşmesinin onayı (metnin sürümü).
+  termsAcceptedAt DateTime?   @db.Timestamptz(3)
+  termsVersion    String?     @db.VarChar(20)
   createdAt       DateTime    @default(now()) @db.Timestamptz(3)
   updatedAt       DateTime    @updatedAt @db.Timestamptz(3)
 
-  user      User         @relation(fields: [userId], references: [id], onDelete: Restrict)
-  coupon    Coupon?      @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  coupon    Coupon?         @relation(fields: [couponId], references: [id], onDelete: SetNull)
   items     OrderItem[]
   events    OrderEvent[]
   shipments Shipment[]
+  returns   ReturnRequest[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
@@ -1200,4 +1217,43 @@ model Wishlist {
 
   @@id([userId, productId])
   @@index([productId])
+}
+
+enum ReturnReason {
+  CHANGED_MIND
+  DAMAGED
+  WRONG_ITEM
+  NOT_DELIVERED
+  OTHER
+}
+
+enum ReturnStatus {
+  REQUESTED
+  REJECTED
+  REFUNDED
+}
+
+// Okurun iade ya da iptal talebi. Sipariş başına aynı anda bir açık talep.
+model ReturnRequest {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  orderId      String       @db.Uuid
+  userId       String       @db.Uuid
+  reason       ReturnReason
+  details      String?      @db.VarChar(1000)
+  status       ReturnStatus @default(REQUESTED)
+  decidedById  String?      @db.Uuid
+  decidedAt    DateTime?    @db.Timestamptz(3)
+  decisionNote String?      @db.VarChar(500)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user      User  @relation("ReturnRequester", fields: [userId], references: [id], onDelete: Restrict)
+  decidedBy User? @relation("ReturnDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@unique([orderId], where: { status: "REQUESTED" }, map: "ReturnRequest_one_open")
+  @@index([orderId])
+  @@index([status, createdAt])
+  @@index([userId])
+  @@index([decidedById])
 }
