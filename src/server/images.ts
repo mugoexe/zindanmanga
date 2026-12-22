@@ -5,7 +5,7 @@ import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { deleteObject, getObject, putObject } from "@/lib/storage";
 import { failure, type ActionResult } from "@/server/result";
 
-type Folder = "avatars" | "covers";
+type Folder = "avatars" | "covers" | "products";
 
 const FILE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.webp$/;
 

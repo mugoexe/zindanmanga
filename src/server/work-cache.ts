@@ -29,12 +29,21 @@ export async function expireWorks(where: Prisma.WorkWhereInput): Promise<void> {
     revalidateTag(authorWorksTag(authorId), NOW);
   }
   expireShelves();
+  // Gizlenen ya da silinen eserin ürünleri de mağazadan hemen kalksın.
+  expireShop();
 }
 
 /** Yazarın adı, görseli veya hesabı değişince bütün eser sayfaları. */
 export function expireAuthor(userId: string): void {
   revalidateTag(authorTag(userId), NOW);
   expireShelves();
+}
+
+/** Mağaza kataloğu, ürün sayfaları ve eser sayfasındaki ürünler. */
+export const SHOP_TAG = "shop";
+
+export function expireShop(): void {
+  revalidateTag(SHOP_TAG, NOW);
 }
 
 export function expireShelves(): void {

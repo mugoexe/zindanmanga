@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { OrderStatus } from "@/generated/prisma/enums";
-import { couponDiscount, formatKurus, orderAmounts } from "@/lib/money";
+import {
+  couponDiscount,
+  formatKurus,
+  kurusToInput,
+  orderAmounts,
+  parseTl,
+} from "@/lib/money";
+import {
+  categoryOf,
+  LOW_STOCK,
+  priceSummary,
+  stockState,
+  workSlugFrom,
+} from "@/lib/shop";
+import {
+  catalogPath,
+  catalogSchema,
+  newVariantSchema,
+  productSchema,
+  variantSchema,
+} from "@/lib/validators/shop";
 import {
   canTransition,
   holdsStock,
@@ -99,5 +119,104 @@ describe("sipariş durumları", () => {
     expect(holdsStock("PENDING")).toBe(true);
     expect(holdsStock("CANCELLED")).toBe(false);
     expect(holdsStock("REFUNDED")).toBe(false);
+  });
+});
+
+describe("katalog kuralları", () => {
+  it("formdaki TL tutarı kuruşa çevrilir", () => {
+    expect(parseTl("129")).toBe(12900);
+    expect(parseTl("129,9")).toBe(12990);
+    expect(parseTl(" ₺129,90 ")).toBe(12990);
+    expect(parseTl("1.299,90")).toBe(129990);
+    expect(parseTl("0,01")).toBe(1);
+    for (const bad of ["", "12.5", "1,999", "-5", "abc", "1.29,90", "12,"]) {
+      expect(parseTl(bad), bad).toBeNull();
+    }
+    expect(kurusToInput(12990)).toBe("129,90");
+    expect(kurusToInput(5)).toBe("0,05");
+    expect(parseTl(kurusToInput(129990))).toBe(129990);
+  });
+
+  it("stok durumu", () => {
+    expect(stockState(0)).toEqual({ kind: "out" });
+    expect(stockState(3)).toEqual({ kind: "low", count: 3 });
+    expect(stockState(LOW_STOCK + 1)).toEqual({ kind: "in" });
+  });
+
+  it("listede en düşük fiyat; tümü tükendiyse tükendi", () => {
+    expect(priceSummary([])).toBeNull();
+    expect(
+      priceSummary([
+        { priceKurus: 16990, stock: 0 },
+        { priceKurus: 9990, stock: 4 },
+      ]),
+    ).toEqual({ minKurus: 9990, isRange: true, isSoldOut: false });
+    expect(priceSummary([{ priceKurus: 4990, stock: 0 }])).toEqual({
+      minKurus: 4990,
+      isRange: false,
+      isSoldOut: true,
+    });
+  });
+
+  it("eser adresinden adres parçası çıkar", () => {
+    expect(
+      workSlugFrom("https://zindan.example/eser/kara-kule?sira=yeni"),
+    ).toBe("kara-kule");
+    expect(workSlugFrom("/eser/kara-kule")).toBe("kara-kule");
+    expect(workSlugFrom(" Kara-Kule ")).toBe("kara-kule");
+    expect(workSlugFrom("")).toBe("");
+  });
+
+  it("kategori adresi Türkçe, bozuk olan yok sayılır", () => {
+    expect(categoryOf("cikartma")).toBe("STICKER");
+    expect(
+      catalogSchema.parse({ kategori: "STICKER" }).kategori,
+    ).toBeUndefined();
+    expect(catalogSchema.parse({ kategori: "poster" }).kategori).toBe("poster");
+    expect(catalogPath({ kategori: "giyim" })).toBe("/magaza?kategori=giyim");
+    expect(catalogPath({})).toBe("/magaza");
+  });
+
+  it("seçenek formu: sunucu, istemcinin çıktısını yeniden doğrulayabilir", () => {
+    const parsed = newVariantSchema.parse({
+      sku: "th-ps-a3",
+      name: "A3",
+      price: "99,90",
+      stock: "25",
+      weightGrams: "120",
+    });
+    expect(parsed).toEqual({
+      sku: "TH-PS-A3",
+      name: "A3",
+      price: 9990,
+      stock: 25,
+      weightGrams: 120,
+    });
+    expect(newVariantSchema.parse(parsed)).toEqual(parsed);
+    for (const price of ["0", "0,00", "100.000,01", "on lira"]) {
+      expect(variantSchema.safeParse({ ...parsed, price }).success, price).toBe(
+        false,
+      );
+    }
+    expect(newVariantSchema.safeParse({ ...parsed, sku: "A B" }).success).toBe(
+      false,
+    );
+    expect(variantSchema.safeParse({ ...parsed, stock: "-1" }).success).toBe(
+      false,
+    );
+  });
+
+  it("ürün formu: açıklama boş olamaz, eser alanı adres de kabul eder", () => {
+    const base = { name: "Poster", description: "A3", category: "POSTER" };
+    expect(productSchema.parse({ ...base, work: "/eser/kara-kule" }).work).toBe(
+      "kara-kule",
+    );
+    expect(productSchema.parse({ ...base, work: "" }).work).toBe("");
+    expect(
+      productSchema.safeParse({ ...base, description: "  ", work: "" }).success,
+    ).toBe(false);
+    expect(
+      productSchema.safeParse({ ...base, work: "kara kule!" }).success,
+    ).toBe(false);
   });
 });

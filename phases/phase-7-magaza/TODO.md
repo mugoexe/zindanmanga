@@ -10,9 +10,9 @@
 - [x] Sipariş durumları: Beklemede, Ödendi, Hazırlanıyor, Kargolandı, Teslim edildi, İptal, İade
 
 ## Blok B: Katalog
-- [ ] Kategori listesi, ürün sayfası (galeri, varyant, stok, fiyat)
-- [ ] Eser sayfasında “bu eserin ürünleri”, ürün sayfasında eser bağlantısı
-- [ ] Admin: ürün ekle/düzenle, görsel yükleme, stok girişi
+- [x] Kategori listesi, ürün sayfası (galeri, varyant, stok, fiyat)
+- [x] Eser sayfasında “bu eserin ürünleri”, ürün sayfasında eser bağlantısı
+- [x] Admin: ürün ekle/düzenle, görsel yükleme, stok girişi
 
 ## Blok C: Sepet ve adres
 - [ ] Sepet (misafir için tarayıcı, girişli kullanıcı için DB), stok kontrolü

@@ -57,3 +57,21 @@ export function orderAmounts(
     totalKurus: subtotalKurus + shippingKurus - discountKurus,
   };
 }
+
+/**
+ * Formdaki TL tutarını kuruşa çevirir: "129", "129,9", "129,90", "1.299,90".
+ * Tanınmayan biçimde null döner; kayan nokta hesabı yapılmaz.
+ */
+export function parseTl(text: string): number | null {
+  const value = text.trim().replace(/^₺\s*/, "");
+  const match = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(value);
+  if (!match) return null;
+  const lira = Number(match[1]!.replaceAll(".", ""));
+  const kurus = Number((match[2] ?? "").padEnd(2, "0"));
+  const total = lira * 100 + kurus;
+  return Number.isSafeInteger(total) ? total : null;
+}
+
+/** Formda gösterilecek tutar: 12990 → "129,90". */
+export const kurusToInput = (kurus: number) =>
+  `${Math.floor(kurus / 100)},${String(kurus % 100).padStart(2, "0")}`;
