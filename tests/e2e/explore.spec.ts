@@ -88,6 +88,13 @@ test("arama ve filtreler adreste durur, paylaşılan adres aynı listeyi açar",
   await expect(main.getByText("2 eser", { exact: true })).toBeVisible();
   // Biçim sekmesi öteki filtreleri korur, görsel eserin kartı biçimini yazar.
   const types = main.getByRole("navigation", { name: "Biçim" });
+  await expect(types.getByRole("link")).toHaveText([
+    "Hepsi",
+    "Novel",
+    "Webtoon",
+    "Manhua",
+    "Manga",
+  ]);
   await types.getByRole("link", { name: "Webtoon" }).click();
   await expect(page).toHaveURL(`/kesfet?etiket=${word}&bicim=WEBTOON`);
   await expect(main.getByText("1 eser", { exact: true })).toBeVisible();

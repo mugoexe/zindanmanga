@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 import { createBucket, createUser, db, storedPage } from "./helpers";
 
 test.beforeAll(createBucket);
@@ -10,7 +10,7 @@ test.afterAll(async () => {
 
 const PAGES = 5;
 
-async function createManga() {
+async function createManga(type: "MANGA" | "WEBTOON" = "MANGA", count = PAGES) {
   const author = await createUser({});
   const now = new Date();
   const slug = `kara-kule-${randomUUID()}`;
@@ -19,7 +19,7 @@ async function createManga() {
       authorId: author.id,
       title: "Kara Kule",
       slug,
-      type: "MANGA",
+      type,
       synopsis: "",
       genreSlug: "fantastik",
       ageRating: "GENERAL",
@@ -39,8 +39,8 @@ async function createManga() {
   });
   const [first, second] = work.chapters;
   const colors = ["#aa3355", "#3355aa", "#33aa55", "#aaaa33", "#5533aa"];
-  for (const [index, color] of colors.slice(0, PAGES).entries()) {
-    await storedPage(first!.id, index, color);
+  for (let index = 0; index < count; index++) {
+    await storedPage(first!.id, index, colors[index % colors.length]!);
   }
   await storedPage(second!.id, 0, "#333333");
   return { first: `/oku/${slug}/${first!.id}` };
@@ -58,7 +58,7 @@ async function choose(page: Page, group: string, option: string) {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("group", { name: group })).toBeHidden();
   // Seçim düğmesinde oklar seçimi değiştirir; okur önce sayfaya döner.
-  await page.getByRole("heading", { level: 1 }).click();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
 }
 
 test("manga sayfa sayfa okunur: yön, çift sayfa, dokunma, yakınlaştırma, kalınan yer", async ({
@@ -156,4 +156,113 @@ test("manga sayfa sayfa okunur: yön, çift sayfa, dokunma, yakınlaştırma, ka
   await expect(counter(page)).toHaveText(`Sayfa 2-3 / ${PAGES}`);
   await expect(page.getByRole("img", { name: "Sayfa 2" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Sayfa 3" })).toBeVisible();
+});
+
+test("okuma biçimi: dikeye geçince yer korunur, tercih webtoonda da geçerli", async ({
+  page,
+}) => {
+  const manga = await createManga();
+  await page.setViewportSize({ width: 412, height: 860 });
+  await page.goto(manga.first);
+  await expect(counter(page)).toHaveText(`Sayfa 1 / ${PAGES}`);
+  // Sayaç sunucudan gelir; ilk tuş, okuyucu tarayıcıda canlanınca tutar.
+  await expect(async () => {
+    await page.keyboard.press("ArrowLeft");
+    await expect(counter(page)).toHaveText(`Sayfa 2 / ${PAGES}`, {
+      timeout: 500,
+    });
+  }).toPass();
+  await page.keyboard.press("ArrowLeft");
+  await expect(counter(page)).toHaveText(`Sayfa 3 / ${PAGES}`);
+
+  // Dikey: bütün sayfalar alt alta, okur üçüncü sayfanın hizasında.
+  await choose(page, "Okuma biçimi", "Dikey");
+  await expect(counter(page)).toHaveCount(0);
+  await expect(page.getByRole("img", { name: /^Sayfa \d+$/ })).toHaveCount(
+    PAGES,
+  );
+  await expect(page.getByRole("img", { name: "Sayfa 3" })).toBeInViewport();
+  await expect
+    .poll(() =>
+      page
+        .getByRole("progressbar", { name: "Okuma ilerlemesi" })
+        .getAttribute("aria-valuenow"),
+    )
+    .toBe("50");
+
+  // Geri dönünce aynı sayfa.
+  await choose(page, "Okuma biçimi", "Sayfa sayfa");
+  await expect(counter(page)).toHaveText(`Sayfa 3 / ${PAGES}`);
+
+  // Tercih bütün görsel bölümlerde geçerli: webtoon da sayfa sayfa açılır.
+  const webtoon = await createManga("WEBTOON");
+  await page.goto(webtoon.first);
+  await expect(counter(page)).toHaveText(`Sayfa 1 / ${PAGES}`);
+  await choose(page, "Okuma biçimi", "Esere göre");
+  await expect(counter(page)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("img", { name: /^Sayfa \d+$/ })).toHaveCount(
+    PAGES,
+  );
+  await expect(counter(page)).toHaveCount(0);
+});
+
+test("sayfa çevirme yavaş telefonda akıcı: önden inen sayfa beklemeden çizilir", async ({
+  browser,
+}) => {
+  const FLIPS = 10;
+  const manga = await createManga("MANGA", FLIPS + 2);
+  const context = await browser.newContext({ ...devices["Pixel 7"] });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 150,
+    downloadThroughput: (1.6 * 1024 * 1024) / 8,
+    uploadThroughput: (750 * 1024) / 8,
+  });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.goto(manga.first);
+  await expect(counter(page)).toHaveText(`Sayfa 1 / ${FLIPS + 2}`);
+
+  const times: number[] = [];
+  for (let flip = 0; flip < FLIPS; flip++) {
+    // Okur sayfaya bakarken sonrakiler iner; gerçek okuma hızından yavaş değil.
+    await page.waitForTimeout(800);
+    times.push(
+      await page.evaluate(async (number) => {
+        const started = performance.now();
+        document.body.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+        );
+        const frame = () => new Promise(requestAnimationFrame);
+        for (;;) {
+          await frame();
+          const image = document.querySelector<HTMLImageElement>(
+            `img[alt="Sayfa ${number}"]`,
+          );
+          if (image?.complete && image.naturalWidth > 0) {
+            await image.decode();
+            await frame();
+            return performance.now() - started;
+          }
+        }
+      }, flip + 2),
+    );
+  }
+  await expect(counter(page)).toHaveText(`Sayfa ${FLIPS + 1} / ${FLIPS + 2}`);
+  const sorted = [...times].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)]!;
+  console.info(
+    "çevirme ölçümü:",
+    JSON.stringify({
+      medianMs: Math.round(median),
+      maxMs: Math.round(sorted.at(-1)!),
+    }),
+  );
+  // 100 ms altı anlık sayılır; yavaş işlemcide 4 kat pay.
+  expect(median).toBeLessThan(400);
+  expect(sorted.at(-1)!).toBeLessThan(1000);
+  await context.close();
 });

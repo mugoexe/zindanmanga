@@ -182,6 +182,10 @@ export function PagedPages({
 
   // Kalınan sayfa yalnızca tarayıcıda bilinir (misafirde yerel kayıt).
   const resume = useEffectEvent(() => {
+    // Dikey okumadan geçilince sayfa aşağıda kalmış olabilir.
+    if ((stage.current?.getBoundingClientRect().top ?? 0) < 0) {
+      stage.current?.scrollIntoView({ block: "start" });
+    }
     const saved = progress.getInitial();
     const start = positionToPage(saved, pages.length);
     progress.show(Math.round(pageToPosition(start, pages.length) / 10));
@@ -305,7 +309,7 @@ export function PagedPages({
         onPointerCancel={() => (pointer.current = null)}
         onDoubleClick={toggleZoom}
         className={cn(
-          "relative h-[calc(100dvh-9rem)] min-h-80 overflow-hidden select-none",
+          "relative h-[calc(100dvh-9rem)] min-h-80 scroll-mt-16 overflow-hidden select-none",
           zoom.on ? "cursor-grab touch-none" : "touch-pan-y",
         )}
       >

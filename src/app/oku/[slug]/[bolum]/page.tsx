@@ -9,8 +9,7 @@ import { CommentSection } from "@/components/comments/comment-section";
 import { ReportControl } from "@/components/moderation/report-control";
 import { ChapterNav } from "@/components/reader/chapter-nav";
 import { Reader } from "@/components/reader/reader";
-import { PagedPages } from "@/components/reader/paged-pages";
-import { VisualPages } from "@/components/reader/visual-pages";
+import { VisualChapter } from "@/components/reader/visual-chapter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChapterContent } from "@/components/work/chapter-content";
 import { lockedUntil } from "@/lib/chapter-lock";
@@ -108,8 +107,6 @@ export default async function ReaderPage(props: Props) {
   const [user, cookieStore] = await Promise.all([getCurrentUser(), cookies()]);
   const { next } = chapter;
   const visual = work.type !== "NOVEL";
-  // Manga sayfa sayfa okunur; webtoon ve manhua dikey şerittir.
-  const paged = work.type === "MANGA";
   const initialSettings = cookieStore.get(READER_COOKIE)?.value ?? "";
 
   return (
@@ -123,7 +120,7 @@ export default async function ReaderPage(props: Props) {
       initialPosition={user ? await getPosition(user.id, chapter.id) : 0}
       initialSettings={initialSettings}
       visual={visual}
-      paged={paged}
+      workType={work.type}
       heading={
         <header className="mb-10">
           {chapter.title && (
@@ -182,18 +179,12 @@ export default async function ReaderPage(props: Props) {
       {!visual ? (
         <ChapterContent document={chapter.content} />
       ) : chapter.pages.length > 0 ? (
-        paged ? (
-          <PagedPages
-            pages={signPages(chapter.pages)}
-            initialSettings={initialSettings}
-          />
-        ) : (
-          <VisualPages
-            // Adresler istek anında, kısa ömürlü imzayla verilir.
-            pages={signPages(chapter.pages)}
-            initialSettings={initialSettings}
-          />
-        )
+        <VisualChapter
+          // Adresler istek anında, kısa ömürlü imzayla verilir.
+          pages={signPages(chapter.pages)}
+          initialSettings={initialSettings}
+          workType={work.type}
+        />
       ) : (
         <p className="px-5 text-muted-foreground sm:px-6">{t.noPages}</p>
       )}

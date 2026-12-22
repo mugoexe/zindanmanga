@@ -3,6 +3,7 @@ import { chapterLockSchema } from "@/lib/validators/chapter";
 import { describe, expect, it } from "vitest";
 import { ageOn } from "@/lib/age";
 import {
+  isPaged,
   parseReaderSettings,
   READER_COOKIE,
   readerCookie,
@@ -46,6 +47,7 @@ describe("okuma görünümü", () => {
       saver: "on",
       direction: "ltr",
       spread: "double",
+      mode: "scroll",
     } as const;
     const value = readerCookie(settings).match(/=([^;]*);/)?.[1];
     expect(readerCookie(settings)).toContain(`${READER_COOKIE}=`);
@@ -54,6 +56,17 @@ describe("okuma görünümü", () => {
 
   it("veri tasarrufu alanı olmayan eski çerez kapalı sayılır", () => {
     expect(parseReaderSettings("dark_18_serif_2").saver).toBe("off");
+  });
+
+  it("okuma biçimi esere göre seçilir, okurun tercihi türün önüne geçer", () => {
+    expect(isPaged("auto", "MANGA")).toBe(true);
+    expect(isPaged("auto", "WEBTOON")).toBe(false);
+    expect(isPaged("auto", "MANHUA")).toBe(false);
+    expect(isPaged("paged", "WEBTOON")).toBe(true);
+    expect(isPaged("scroll", "MANGA")).toBe(false);
+    expect(parseReaderSettings("dark_18_serif_2_on_rtl_single").mode).toBe(
+      "auto",
+    );
   });
 
   it("yön ve sayfa düzeni olmayan eski çerez sağdan sola, tek sayfa açar", () => {
@@ -74,6 +87,7 @@ describe("okuma görünümü", () => {
       saver: "off",
       direction: "rtl",
       spread: "single",
+      mode: "auto",
     });
     expect(parseReaderSettings("dark_999_<script>_2")).toEqual({
       ...defaults,

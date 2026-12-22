@@ -826,6 +826,12 @@
       "on": "Açık"
     },
     "saverHint": "Açıkken sayfalar düşük çözünürlükte ve yalnızca yaklaştıkça yüklenir.",
+    "mode": "Okuma biçimi",
+    "modes": {
+      "auto": "Esere göre",
+      "paged": "Sayfa sayfa",
+      "scroll": "Dikey"
+    },
     "paged": {
       "direction": "Okuma yönü",
       "directions": {

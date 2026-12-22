@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ReaderProgressContext } from "@/components/reader/reader-progress";
 import { ReaderSettingsMenu } from "@/components/reader/reader-settings-menu";
 import { useReaderSettings } from "@/components/reader/use-reader-settings";
+import { isPaged } from "@/lib/reader-settings";
 import { useReadingPosition } from "@/components/reader/use-reading-position";
 import {
   findGuestProgress,
@@ -42,7 +43,7 @@ export function Reader({
   children,
   footer,
   visual = false,
-  paged = false,
+  workType,
 }: {
   work: { slug: string; title: string };
   chapter: ChapterRef;
@@ -55,8 +56,8 @@ export function Reader({
   footer: React.ReactNode;
   /** Görsel bölüm: sayfalar okuma sütununu kenardan kenara doldurur. */
   visual?: boolean;
-  /** Sayfa sayfa okuma (manga): kaydırma izlenmez, yeri okuyucu bildirir. */
-  paged?: boolean;
+  /** Görsel bölümün okunuşunu (sayfa sayfa ya da dikey) belirler. */
+  workType: string;
 }) {
   const text = useRef<HTMLDivElement>(null);
   const none = useRef<HTMLDivElement>(null);
@@ -64,14 +65,20 @@ export function Reader({
   const { settings, change } = useReaderSettings(initialSettings);
   const { size, font, leading } = settings;
   const themeClass = THEME_CLASS[settings.theme];
+  // Sayfa sayfa okumada kaydırma izlenmez, yeri okuyucu bildirir.
+  const paged = visual && isPaged(settings.mode, workType);
+  // Okuma biçimi değişince yeni okuyucu en son kaydedilen yerden açılır.
+  const latest = useRef<number | null>(null);
 
   function getInitial() {
+    if (latest.current !== null) return latest.current;
     if (isSignedIn) return initialPosition;
     const saved = findGuestProgress(readGuestStore(), work.slug);
     return saved?.chapter.id === chapter.id ? saved.position : 0;
   }
 
   function save(position: number) {
+    latest.current = position;
     if (!isSignedIn) {
       saveGuestProgress(work.slug, { chapter, next, position });
       return;

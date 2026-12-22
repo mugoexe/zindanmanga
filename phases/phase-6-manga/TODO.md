@@ -16,14 +16,14 @@
 - [x] Mevcut Faz 5 worker hattından geçirme
 
 ## Blok C: Tür entegrasyonu
-- [ ] Manga/manhua/webtoon için okuyucu modunun eser tipine göre otomatik seçimi
-- [ ] Okuyucuda kullanıcı tercihi (sayfa/dikey) geçişi
-- [ ] Keşfet filtresinde dört tür
+- [x] Manga/manhua/webtoon için okuyucu modunun eser tipine göre otomatik seçimi
+- [x] Okuyucuda kullanıcı tercihi (sayfa/dikey) geçişi
+- [x] Keşfet filtresinde dört tür
 
 ## Kabul kriterleri
-- [ ] Telefon ve masaüstünde sayfa çevirme akıcı, yön tercihi hatırlanıyor
-- [ ] Zararlı ZIP (zip bomb, `../` yolu) reddediliyor
-- [ ] 100 sayfalık ZIP işlenip okunabiliyor
+- [x] Telefon ve masaüstünde sayfa çevirme akıcı, yön tercihi hatırlanıyor
+- [x] Zararlı ZIP (zip bomb, `../` yolu) reddediliyor
+- [x] 100 sayfalık ZIP işlenip okunabiliyor
 
 ## Başlangıç promptu
 ```
