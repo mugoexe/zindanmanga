@@ -45,6 +45,13 @@ const messages: Record<string, string> = {
   SAME_MODERATOR: t.sameModerator,
   ALREADY_APPEALED: t.alreadyAppealed,
   COMMENT_REPEATED: tr.comments.repeated,
+  WORK_NOT_ELIGIBLE: t.workNotEligible,
+  LICENSE_REQUIRED: t.licenseRequired,
+  NO_VARIANTS: t.noVariants,
+  UNPUBLISH_FIRST: t.unpublishFirst,
+  LAST_VARIANT: t.lastVariant,
+  TOO_MANY_IMAGES: t.tooManyImages,
+  SKU_TAKEN: t.skuTaken,
 };
 
 /** Sunucudan gelen İngilizce metin gösterilmez, yalnızca kodu çevrilir. */

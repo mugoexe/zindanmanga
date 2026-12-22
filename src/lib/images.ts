@@ -5,6 +5,8 @@ const FORMATS = new Set(["jpeg", "png", "webp"]);
 
 export const AVATAR_SIZE = { width: 256, height: 256 };
 export const COVER_SIZE = { width: 800, height: 1200 };
+/** Ürün görselleri kare kırpılır: listede ve galeride aynı oran. */
+export const PRODUCT_IMAGE_SIZE = { width: 1200, height: 1200 };
 
 /**
  * Görseli çözüp baştan üretir. Dosya adına ve bildirilen türe güvenilmez;

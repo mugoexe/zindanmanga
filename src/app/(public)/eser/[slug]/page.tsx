@@ -11,6 +11,7 @@ import { FollowControl } from "@/components/follow/follow-control";
 import { LibraryControl } from "@/components/library/library-control";
 import { RatingSection } from "@/components/rating/rating-section";
 import { RatingSummary } from "@/components/rating/rating-summary";
+import { WorkProducts } from "@/components/shop/work-products";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AgeGate } from "@/components/work/age-gate";
 import { AuthorBox } from "@/components/work/author-box";
@@ -227,6 +228,12 @@ export default async function WorkPage(props: Props) {
           bio={author.profile?.bio}
         />
       </div>
+      {/* Yazar onaylı ürün yoksa hiçbir şey çizmez; yeri de tutulmaz. */}
+      <Suspense>
+        <div className="mt-16 empty:hidden">
+          <WorkProducts workId={work.id} />
+        </div>
+      </Suspense>
       <div className="mt-16 grid max-w-3xl gap-16">
         <Suspense fallback={<Skeleton className="h-64" />}>
           <RatingSection

@@ -50,10 +50,6 @@
     },
     "welcome": "Ana sayfa"
   },
-  "soon": {
-    "back": "Ana sayfaya dön",
-    "shop": "Özgün karakterlerden 3D parçalar ve hediyelik eşyalar."
-  },
   "devComponents": {
     "title": "Bileşenler",
     "lead": "Yalnızca geliştirme ortamında açılır.",
@@ -195,7 +191,14 @@
       "tagSlugChanged": "Etiketin yalnızca yazılışı düzeltilebilir, başka bir etikete dönüştürülemez.",
       "blockedTerms": "Metinde içerik kurallarımıza uymayan bir ifade var. Düzeltip tekrar dene.",
       "newAccountLinks": "Yeni hesaplar ilk 3 gün bağlantı paylaşamaz.",
-      "passwordNotSet": "Google ile giriş yaptığın için önce bir şifre belirlemelisin."
+      "passwordNotSet": "Google ile giriş yaptığın için önce bir şifre belirlemelisin.",
+      "workNotEligible": "Eser bulunamadı ya da mağazaya bağlanamaz (yayında değil veya 18 yaş ve üstü).",
+      "licenseRequired": "Esere bağlı ürün, yazarın onayı kaydedilmeden yayımlanamaz.",
+      "noVariants": "Yayımlamak için satışta en az bir seçenek gerekir.",
+      "unpublishFirst": "Yayındaki ürünün eseri değiştirilemez, onay kaldırılamaz. Önce taslağa al.",
+      "lastVariant": "Yayındaki ürünün son seçeneği satıştan kaldırılamaz.",
+      "tooManyImages": "Bir ürüne en fazla 8 görsel eklenebilir.",
+      "skuTaken": "Bu stok kodu başka bir seçenekte kullanılıyor."
     }
   },
   "mail": {
@@ -322,7 +325,8 @@
       "users": "Kullanıcılar",
       "content": "İçerik",
       "announcements": "Duyurular",
-      "moderation": "Moderasyon"
+      "moderation": "Moderasyon",
+      "shop": "Mağaza"
     },
     "stats": {
       "users": "kullanıcı",
@@ -454,6 +458,88 @@
       "firstChapterReview": "Yeni yazarların ilk bölümü moderatör onayından geçsin",
       "save": "Kaydet",
       "saved": "Ayarlar kaydedildi"
+    },
+    "shop": {
+      "title": "Ürünler",
+      "lead": "Yalnızca özgün eser ürünleri. Esere bağlı ürün, eserin yazarının yazılı onayı kaydedilmeden yayımlanamaz.",
+      "new": "Yeni ürün",
+      "create": "Ürünü oluştur",
+      "created": "Ürün oluşturuldu",
+      "save": "Kaydet",
+      "saved": "Ürün kaydedildi",
+      "empty": "Henüz ürün yok.",
+      "more": "Daha fazla",
+      "back": "Ürünlere dön",
+      "view": "Mağazada gör",
+      "name": "Ürün adı",
+      "description": "Açıklama",
+      "descriptionHint": "Düz metin. Malzeme, ölçü ve baskı bilgisi.",
+      "category": "Kategori",
+      "work": "Eser (isteğe bağlı)",
+      "workHint": "Ürün bir esere dayanıyorsa eserin adresi ya da adres parçası. Boşsa Zindan'ın kendi tasarımı.",
+      "noWork": "Zindan tasarımı",
+      "status": {
+        "DRAFT": "Taslak",
+        "PUBLISHED": "Yayında",
+        "ARCHIVED": "Arşivde"
+      },
+      "statusLabel": "Durum",
+      "publish": "Yayımla",
+      "unpublish": "Taslağa al",
+      "archive": "Arşivle",
+      "statusSaved": "Durum güncellendi",
+      "variantCount": "{count} seçenek",
+      "stockTotal": "Toplam stok: {count}",
+      "license": {
+        "title": "Yazar onayı",
+        "lead": "Ürün {title} eserine dayanıyor. Yayımlamak için eserin yazarı {author} adlı kişinin yazılı onayını kaydet.",
+        "reference": "Onay belgesi",
+        "referenceHint": "Onayın nerede olduğu: e-posta tarihi, sözleşme numarası gibi.",
+        "record": "Onayı kaydet",
+        "recorded": "Onay kaydedildi",
+        "given": "{author} onayladı, {date}.",
+        "clear": "Onayı kaldır",
+        "cleared": "Onay kaldırıldı"
+      },
+      "variants": {
+        "title": "Seçenekler ve stok",
+        "sku": "Stok kodu",
+        "skuHint": "Büyük harf, rakam ve tire. Sonradan değişmez.",
+        "name": "Seçenek adı",
+        "price": "Fiyat (TL)",
+        "priceHint": "Örneğin 129,90",
+        "stock": "Stok",
+        "weight": "Ağırlık (gram)",
+        "add": "Seçenek ekle",
+        "added": "Seçenek eklendi",
+        "save": "Seçeneği kaydet",
+        "saved": "Seçenek kaydedildi",
+        "archive": "Satıştan kaldır",
+        "restore": "Satışa geri al",
+        "archived": "Satıştan kaldırıldı",
+        "empty": "Henüz seçenek yok. Yayımlamak için en az bir seçenek gerekir."
+      },
+      "images": {
+        "title": "Görseller",
+        "hint": "JPEG, PNG veya WebP, en fazla 5 MB. Kare kırpılır (1200 x 1200). En fazla 8 görsel.",
+        "saved": "Görsel eklendi",
+        "removed": "Görsel kaldırıldı",
+        "remove": "{n}. görseli kaldır",
+        "empty": "Henüz görsel yok."
+      },
+      "validation": {
+        "name": "Ürün adı 1-120 karakter olmalı.",
+        "description": "Açıklama 1-5000 karakter olmalı.",
+        "category": "Bir kategori seç.",
+        "work": "Geçerli bir eser adresi yaz ya da boş bırak.",
+        "variantName": "Seçenek adı 1-80 karakter olmalı.",
+        "sku": "Stok kodu büyük harf, rakam ve tireden oluşmalı (en fazla 40).",
+        "price": "Fiyatı 129,90 biçiminde yaz (en az 0,01, en fazla 100.000 TL).",
+        "stock": "Stok 0 ile 100.000 arasında tam sayı olmalı.",
+        "weight": "Ağırlık 0 ile 100.000 gram arasında tam sayı olmalı.",
+        "license": "Onay belgesini 1-500 karakterle yaz.",
+        "status": "Geçersiz durum."
+      }
     }
   },
   "notFound": {
@@ -1636,5 +1722,42 @@
     "action": "Devam et",
     "fallback": "Düğme çalışmazsa bu adresi tarayıcına yapıştır:",
     "footer": "Bu e-posta Zindan’da yapılan bir işlem nedeniyle gönderildi. Zindan bir Shvazar projesidir."
+  },
+  "shop": {
+    "title": "Mağaza",
+    "lead": "Platformdaki özgün eserlerin yazar onaylı ürünleri ve Zindan'ın kendi tasarımları.",
+    "categoryNav": "Kategori",
+    "all": "Hepsi",
+    "categories": {
+      "FIGURE": "Figür",
+      "STICKER": "Çıkartma",
+      "KEYCHAIN": "Anahtarlık",
+      "POSTER": "Poster",
+      "APPAREL": "Giyim",
+      "BOOK": "Kitap",
+      "OTHER": "Diğer"
+    },
+    "empty": "Bu kategoride şimdilik ürün yok.",
+    "emptyAll": "Mağazada şimdilik ürün yok.",
+    "more": "Daha fazla ürün",
+    "first": "Başa dön",
+    "from": "Başlangıç: {price}",
+    "stock": {
+      "in": "Stokta",
+      "low": "Son {count} ürün",
+      "out": "Tükendi"
+    },
+    "soldOut": "Tükendi",
+    "variant": "Seçenek",
+    "gallery": "Ürün görselleri",
+    "showImage": "{n}. görseli göster",
+    "original": "Zindan tasarımı",
+    "licensed": "Yazar onaylı",
+    "fromWork": "{title} eserinden",
+    "workBy": "Yazar: {author}",
+    "buySoon": "Satın alma yakında açılıyor.",
+    "workProducts": "Bu eserin ürünleri",
+    "workProductsAll": "Mağazada gör",
+    "notFoundTitle": "Ürün bulunamadı"
   }
 }
