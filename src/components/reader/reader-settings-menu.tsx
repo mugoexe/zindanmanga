@@ -11,6 +11,7 @@ import {
   DIRECTIONS,
   FONTS,
   LEADINGS,
+  MODES,
   parseReaderSettings,
   SAVERS,
   SIZES,
@@ -93,6 +94,15 @@ export function ReaderSettingsMenu({
             value={settings.theme}
             onChange={(theme) => onChange({ theme })}
           />
+          {visual && (
+            <Choice
+              legend={t.mode}
+              values={MODES}
+              labels={t.modes}
+              value={settings.mode}
+              onChange={(mode) => onChange({ mode })}
+            />
+          )}
           {paged && (
             <>
               <Choice

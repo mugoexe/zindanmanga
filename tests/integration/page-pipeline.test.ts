@@ -6,7 +6,9 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { redis } from "@/lib/redis";
 import { putObject } from "@/lib/storage";
+import { readZip } from "@/lib/zip-import";
 import { processUploadedPages } from "@/server/page-processing";
+import { makeZip } from "../zip-fixture";
 import { resetDatabase } from "./reset";
 
 /**
@@ -93,14 +95,14 @@ async function upload(
 }
 
 /** Çizim yoğunluğunda bir şerit: düz renk ölçümü yanıltır. */
-async function stripPng(seed: number) {
+async function stripPng(seed: number, width = 800, height = 2400) {
   const small = { width: 100, height: 300, channels: 3 as const };
   const noise = Buffer.alloc(small.width * small.height * 3);
   for (let i = 0; i < noise.length; i++) {
     noise[i] = (Math.sin(i * 12.9898 + seed) * 43758.5453) & 0xff;
   }
   return sharp(noise, { raw: small })
-    .resize(800, 2400, { kernel: "cubic" })
+    .resize(width, height, { kernel: "cubic" })
     .png()
     .toBuffer();
 }
@@ -133,7 +135,9 @@ describe.runIf(scannerUp)("gerçek tarayıcı ve depoyla sayfa hattı", () => {
       1,
       Buffer.concat([(await stripPng(0)).subarray(0, 4000)]),
     );
-    const strips = await Promise.all([1, 2, 3, 4].map(stripPng));
+    const strips = await Promise.all(
+      [1, 2, 3, 4].map((seed) => stripPng(seed)),
+    );
     for (let index = 0; index < 60; index++) {
       await upload(owner, index + 2, strips[index % strips.length]!);
     }
@@ -171,4 +175,66 @@ describe.runIf(scannerUp)("gerçek tarayıcı ve depoyla sayfa hattı", () => {
     // Hat süresinin kendisi; worker'ın bekleme aralıkları ayrıca eklenir.
     expect(seconds).toBeLessThan(180);
   }, 600_000);
+
+  it("100 sayfalık ZIP: bomba ve kaçak yol atlanır, sayfalar ad sırasıyla hazırlanır", async () => {
+    await resetDatabase();
+    await redis.flushdb();
+    await createBucket();
+    const owner = await createChapter();
+
+    // Genişlik sayfa numarasından türer: hazır sayfaların sırası ölçüden okunur.
+    const pages = await Promise.all(
+      Array.from({ length: 100 }, (_, index) =>
+        stripPng(index, 700 + index, 1100),
+      ),
+    );
+    const entries = pages.map((data, index) => ({
+      name: `kara-kule/bolum-1/${index + 1}.png`,
+      data,
+      store: true,
+    }));
+    // Arşiv sırası karışık: 1, 10, 100, 11... gibi düz ad sırası da değil.
+    entries.sort((a, b) => (a.name < b.name ? -1 : 1));
+    const zip = makeZip([
+      ...entries,
+      { name: "../kacak.png", data: pages[0]! },
+      { name: "kara-kule/bomba.png", data: new Uint8Array(30 * 1024 * 1024) },
+      { name: "__MACOSX/kara-kule/._1.png", data: "x" },
+    ]);
+
+    const opened = performance.now();
+    const { files, skipped } = await readZip(new Blob([zip]));
+    const openSeconds = (performance.now() - opened) / 1000;
+    expect(skipped).toEqual([
+      { name: "../kacak.png", reason: "UNSAFE_PATH" },
+      { name: "kara-kule/bomba.png", reason: "FILE_TOO_LARGE" },
+    ]);
+    expect(files).toHaveLength(100);
+    for (const [index, file] of files.entries()) {
+      await upload(owner, index + 1, Buffer.from(await file.arrayBuffer()));
+    }
+
+    const started = performance.now();
+    while ((await processUploadedPages(new Date())) > 0);
+    const seconds = (performance.now() - started) / 1000;
+    const ready = await db.chapterPage.findMany({
+      where: { chapterId: owner.chapterId, status: "READY" },
+      orderBy: { position: "asc" },
+      select: { width: true },
+    });
+    console.info(
+      "ZIP ölçümü:",
+      JSON.stringify({
+        pages: 100,
+        zipMb: Number((zip.length / 1024 / 1024).toFixed(1)),
+        openSeconds: Number(openSeconds.toFixed(2)),
+        seconds: Math.round(seconds),
+        perPage: Number((seconds / 100).toFixed(2)),
+      }),
+    );
+    expect(ready.map(({ width }) => width)).toEqual(
+      Array.from({ length: 100 }, (_, index) => 700 + index),
+    );
+    expect(seconds).toBeLessThan(300);
+  }, 900_000);
 });
