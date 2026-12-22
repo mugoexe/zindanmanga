@@ -93,9 +93,7 @@ test("misafir sepeti, kupon ve girişte hesaba taşınma", async ({ page }) => {
     .toEqual({ quantity: 3 });
   await page.reload();
   await expect(page.getByLabel("Adet")).toHaveValue("3");
-  await expect(
-    page.getByRole("button", { name: "Ödemeye geç" }),
-  ).toBeDisabled();
+  await expect(page.getByRole("link", { name: "Ödemeye geç" })).toBeVisible();
 
   await page
     .getByRole("button", {

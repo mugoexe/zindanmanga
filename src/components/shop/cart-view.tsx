@@ -49,7 +49,13 @@ function noticeText(notice: CartNotice): string {
  * Sepet. Tutarı her değişiklikte sunucu hesaplar; burada yalnızca gösterilir.
  * Misafirde satırlar tarayıcıda, girişli okurda veritabanında tutulur.
  */
-export function CartView({ signedIn }: { signedIn: boolean }) {
+export function CartView({
+  signedIn,
+  checkoutEnabled,
+}: {
+  signedIn: boolean;
+  checkoutEnabled: boolean;
+}) {
   const [quote, setQuote] = useState<CartQuote | null>(null);
   const [notices, setNotices] = useState<string[]>([]);
   const [busy, startTransition] = useTransition();
@@ -287,10 +293,20 @@ export function CartView({ signedIn }: { signedIn: boolean }) {
 
           {signedIn ? (
             <>
-              <Button size="lg" disabled>
-                {t.checkout}
-              </Button>
-              <p className="text-sm text-muted-foreground">{t.checkoutSoon}</p>
+              {checkoutEnabled ? (
+                <ButtonLink href="/odeme" size="lg">
+                  {t.checkout}
+                </ButtonLink>
+              ) : (
+                <>
+                  <Button size="lg" disabled>
+                    {t.checkout}
+                  </Button>
+                  <p className="text-sm text-muted-foreground">
+                    {t.checkoutSoon}
+                  </p>
+                </>
+              )}
             </>
           ) : (
             <>

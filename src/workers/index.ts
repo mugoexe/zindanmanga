@@ -21,6 +21,7 @@ import {
 import { refreshAllListings } from "@/server/listings";
 import { flushViews } from "@/server/views";
 import { flushAllProgress } from "@/server/progress-buffer";
+import { expirePendingOrders } from "@/server/payments";
 
 // Web sunucusundan ayrı süreç: `pnpm worker` (geliştirmede `pnpm worker:dev`).
 // Zamanlanan yayınların kaynağı veritabanıdır. Kuyruk yalnızca "şimdi bak" der,
@@ -129,6 +130,11 @@ async function purgeFilesDue(): Promise<void> {
   if (count > 0) log.info("storage.purged", { count });
 }
 
+async function expireOrdersDue(): Promise<void> {
+  const count = await expirePendingOrders(new Date());
+  if (count > 0) log.info("order.expired_batch", { count });
+}
+
 async function retentionDue(): Promise<void> {
   const counts = await applyRetention(new Date());
   log.info("retention.applied", counts);
@@ -153,6 +159,7 @@ const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
   "clean-pages": { run: cleanPagesDue, every: HOUR },
   "process-pages": { run: processPagesDue, every: QUARTER_MINUTE },
   "purge-files": { run: purgeFilesDue, every: FIVE_MINUTES },
+  "expire-orders": { run: expireOrdersDue, every: FIVE_MINUTES },
 };
 
 const queue = new Queue(QUEUE, { connection });

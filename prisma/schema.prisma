@@ -1086,6 +1086,10 @@ model Order {
   // Ödeme sağlayıcısı ve işlem numarası (Blok D). Kart bilgisi asla.
   paymentProvider String?     @db.VarChar(20)
   paymentRef      String?     @unique @db.VarChar(100)
+  // Barındırılan ödeme formunun oturumu; dönüşte sipariş bununla bulunur.
+  paymentToken    String?     @unique @db.VarChar(100)
+  // Ödenmeyen sipariş bu andan sonra iptal edilir, stok ve kupon geri döner.
+  expiresAt       DateTime?   @db.Timestamptz(3)
   paidAt          DateTime?   @db.Timestamptz(3)
   cancelledAt     DateTime?   @db.Timestamptz(3)
   createdAt       DateTime    @default(now()) @db.Timestamptz(3)
@@ -1100,6 +1104,7 @@ model Order {
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@index([couponId])
+  @@index([status, expiresAt])
 }
 
 // Siparişe girdiği anki ürün: ad, varyant ve fiyat kopyalanır.

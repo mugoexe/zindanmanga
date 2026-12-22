@@ -20,11 +20,11 @@
 - [x] Kargo ücreti hesabı (basit kural)
 
 ## Blok D: Ödeme
-- [ ] Sağlayıcı seçimi (iyzico veya PayTR), önce sandbox/test anahtarlarıyla
-- [ ] Barındırılan ödeme formu, 3D Secure
-- [ ] Tutarı sunucuda yeniden hesapla (istemciye güvenme)
-- [ ] Webhook imza doğrulama ve tekrarlı istek (idempotency) koruması
-- [ ] Stok düşümü veritabanı transaction’ı ile (yarış durumu yok)
+- [x] Sağlayıcı seçimi (iyzico veya PayTR), önce sandbox/test anahtarlarıyla
+- [x] Barındırılan ödeme formu, 3D Secure
+- [x] Tutarı sunucuda yeniden hesapla (istemciye güvenme)
+- [x] Webhook imza doğrulama ve tekrarlı istek (idempotency) koruması
+- [x] Stok düşümü veritabanı transaction’ı ile (yarış durumu yok)
 
 ## Blok E: Sipariş yönetimi
 - [ ] Siparişlerim sayfası, durum takibi, kargo takip numarası

@@ -42,3 +42,9 @@ export const setQuantitySchema = z.object({
 });
 
 export const mergeSchema = z.array(cartLineSchema).max(CART_MAX_LINES);
+
+export const checkoutSchema = z.object({
+  addressId: z.uuid(),
+  coupon: couponCodeSchema.optional(),
+  expectedTotalKurus: z.number().int().positive(),
+});

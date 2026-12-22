@@ -3,9 +3,10 @@ import { testEnv } from "./tests/test-env";
 
 const baseURL = "http://localhost:3100";
 export const SMTP_PORT = 3125;
+export const IYZICO_PORT = 3127;
 
 // Test dosyaları da aynı veritabanı ve depoya bağlanır.
-export const appEnv = testEnv(baseURL, SMTP_PORT);
+export const appEnv = testEnv(baseURL, SMTP_PORT, IYZICO_PORT);
 
 export default defineConfig({
   testDir: "./tests/e2e",

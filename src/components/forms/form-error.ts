@@ -55,6 +55,10 @@ const messages: Record<string, string> = {
   OUT_OF_STOCK: t.outOfStock,
   CART_FULL: t.cartFull,
   ADDRESS_LIMIT: t.addressLimit,
+  CART_CHANGED: t.cartChanged,
+  COUPON_INVALID: t.couponInvalid,
+  PRICE_CHANGED: t.priceChanged,
+  PAYMENT_UNAVAILABLE: t.paymentUnavailable,
 };
 
 /** Sunucudan gelen İngilizce metin gösterilmez, yalnızca kodu çevrilir. */
