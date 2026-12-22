@@ -115,7 +115,10 @@ test("mağaza yöneticisi esere bağlı ürünü yazar onayıyla yayımlar; okur
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(page.getByText("Son 3 ürün")).toBeVisible();
   const gallery = page.getByRole("region", { name: "Ürün görselleri" });
-  await expect(gallery.locator("img")).toHaveJSProperty("complete", true);
+  // Görsel ilk istekte dönüştürülür; makine yüklüyken 5 saniyeyi aşabilir.
+  await expect(gallery.locator("img")).toHaveJSProperty("complete", true, {
+    timeout: 15_000,
+  });
   await page.getByRole("link", { name: "Kara Kule eserinden" }).click();
   await expect(page).toHaveURL(`/eser/${workSlug}`);
   const products = page.getByRole("region", { name: "Bu eserin ürünleri" });

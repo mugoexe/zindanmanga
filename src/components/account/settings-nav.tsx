@@ -8,6 +8,7 @@ const items = [
   { href: "/hesap", label: tr.account.profileTab },
   { href: "/hesap/bildirimler", label: tr.notifications.tab },
   { href: "/hesap/kararlar", label: tr.decisions.tab },
+  { href: "/hesap/siparisler", label: tr.orders.tab },
   { href: "/hesap/adresler", label: tr.addresses.tab },
   { href: "/hesap/guvenlik", label: tr.account.securityTab },
   { href: "/hesap/veriler", label: tr.account.dataTab },
@@ -17,10 +18,13 @@ export function SettingsNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={tr.account.nav} className="mt-6 border-b border-border">
+    <nav
+      aria-label={tr.account.nav}
+      className="mt-6 overflow-x-auto border-b border-border"
+    >
       <ul className="flex gap-6">
         {items.map(({ href, label }) => (
-          <li key={href}>
+          <li key={href} className="shrink-0">
             <Link
               href={href}
               aria-current={pathname === href ? "page" : undefined}

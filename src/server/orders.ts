@@ -6,6 +6,7 @@ import { log } from "@/lib/log";
 import type { PaymentResult } from "@/lib/payments/iyzico";
 import { orderAmounts } from "@/lib/money";
 import { shippingKurus } from "@/lib/shipping";
+import { mailOrder } from "@/server/order-mail";
 import { failure, type ActionResult } from "@/server/result";
 import { publicProductFilter } from "@/server/shop";
 
@@ -347,7 +348,7 @@ export async function applyPayment(
     ? "Ödeme alındı, sağlayıcı incelemesinde"
     : null;
   if (order.status === OrderStatus.PENDING) {
-    await db.$transaction(async (tx) => {
+    const paid = await db.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
         where: { id: orderId, status: OrderStatus.PENDING },
         data: {
@@ -357,7 +358,7 @@ export async function applyPayment(
           expiresAt: null,
         },
       });
-      if (count !== 1) return;
+      if (count !== 1) return false;
       await tx.orderEvent.create({
         data: {
           orderId,
@@ -367,8 +368,11 @@ export async function applyPayment(
         },
       });
       await clearPurchased(tx, order.userId, order.items);
+      return true;
     });
+    if (!paid) return;
     log.info("payment.paid", { orderId });
+    await mailOrder(orderId, "received");
     return;
   }
   if (order.status === OrderStatus.CANCELLED) {
@@ -441,6 +445,7 @@ async function revive(
     });
   if (revived) {
     log.warn("payment.revived", { orderId: order.id });
+    await mailOrder(order.id, "received");
     return;
   }
   await db.$transaction([
@@ -458,4 +463,74 @@ async function revive(
     }),
   ]);
   log.error("payment.refund_needed", { orderId: order.id, paymentId });
+}
+
+export const OWN_ORDER_PAGE_SIZE = 20;
+
+/** Okurun siparişleri; ödeme sayfasında bırakılanlar (bekleyen) da görünür. */
+export async function listOwnOrders(userId: string, cursor?: string) {
+  const rows = await db.order.findMany({
+    where: { userId },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: OWN_ORDER_PAGE_SIZE + 1,
+    ...(cursor ? { cursor: { id: cursor, userId }, skip: 1 } : {}),
+    select: {
+      id: true,
+      number: true,
+      status: true,
+      totalKurus: true,
+      createdAt: true,
+      items: { select: { productName: true, quantity: true }, take: 3 },
+      _count: { select: { items: true } },
+    },
+  });
+  return {
+    orders: rows.slice(0, OWN_ORDER_PAGE_SIZE),
+    next:
+      rows.length > OWN_ORDER_PAGE_SIZE
+        ? rows[OWN_ORDER_PAGE_SIZE - 1]!.id
+        : null,
+  };
+}
+
+/** Okurun tek siparişi; başkasınınki bulunamaz. İç notlar okura gösterilmez. */
+export function getOwnOrder(userId: string, number: number) {
+  return db.order.findFirst({
+    where: { number, userId },
+    select: {
+      id: true,
+      number: true,
+      status: true,
+      subtotalKurus: true,
+      shippingKurus: true,
+      discountKurus: true,
+      totalKurus: true,
+      couponCode: true,
+      addressSnapshot: true,
+      createdAt: true,
+      items: {
+        select: {
+          id: true,
+          productName: true,
+          variantName: true,
+          unitPriceKurus: true,
+          quantity: true,
+        },
+      },
+      events: {
+        orderBy: { createdAt: "asc" },
+        select: { id: true, to: true, createdAt: true },
+      },
+      shipments: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          carrier: true,
+          trackingNo: true,
+          shippedAt: true,
+          deliveredAt: true,
+        },
+      },
+    },
+  });
 }

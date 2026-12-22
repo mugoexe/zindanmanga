@@ -205,7 +205,9 @@
       "cartChanged": "Sepetindeki bir ürünün stoğu ya da durumu değişti. Sepeti kontrol edip yeniden dene.",
       "couponInvalid": "Kupon artık geçerli değil. Sepetten kaldırıp yeniden dene.",
       "priceChanged": "Tutar değişti. Yeni tutarı kontrol edip yeniden dene.",
-      "paymentUnavailable": "Ödeme sayfası açılamadı, sipariş iptal edildi. Biraz sonra yeniden dene."
+      "paymentUnavailable": "Ödeme sayfası açılamadı, sipariş iptal edildi. Biraz sonra yeniden dene.",
+      "statusChanged": "Siparişin durumu bu arada değişti. Sayfayı yenileyip yeniden dene.",
+      "trackingTaken": "Bu takip numarası başka bir siparişte kayıtlı."
     }
   },
   "mail": {
@@ -236,6 +238,16 @@
       "removed": "Merhaba {name},\n\n{id} numaralı telif bildiriminiz incelendi ve bildirdiğiniz içerik yayından kaldırıldı.\n\nModeratör açıklaması: {note}\n\nİçeriğin sahibi karşı bildirimde bulunursa ayrıca bilgilendirileceksiniz.\n\nZindan",
       "rejected": "Merhaba {name},\n\n{id} numaralı telif bildiriminiz incelendi ancak içerik kaldırılmadı.\n\nModeratör açıklaması: {note}\n\nZindan",
       "restored": "Merhaba {name},\n\n{id} numaralı telif bildiriminiz üzerine kaldırılan içerik için sahibi karşı bildirimde bulundu ve içerik yeniden yayımlandı.\n\nModeratör açıklaması: {note}\n\nHaklarınızı korumak için yasal yollara başvurabilirsiniz.\n\nZindan"
+    },
+    "order": {
+      "subjects": {
+        "received": "Siparişin alındı (#{number})",
+        "shipped": "Siparişin kargoda (#{number})",
+        "cancelled": "Siparişin iptal edildi (#{number})"
+      },
+      "received": "Merhaba,\n\n#{number} numaralı siparişinin ödemesi alındı. Hazırlamaya başlıyoruz.\n\n{items}\n\nToplam: {total}\n\nSiparişini buradan takip edebilirsin: {link}\n\nZindan",
+      "shipped": "Merhaba,\n\n#{number} numaralı siparişin kargoya verildi.\n\nKargo: {carrier}\nTakip numarası: {tracking}\n\nSipariş ayrıntısı: {link}\n\nZindan",
+      "cancelled": "Merhaba,\n\n#{number} numaralı siparişin iptal edildi. Ödediğin {total} kartına iade edilecek; bankana göre birkaç iş günü sürebilir.\n\nSipariş ayrıntısı: {link}\n\nZindan"
     }
   },
   "account": {
@@ -333,7 +345,8 @@
       "content": "İçerik",
       "announcements": "Duyurular",
       "moderation": "Moderasyon",
-      "shop": "Mağaza"
+      "shop": "Mağaza",
+      "orders": "Siparişler"
     },
     "stats": {
       "users": "kullanıcı",
@@ -1886,6 +1899,87 @@
       "failedLead": "Kartından para çekilmedi. Ürünler sepetinde duruyor, yeniden deneyebilirsin.",
       "toShop": "Mağazaya dön",
       "notFound": "Sipariş bulunamadı."
+    }
+  },
+  "orders": {
+    "tab": "Siparişler",
+    "title": "Siparişlerim",
+    "lead": "Verdiğin siparişler ve durumları.",
+    "empty": "Henüz siparişin yok.",
+    "toShop": "Mağazaya git",
+    "number": "Sipariş #{number}",
+    "more": "ve {count} ürün daha",
+    "older": "Daha eski siparişler",
+    "back": "Siparişlerim",
+    "placedAt": "{date} tarihinde verildi",
+    "items": "Ürünler",
+    "summary": "Tutar",
+    "address": "Teslimat adresi",
+    "history": "Durum geçmişi",
+    "shipping": "Kargo",
+    "tracking": "{carrier}, takip numarası {tracking}",
+    "noShipment": "Kargoya verilince takip numarası burada görünür.",
+    "pendingNote": "Ödeme tamamlanmadı. 40 dakika içinde ödenmezse sipariş iptal edilir.",
+    "cancelledNote": "Sipariş iptal edildi. Ödeme alındıysa tutar kartına iade edilir.",
+    "status": {
+      "PENDING": "Ödeme bekleniyor",
+      "PAID": "Ödendi",
+      "PREPARING": "Hazırlanıyor",
+      "SHIPPED": "Kargoda",
+      "DELIVERED": "Teslim edildi",
+      "CANCELLED": "İptal edildi",
+      "REFUNDED": "İade edildi"
+    },
+    "carriers": {
+      "yurtici": "Yurtiçi Kargo",
+      "aras": "Aras Kargo",
+      "mng": "MNG Kargo",
+      "ptt": "PTT Kargo",
+      "surat": "Sürat Kargo",
+      "hepsijet": "HepsiJET",
+      "trendyol": "Trendyol Express",
+      "ups": "UPS",
+      "diger": "Diğer"
+    },
+    "admin": {
+      "title": "Siparişler",
+      "lead": "Ödenen siparişi hazırla, kargo bilgisini girip kargoya ver. Her işlem yönetim kaydına yazılır.",
+      "all": "Tümü",
+      "filter": "Duruma göre",
+      "empty": "Bu durumda sipariş yok.",
+      "columns": {
+        "number": "Sipariş",
+        "date": "Tarih",
+        "customer": "Alıcı",
+        "items": "Ürün",
+        "total": "Tutar",
+        "status": "Durum"
+      },
+      "next": "Sonraki sayfa",
+      "back": "Siparişler",
+      "customer": "Alıcı",
+      "contact": "İletişim",
+      "payment": "Ödeme",
+      "paymentRef": "iyzico ödeme no: {ref}",
+      "coupon": "Kupon: {code}",
+      "actions": "İşlemler",
+      "noActions": "Bu sipariş için yapılacak işlem yok.",
+      "prepare": "Hazırlanıyor olarak işaretle",
+      "deliver": "Teslim edildi olarak işaretle",
+      "cancel": "Siparişi iptal et",
+      "cancelTitle": "Sipariş iptal edilsin mi?",
+      "cancelText": "Stok ve kupon hakkı geri döner, alıcıya e-posta gider. Ödeme alınmışsa iadeyi iyzico panelinden yapman gerekir.",
+      "cancelled": "Sipariş iptal edildi",
+      "updated": "Durum güncellendi",
+      "ship": "Kargoya ver",
+      "shipped": "Kargoya verildi, alıcıya e-posta gitti",
+      "carrier": "Kargo firması",
+      "trackingNo": "Takip numarası",
+      "system": "Sistem",
+      "validation": {
+        "carrier": "Kargo firmasını seç.",
+        "trackingNo": "Takip numarası 4-60 karakter; harf, rakam ve tire."
+      }
     }
   }
 }

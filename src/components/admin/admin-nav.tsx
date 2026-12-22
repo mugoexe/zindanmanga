@@ -12,6 +12,7 @@ const items = [
   { href: "/admin/icerik", label: t.tabs.content },
   { href: "/admin/duyurular", label: t.tabs.announcements },
   { href: "/admin/magaza", label: t.tabs.shop },
+  { href: "/admin/siparisler", label: t.tabs.orders },
   { href: "/moderasyon", label: t.tabs.moderation },
 ];
 
