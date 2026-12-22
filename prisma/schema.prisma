@@ -86,6 +86,8 @@ model User {
   orderEvents          OrderEvent[]          @relation("OrderEventActor")
   returnRequests       ReturnRequest[]       @relation("ReturnRequester")
   returnDecisions      ReturnRequest[]       @relation("ReturnDecider")
+  wallet               Wallet?
+  tokenPurchases       TokenPurchase[]
   productReviews       ProductReview[]
   wishlist             Wishlist[]
 }
@@ -1256,4 +1258,78 @@ model ReturnRequest {
   @@index([status, createdAt])
   @@index([userId])
   @@index([decidedById])
+}
+
+// Faz 8 Blok A: cüzdan ve jeton.
+
+enum WalletTxKind {
+  PURCHASE
+  SPEND
+  REFUND
+  ADJUSTMENT
+}
+
+enum TokenPurchaseStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+/// Okurun jeton bakiyesi. Bakiye her zaman hareketlerin toplamıdır; yalnızca
+/// hareketle birlikte, aynı işlemde değişir (src/server/wallet.ts).
+model Wallet {
+  userId    String   @id @db.Uuid
+  balance   Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  // Hesap kalıcı silinse de mali kayıt kalır (kullanıcı satırı anonimleşir).
+  user         User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transactions WalletTx[]
+}
+
+/// Değiştirilemez hareket kaydı (tetikleyici). Aynı anahtarla ikinci hareket
+/// yazılamaz: bir ödeme iki kez yüklenmez, bir bölüm iki kez ücretlenmez.
+model WalletTx {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  userId       String       @db.Uuid
+  kind         WalletTxKind
+  // Yüklemede artı, harcamada eksi.
+  amount       Int
+  balanceAfter Int
+  key          String       @unique @db.VarChar(120)
+  purchaseId   String?      @unique @db.Uuid
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+
+  wallet   Wallet         @relation(fields: [userId], references: [userId], onDelete: Restrict)
+  purchase TokenPurchase? @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+
+  @@index([userId, id])
+}
+
+/// Jeton paketi satın alma. Ödeme iyzico'da; jeton ödeme doğrulanınca yüklenir.
+model TokenPurchase {
+  id               String              @id @default(uuid(7)) @db.Uuid
+  userId           String              @db.Uuid
+  packId           String              @db.VarChar(20)
+  tokens           Int
+  priceKurus       Int
+  status           TokenPurchaseStatus @default(PENDING)
+  contactEmail     String              @db.VarChar(254)
+  paymentToken     String?             @unique @db.VarChar(100)
+  paymentRef       String?             @unique @db.VarChar(40)
+  paidAt           DateTime?           @db.Timestamptz(3)
+  expiresAt        DateTime?           @db.Timestamptz(3)
+  cancelledAt      DateTime?           @db.Timestamptz(3)
+  // Anında teslim edilen dijital içerik: cayma hakkı istisnasının açık onayı.
+  waiverAcceptedAt DateTime            @db.Timestamptz(3)
+  termsVersion     String              @db.VarChar(20)
+  createdAt        DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime            @updatedAt @db.Timestamptz(3)
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tx   WalletTx?
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
 }

@@ -216,7 +216,10 @@
       "returnWindow": "Teslimden bu yana 14 gün geçtiği için talep açılamıyor.",
       "invoiceFile": "Dosya 2 MB'ı geçmeyen bir PDF olmalı.",
       "invoiceNumberTaken": "Bu fatura numarası başka bir siparişte kayıtlı.",
-      "termsRequired": "Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onayla."
+      "termsRequired": "Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onayla.",
+      "waiverRequired": "Devam etmek için cayma hakkı istisnasını onayla.",
+      "addressRequired": "Önce bir fatura adresi ekle.",
+      "tokenPaymentFailed": "Ödeme sayfası açılamadı. Biraz sonra yeniden dene."
     }
   },
   "mail": {
@@ -261,6 +264,10 @@
       "refunded": "Merhaba,\n\n#{number} numaralı siparişin için ödediğin {total} kartına iade edildi. Bankana göre hesabına yansıması birkaç iş günü sürebilir.\n\nSipariş ayrıntısı: {link}\n\nZindan",
       "returnRejected": "Merhaba,\n\n#{number} numaralı siparişin için açtığın iade talebi incelendi ve onaylanmadı.\n\nGerekçe: {note}\n\nBir yanlışlık olduğunu düşünüyorsan bu e-postaya yanıt verebilirsin.\n\nSipariş ayrıntısı: {link}\n\nZindan",
       "invoice": "Merhaba,\n\n#{number} numaralı siparişinin faturası kesildi. Sipariş sayfandan PDF olarak indirebilirsin: {link}\n\nZindan"
+    },
+    "tokens": {
+      "subject": "Jetonların yüklendi: {tokens} jeton",
+      "body": "Merhaba,\n\n{tokens} jeton cüzdanına yüklendi. Ödenen tutar: {price}.\n\nSatın alırken jetonların anında teslim edilen dijital içerik olduğunu ve bu yüzden cayma hakkının bulunmadığını onayladın.\n\nCüzdanın: {link}\n\nZindan"
     }
   },
   "account": {
@@ -1771,6 +1778,14 @@
             ]
           },
           {
+            "title": "Jetonlar (dijital içerik)",
+            "items": [
+              "Jetonlar ödeme onaylanır onaylanmaz cüzdanına yüklenir. Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesi gereği anında teslim edilen dijital içerikte cayma hakkı yoktur; satın almadan önce bunu açıkça onaylarsın, onayın kaydedilir.",
+              "Ödeme alınıp jeton yüklenmediyse ya da yanlış tutar çekildiyse bize yaz, kontrol edip iade ederiz.",
+              "Jetonlar paraya çevrilemez, başka hesaba aktarılamaz. Hesabını kapatırsan kalan jetonlar geri ödenmez [hukukçu teyit edecek]."
+            ]
+          },
+          {
             "title": "Para iadesi",
             "items": [
               "İade, ödemeyi yaptığın karta iyzico üzerinden yapılır.",
@@ -2186,6 +2201,42 @@
       "details": "Açıklama en fazla 1000 karakter olabilir.",
       "note": "Ret gerekçesi 10-500 karakter olmalı.",
       "invoiceNumber": "Fatura numarası 3-40 karakter; harf, rakam ve tire."
+    }
+  },
+  "wallet": {
+    "tab": "Cüzdan",
+    "title": "Cüzdan",
+    "lead": "Jetonlarla kilitli bölümleri açabilir, yazarlara bahşiş gönderebilirsin.",
+    "balance": "Bakiyen",
+    "tokens": "{count} jeton",
+    "buyTitle": "Jeton al",
+    "buyLead": "Ödeme iyzico'nun güvenli sayfasında yapılır, kart bilgin Zindan'a gelmez.",
+    "packName": "{tokens} jeton",
+    "category": "Dijital içerik",
+    "pack": "{tokens} jeton",
+    "price": "{price}",
+    "buy": "Satın al",
+    "paying": "Ödeme sayfası açılıyor…",
+    "waiver": "Jetonların ödemeden hemen sonra hesabıma yükleneceğini ve anında teslim edilen dijital içerik olduğu için cayma hakkımın bulunmadığını kabul ediyorum.",
+    "waiverMore": "Cayma hakkı ve jetonlar",
+    "noAddress": "Ödeme için bir fatura adresi gerekiyor.",
+    "addAddress": "Adres ekle",
+    "disabled": "Jeton satışı şu an kapalı.",
+    "history": "Hareketler",
+    "empty": "Henüz hareket yok.",
+    "older": "Daha eski hareketler",
+    "kinds": {
+      "PURCHASE": "Jeton alımı",
+      "SPEND": "Harcama",
+      "REFUND": "İade",
+      "ADJUSTMENT": "Düzeltme"
+    },
+    "paidWith": "{price} ödendi",
+    "after": "Sonrası: {count}",
+    "result": {
+      "PAID": "Ödemen alındı, {tokens} jeton cüzdanına yüklendi.",
+      "PENDING": "Ödemen henüz doğrulanmadı. Birkaç dakika içinde yüklenir; yüklenmezse bize yaz.",
+      "CANCELLED": "Ödeme tamamlanmadı, kartından para çekilmedi."
     }
   }
 }

@@ -212,3 +212,51 @@ test("okur iade talebi açar, yönetim onaylar; para sahte iyzico'dan geri döne
   ).toBeVisible();
   await admin.page.context().close();
 });
+
+// Faz 8 Blok A: jeton paketi aynı sahte iyzico ile alınır.
+test("okur jeton alır: onay olmadan ödeme açılmaz, ödeme sonrası bakiye ve hareket görünür", async ({
+  page,
+}) => {
+  const user = await createUser({});
+  await db.address.create({
+    data: {
+      userId: user.id,
+      label: "Ev",
+      fullName: "Ada Yılmaz",
+      phone: "05321234567",
+      city: "İzmir",
+      district: "Bornova",
+      line: "Kazımdirik Mah. 1. Sok. No: 3",
+      isDefault: true,
+    },
+  });
+  await page.goto("/giris?sonra=/hesap/cuzdan");
+  await fillSignIn(page, user.email);
+  await expect(page).toHaveURL("/hesap/cuzdan");
+  const main = page.getByRole("main");
+  const balance = main.getByRole("definition");
+  await expect(balance).toHaveText("0 jeton");
+
+  const buy = main.getByRole("button", { name: "100 jeton: Satın al" });
+  await buy.click();
+  await expect(
+    main.getByText("Devam etmek için cayma hakkı istisnasını onayla."),
+  ).toBeVisible();
+  expect(await db.tokenPurchase.count({ where: { userId: user.id } })).toBe(0);
+
+  await main
+    .getByRole("checkbox", { name: /cayma hakkımın bulunmadığını/ })
+    .check();
+  await buy.click();
+  await expect(page).toHaveURL(/odeme-sayfasi\//);
+  await expect(page.getByText("Tutar: 29.9 TL")).toBeVisible();
+  await page.getByRole("button", { name: "Öde" }).click();
+
+  await expect(page).toHaveURL(/\/hesap\/cuzdan\?yukleme=/);
+  await expect(
+    main.getByText("Ödemen alındı, 100 jeton cüzdanına yüklendi."),
+  ).toBeVisible();
+  await expect(balance).toHaveText("100 jeton");
+  await expect(main.getByText("Jeton alımı")).toBeVisible();
+  await expect(main.getByText("₺29,90 ödendi")).toBeVisible();
+});

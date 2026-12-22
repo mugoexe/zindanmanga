@@ -3,6 +3,7 @@ import { env } from "@/lib/env";
 import { log } from "@/lib/log";
 import { verifyHex, webhookSignature } from "@/lib/payments/iyzico";
 import { confirmPayment } from "@/server/payments";
+import { confirmTokenPurchase } from "@/server/token-purchases";
 
 // iyzico bildirimi (webhook). İmza (X-IYZ-SIGNATURE-V3) doğrulanır, ama gövde
 // yine de sonuç sayılmaz: token ile sonuç iyzico'ya sorulur. Aynı bildirim
@@ -40,7 +41,10 @@ export async function POST(request: Request): Promise<Response> {
     return new Response(null, { status: 401 });
   }
   if (body.data.iyziEventType === "CHECKOUT_FORM_AUTH") {
-    await confirmPayment(body.data.token);
+    // Tek bildirim adresi: token siparişe ait değilse jeton satın almasıdır.
+    if (!(await confirmPayment(body.data.token))) {
+      await confirmTokenPurchase(body.data.token);
+    }
   }
   return new Response(null, { status: 200 });
 }

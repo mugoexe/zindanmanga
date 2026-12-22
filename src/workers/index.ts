@@ -22,6 +22,7 @@ import { refreshAllListings } from "@/server/listings";
 import { flushViews } from "@/server/views";
 import { flushAllProgress } from "@/server/progress-buffer";
 import { expirePendingOrders } from "@/server/payments";
+import { expirePendingPurchases } from "@/server/token-purchases";
 
 // Web sunucusundan ayrı süreç: `pnpm worker` (geliştirmede `pnpm worker:dev`).
 // Zamanlanan yayınların kaynağı veritabanıdır. Kuyruk yalnızca "şimdi bak" der,
@@ -133,6 +134,8 @@ async function purgeFilesDue(): Promise<void> {
 async function expireOrdersDue(): Promise<void> {
   const count = await expirePendingOrders(new Date());
   if (count > 0) log.info("order.expired_batch", { count });
+  const purchases = await expirePendingPurchases(new Date());
+  if (purchases > 0) log.info("tokens.expired_batch", { count: purchases });
 }
 
 async function retentionDue(): Promise<void> {
