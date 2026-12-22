@@ -6,8 +6,8 @@
 **Önerilen başlangıç:** Kendi üretimin (3D baskı gibi) birkaç özgün ürünle küçük pilot, siparişleri başta elle yönetmek.
 
 ## Blok A: Veri modeli
-- [ ] Prisma: `Product`, `ProductVariant`, `ProductImage`, `Cart`, `CartItem`, `Order`, `OrderItem`, `Shipment`, `Coupon`, `Address`, `ProductReview`, `Wishlist`
-- [ ] Sipariş durumları: Beklemede, Ödendi, Hazırlanıyor, Kargolandı, Teslim edildi, İptal, İade
+- [x] Prisma: `Product`, `ProductVariant`, `ProductImage`, `Cart`, `CartItem`, `Order`, `OrderItem`, `Shipment`, `Coupon`, `Address`, `ProductReview`, `Wishlist`
+- [x] Sipariş durumları: Beklemede, Ödendi, Hazırlanıyor, Kargolandı, Teslim edildi, İptal, İade
 
 ## Blok B: Katalog
 - [ ] Kategori listesi, ürün sayfası (galeri, varyant, stok, fiyat)
