@@ -97,6 +97,18 @@ export default async function WalletPage({
                       formatKurus(item.purchase.priceKurus),
                     )}
                   </span>
+                ) : item.unlock ? (
+                  <span className="min-w-0 wrap-break-word text-muted-foreground">
+                    {t.spentOn
+                      .replace("{work}", item.unlock.chapter.work.title)
+                      .replace(
+                        "{chapter}",
+                        tr.work.chapterNumber.replace(
+                          "{number}",
+                          String(item.unlock.chapter.number),
+                        ),
+                      )}
+                  </span>
                 ) : null}
                 <span
                   className={`ms-auto font-semibold tabular-nums ${item.amount > 0 ? "text-emerald-700 dark:text-emerald-400" : ""}`}

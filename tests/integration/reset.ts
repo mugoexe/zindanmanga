@@ -6,7 +6,7 @@ export async function resetDatabase(): Promise<void> {
   // Mağaza ve cüzdan: sipariş, cüzdan ve hareket kullanıcıyı, ürün eseri tutar
   // (Restrict); önce onlar gider. Hareket kaydı da tetikleyiciyle silinemez.
   await db.$executeRawUnsafe(
-    'TRUNCATE "ModerationAction", "Appeal", "Report", "AuditLog", "Announcement", "BlockedTerm", "SiteSetting", "CopyrightClaim", "Order", "Product", "Coupon", "Cart", "Address", "WalletTx", "Wallet", "TokenPurchase" CASCADE',
+    'TRUNCATE "ModerationAction", "Appeal", "Report", "AuditLog", "Announcement", "BlockedTerm", "SiteSetting", "CopyrightClaim", "Order", "Product", "Coupon", "Cart", "Address", "ChapterUnlock", "WalletTx", "Wallet", "TokenPurchase" CASCADE',
   );
   await db.work.deleteMany();
   await db.tag.deleteMany();

@@ -68,7 +68,7 @@ export async function requireStaff(
 
 /** Yönlendirmesiz yönetici denetimi (dosya indirme uçları için). */
 export async function isStaff(
-  user: CurrentUser,
+  user: Pick<CurrentUser, "role" | "twoFactorEnabled">,
   ...allowed: Role[]
 ): Promise<boolean> {
   return (

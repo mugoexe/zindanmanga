@@ -39,8 +39,9 @@ const chapterFields = {
   title: true,
   wordCount: true,
   publishedAt: true,
-  // Kilit önbellekten bağımsız, istek anında denetlenir (lockedUntil).
+  // Kilit önbellekten bağımsız, istek anında denetlenir (chapterLock).
   unlockAt: true,
+  unlockPrice: true,
 };
 
 /**

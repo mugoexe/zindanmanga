@@ -56,11 +56,14 @@ export async function creditTokens(
 /**
  * Jeton harcar. Bakiye yetmezse ya da aynı anahtarla harcama zaten yapıldıysa
  * hiçbir şey değişmez. Eşzamanlı harcamalar satır kilidiyle sıraya girer.
+ * `then`, harcamanın karşılığını (ör. bölüm açma kaydı) aynı işlemde yazar:
+ * biri başarısız olursa ikisi de geri alınır.
  */
 export async function spendTokens(input: {
   userId: string;
   amount: number;
   key: string;
+  then?: (tx: Tx, walletTxId: string) => Promise<void>;
 }): Promise<WalletChange> {
   if (!Number.isInteger(input.amount) || input.amount <= 0) {
     throw new Error("Harcama tutarı pozitif tam sayı olmalı");
@@ -77,7 +80,7 @@ export async function spendTokens(input: {
         where: { userId: input.userId },
         select: { balance: true },
       });
-      await tx.walletTx.create({
+      const { id } = await tx.walletTx.create({
         data: {
           userId: input.userId,
           kind: WalletTxKind.SPEND,
@@ -85,7 +88,9 @@ export async function spendTokens(input: {
           balanceAfter: balance,
           key: input.key,
         },
+        select: { id: true },
       });
+      await input.then?.(tx, id);
       return { ok: true, balance } as const;
     });
   } catch (error) {
@@ -116,6 +121,14 @@ export async function listWalletTx(userId: string, cursor?: string) {
       balanceAfter: true,
       createdAt: true,
       purchase: { select: { priceKurus: true } },
+      // Bölüm silinmişse açma kaydı da gider, hareket kalır.
+      unlock: {
+        select: {
+          chapter: {
+            select: { number: true, work: { select: { title: true } } },
+          },
+        },
+      },
     },
   });
   return {

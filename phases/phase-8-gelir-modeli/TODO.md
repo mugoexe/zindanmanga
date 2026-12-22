@@ -10,9 +10,9 @@
 - [x] Bakiye ve hareket geçmişi sayfası
 
 ## Blok B: Kilitli ve erken erişim bölümler
-- [ ] Yazar bölüm fiyatı/kilit ayarı, zamanlı ücretsiz açılış
-- [ ] Jetonla bölüm açma, açılan bölümlerin kalıcı erişimi
-- [ ] Sunucu tarafı erişim kontrolü (istemci gizlemesine güvenme)
+- [x] Yazar bölüm fiyatı/kilit ayarı, zamanlı ücretsiz açılış
+- [x] Jetonla bölüm açma, açılan bölümlerin kalıcı erişimi
+- [x] Sunucu tarafı erişim kontrolü (istemci gizlemesine güvenme)
 
 ## Blok C: Bahşiş
 - [ ] Okurdan yazara bahşiş, mesaj, bildirim

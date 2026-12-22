@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { listOwnUnlocks } from "@/server/chapter-unlocks";
 
 /**
  * Kişinin kendi verisinin kopyası (KVKK m.11). Şifre özeti, oturum anahtarları
@@ -22,6 +23,7 @@ export async function exportUserData(userId: string) {
     orders,
     wallet,
     purchases,
+    unlocks,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
@@ -186,6 +188,7 @@ export async function exportUserData(userId: string) {
         createdAt: true,
       },
     }),
+    listOwnUnlocks(userId),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -214,5 +217,6 @@ export async function exportUserData(userId: string) {
           })),
         }
       : null,
+    chapterUnlocks: unlocks,
   };
 }

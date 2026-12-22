@@ -13,7 +13,7 @@ import {
   type SaveStatus,
 } from "@/components/studio/autosave";
 import { EditorToolbar } from "@/components/studio/editor-toolbar";
-import { LockDialog } from "@/components/studio/lock-dialog";
+import { LockDialog, lockSummary } from "@/components/studio/lock-dialog";
 import { PublishDialog } from "@/components/studio/publish-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ export interface EditorChapter {
   status: ChapterStatus;
   publishAt: Date | null;
   unlockAt: Date | null;
+  unlockPrice: number | null;
   wordCount: number;
   content: ChapterDocument;
   revision: number;
@@ -180,7 +181,11 @@ export default function ChapterEditor({ chapter }: { chapter: EditorChapter }) {
           >
             {t.history.open}
           </Link>
-          <LockDialog chapterId={chapter.id} unlockAt={chapter.unlockAt} />
+          <LockDialog
+            chapterId={chapter.id}
+            unlockAt={chapter.unlockAt}
+            unlockPrice={chapter.unlockPrice}
+          />
           <PublishDialog
             chapterId={chapter.id}
             status={chapter.status}
@@ -197,9 +202,9 @@ export default function ChapterEditor({ chapter }: { chapter: EditorChapter }) {
           {t.scheduledFor.replace("{date}", formatDateTime(chapter.publishAt))}
         </p>
       )}
-      {chapter.unlockAt && (
+      {lockSummary(chapter.unlockAt, chapter.unlockPrice) && (
         <p className="mt-3 text-sm text-muted-foreground">
-          {t.lock.locked.replace("{date}", formatDateTime(chapter.unlockAt))}
+          {lockSummary(chapter.unlockAt, chapter.unlockPrice)}
         </p>
       )}
 

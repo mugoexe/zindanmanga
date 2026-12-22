@@ -258,3 +258,57 @@ test("kilitli bölüm listede görünür, açılış anına dek okunamaz", async
     )
     .toBeGreaterThan(0);
 });
+
+// Faz 8 Blok B: ücretli bölüm jetonla açılır, metin ancak açınca gelir.
+test("okur ücretli bölümü jetonla açar, bakiye düşer, metin gelir", async ({
+  page,
+}) => {
+  const work = await createWork("AGE_13");
+  const chapterId = work.second.split("/").at(-1) ?? "";
+  await db.chapter.update({
+    where: { id: chapterId },
+    data: { unlockPrice: 25 },
+  });
+  const user = await createUser({});
+  await db.wallet.create({
+    data: {
+      userId: user.id,
+      balance: 30,
+      transactions: {
+        create: {
+          kind: "ADJUSTMENT",
+          amount: 30,
+          balanceAfter: 30,
+          key: `e2e:${user.id}`,
+        },
+      },
+    },
+  });
+
+  await page.goto(work.path);
+  await expect(page.getByText("25 jeton", { exact: true })).toBeVisible();
+
+  // Girişsiz okur fiyatı ve giriş bağlantısını görür, metni görmez.
+  await page.goto(work.second);
+  await expect(
+    page.getByRole("heading", { name: "Bu bölüm 25 jetonla açılıyor." }),
+  ).toBeVisible();
+  expect(await page.content()).not.toContain("Paragraf 1.");
+  await page.getByRole("link", { name: "Açmak için giriş yap" }).click();
+  await fillSignIn(page, user.email);
+  await expect(page).toHaveURL(work.second);
+
+  const main = page.getByRole("main");
+  await expect(main.getByText("Bakiyen: 30 jeton")).toBeVisible();
+  await main.getByRole("button", { name: "25 jetonla aç" }).click();
+  await expect(page.getByText("Paragraf 1.")).toBeVisible();
+  expect(
+    (await db.wallet.findUniqueOrThrow({ where: { userId: user.id } })).balance,
+  ).toBe(5);
+
+  // Erişim kalıcı: yeniden gelince ücret sorulmaz.
+  await page.goto(work.second);
+  await expect(page.getByText("Paragraf 1.")).toBeVisible();
+  await page.goto("/hesap/cuzdan");
+  await expect(page.getByText("Saklı Fener, Bölüm 2")).toBeVisible();
+});

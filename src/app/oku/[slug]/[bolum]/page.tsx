@@ -9,17 +9,21 @@ import { CommentSection } from "@/components/comments/comment-section";
 import { ReportControl } from "@/components/moderation/report-control";
 import { ChapterNav } from "@/components/reader/chapter-nav";
 import { Reader } from "@/components/reader/reader";
+import { UnlockChapter } from "@/components/reader/unlock-chapter";
 import { VisualChapter } from "@/components/reader/visual-chapter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChapterContent } from "@/components/work/chapter-content";
-import { lockedUntil } from "@/lib/chapter-lock";
+import { chapterLock, type ChapterLock } from "@/lib/chapter-lock";
 import { formatDateTime } from "@/lib/format-date";
+import { signInPath } from "@/lib/next-path";
 import { READER_COOKIE } from "@/lib/reader-settings";
 import { getCurrentUser } from "@/lib/session";
 import tr from "@/messages/tr.json";
+import { canReadLocked } from "@/server/chapter-unlocks";
 import { signPages } from "@/server/page-urls";
 import { getPublicChapter } from "@/server/public-works";
 import { getPosition, openWork } from "@/server/reading";
+import { getBalance } from "@/server/wallet";
 
 type Props = PageProps<"/oku/[slug]/[bolum]">;
 
@@ -59,18 +63,33 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
-/** Kilitli bölüm: başlık ve açılış tarihi, içerik ve görsel adresi verilmez. */
+/**
+ * Kilitli bölüm: başlık, açılış tarihi ve fiyat. İçerik ve görsel adresi
+ * verilmez; jetonla açınca sayfa sunucudan yeniden çizilir.
+ */
 function LockedChapter({
   slug,
   chapter,
   number,
-  until,
+  lock,
+  unlock,
 }: {
   slug: string;
   chapter: Awaited<ReturnType<typeof loadChapter>>["chapter"];
   number: string;
-  until: Date;
+  lock: ChapterLock;
+  unlock: React.ReactNode;
 }) {
+  const price = String(lock.price);
+  const date = lock.until && formatDateTime(lock.until);
+  const heading = !date
+    ? t.lockedPaidTitle.replace("{price}", price)
+    : t.locked.replace("{date}", date);
+  const lead = !lock.price
+    ? t.lockedLead
+    : date
+      ? t.lockedEarly.replace("{date}", date).replace("{price}", price)
+      : t.lockedPaidLead;
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-10 sm:px-6 sm:py-14">
       {chapter.title && <p className="mb-2 text-muted-foreground">{number}</p>}
@@ -79,10 +98,11 @@ function LockedChapter({
       </h1>
       <section className="mt-10 rounded-lg border border-border p-6">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <LockIcon aria-hidden className="size-5" />
-          {t.locked.replace("{date}", formatDateTime(until))}
+          <LockIcon aria-hidden className="size-5 shrink-0" />
+          {heading}
         </h2>
-        <p className="mt-2 text-pretty text-muted-foreground">{t.lockedLead}</p>
+        <p className="mt-2 text-pretty text-muted-foreground">{lead}</p>
+        {unlock}
       </section>
       <ChapterNav slug={slug} previous={chapter.previous} next={chapter.next} />
     </main>
@@ -93,18 +113,30 @@ export default async function ReaderPage(props: Props) {
   const { work, chapter, number } = await loadChapter(props);
   // Kilit ve görsel imzası istek anının saatine bakar, ön çizime girmez.
   await io();
-  const until = lockedUntil(chapter.unlockAt);
-  if (until) {
+  const [user, cookieStore] = await Promise.all([getCurrentUser(), cookies()]);
+  const path = `/oku/${work.slug}/${chapter.id}`;
+  // Hak sunucuda, her istekte sorulur: yazar, moderasyon ya da açmış okur.
+  const lock = chapterLock(chapter);
+  if (lock && !(await canReadLocked(user, chapter.id, work.author.id))) {
     return (
       <LockedChapter
         slug={work.slug}
         chapter={chapter}
         number={number}
-        until={until}
+        lock={lock}
+        unlock={
+          lock.price && (
+            <UnlockChapter
+              chapterId={chapter.id}
+              price={lock.price}
+              balance={user ? await getBalance(user.id) : null}
+              signInHref={signInPath(path)}
+            />
+          )
+        }
       />
     );
   }
-  const [user, cookieStore] = await Promise.all([getCurrentUser(), cookies()]);
   const { next } = chapter;
   const visual = work.type !== "NOVEL";
   const initialSettings = cookieStore.get(READER_COOKIE)?.value ?? "";
@@ -159,7 +191,7 @@ export default async function ReaderPage(props: Props) {
           <ReportControl
             target={{ type: "CHAPTER", id: chapter.id }}
             ownerId={work.author.id}
-            path={`/oku/${work.slug}/${chapter.id}`}
+            path={path}
             className="mt-6 -ml-2.5"
           />
           <div id="yorumlar" className="mt-16 scroll-mt-20">
@@ -168,7 +200,7 @@ export default async function ReaderPage(props: Props) {
                 workId={work.id}
                 chapterId={chapter.id}
                 authorId={work.author.id}
-                path={`/oku/${work.slug}/${chapter.id}`}
+                path={path}
                 searchParams={props.searchParams}
               />
             </Suspense>

@@ -309,15 +309,18 @@ export async function saveChapterDetails(
   return count === 1 ? success : NOT_FOUND;
 }
 
-/** Zamanlı kilit: yalnızca yazar, silinmemiş bölümünde. */
+/**
+ * Kilit ve jeton fiyatı: yalnızca yazar, silinmemiş bölümünde. Daha önce
+ * jetonla açan okurların erişimi değişmez.
+ */
 export async function setChapterLock(
   userId: string,
   chapterId: string,
-  { unlockAt }: ChapterLockInput,
+  { unlockAt, unlockPrice }: ChapterLockInput,
 ): Promise<ActionResult> {
   const { count } = await db.chapter.updateMany({
     where: own(userId, chapterId),
-    data: { unlockAt },
+    data: { unlockAt, unlockPrice },
   });
   return count === 1 ? success : NOT_FOUND;
 }

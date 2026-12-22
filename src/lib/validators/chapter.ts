@@ -1,4 +1,4 @@
-import { LOCK_MAX_DAYS } from "@/lib/chapter-lock";
+import { CHAPTER_PRICE_MAX, LOCK_MAX_DAYS } from "@/lib/chapter-lock";
 import { cleanDocument } from "@/lib/chapter-document";
 import { multiLine, stripHidden } from "@/lib/validators/text";
 import { z } from "@/lib/zod";
@@ -59,7 +59,11 @@ export type ChapterStatusInput = z.output<typeof chapterStatusSchema>;
 
 const LOCK_MAX = LOCK_MAX_DAYS * 24 * 60 * 60 * 1000;
 
-/** null kilidi kaldırır. */
+/**
+ * İkisi de null kilidi kaldırır. Yalnızca tarih: zamanlı kilit, beklenir.
+ * Tarih ve fiyat: erken erişim, jetonla öne alınır. Yalnızca fiyat: bölüm
+ * kalıcı olarak ücretlidir.
+ */
 export const chapterLockSchema = z.object({
   unlockAt: z.iso
     .datetime({ offset: true })
@@ -69,6 +73,13 @@ export const chapterLockSchema = z.object({
       return wait > 0 && wait <= LOCK_MAX;
     }, t.unlockAt)
     .nullable(),
+  unlockPrice: z
+    .number()
+    .int(t.unlockPrice)
+    .min(1, t.unlockPrice)
+    .max(CHAPTER_PRICE_MAX, t.unlockPrice)
+    .nullable()
+    .default(null),
 });
 
 export type ChapterLockInput = z.output<typeof chapterLockSchema>;
