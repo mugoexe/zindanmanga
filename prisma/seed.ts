@@ -1,3 +1,4 @@
+import { sampleProducts } from "./sample-products";
 import { sampleWorks, toWorkData } from "./sample-works";
 import { Role } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
@@ -38,8 +39,54 @@ async function main(): Promise<void> {
   }
   console.log(`${users.length} örnek kullanıcı hazır.`);
 
+  // Ürün eseri tutar (Restrict): örnek eserler yeniden kurulmadan önce kalkar.
+  await db.product.deleteMany({
+    where: { slug: { in: sampleProducts.map(({ slug }) => slug) } },
+  });
   await seedWorks();
   console.log(`${sampleWorks.length} örnek eser hazır.`);
+  await seedProducts();
+  console.log(`${sampleProducts.length} örnek ürün hazır.`);
+}
+
+async function seedProducts(): Promise<void> {
+  const now = new Date();
+  for (const sample of sampleProducts) {
+    const work = sample.workTitle
+      ? await db.work.findUniqueOrThrow({
+          where: { slug: slugify(sample.workTitle) },
+          select: { id: true, authorId: true },
+        })
+      : null;
+    // Örnekte onay yayımlanan ürün için kayıtlıdır; gerçekte belgeyle gelir.
+    const license =
+      work && sample.published
+        ? {
+            licensedById: work.authorId,
+            licensedAt: now,
+            licenseReference: "Örnek veri: yazarın yazılı onayı",
+          }
+        : {};
+    await db.product.create({
+      data: {
+        slug: sample.slug,
+        name: sample.name,
+        description: sample.description,
+        category: sample.category,
+        workId: work?.id,
+        ...license,
+        ...(sample.published
+          ? { status: "PUBLISHED" as const, publishedAt: now }
+          : {}),
+        variants: {
+          create: sample.variants.map((variant, position) => ({
+            ...variant,
+            position,
+          })),
+        },
+      },
+    });
+  }
 }
 
 async function seedWorks(): Promise<void> {

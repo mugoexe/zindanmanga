@@ -210,6 +210,8 @@ test("okuma biçimi: dikeye geçince yer korunur, tercih webtoonda da geçerli",
 test("sayfa çevirme yavaş telefonda akıcı: önden inen sayfa beklemeden çizilir", async ({
   browser,
 }) => {
+  // Kısıtlı ağ ve işlemciyle on iki sayfa: CI makinesinde 30 saniyeyi aşabiliyor.
+  test.setTimeout(90_000);
   const FLIPS = 10;
   const manga = await createManga("MANGA", FLIPS + 2);
   const context = await browser.newContext({ ...devices["Pixel 7"] });
