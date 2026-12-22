@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CartView } from "@/components/shop/cart-view";
 import { getCurrentUser } from "@/lib/session";
 import tr from "@/messages/tr.json";
+import { paymentsEnabled } from "@/server/payments";
 
 export const instant = false;
 
@@ -15,7 +16,7 @@ export default async function CartPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
       <h1 className="text-4xl font-bold tracking-tight">{tr.cart.title}</h1>
-      <CartView signedIn={Boolean(user)} />
+      <CartView signedIn={Boolean(user)} checkoutEnabled={paymentsEnabled()} />
     </div>
   );
 }

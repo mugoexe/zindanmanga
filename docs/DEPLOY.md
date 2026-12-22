@@ -49,6 +49,7 @@ Neden önemli: nginx istemci IP'sini `CF-Connecting-IP` başlığından alır. S
 | `EMAIL_SMTP_URL`, `EMAIL_FROM` | İşlemsel e-posta servisi (ör. Amazon SES, Postmark, Brevo) |
 | `SENTRY_DSN` | Sentry projesi (isteğe bağlı) |
 | `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | Alan adının Overview sayfasındaki Zone ID ve yalnızca o alanda "Cache Purge" izni olan API anahtarı (My Profile, API Tokens). Kaldırılan eserin görselleri CDN'den hemen silinir. Boşsa en geç 1 saatte düşer. |
+| `IYZICO_BASE_URL`, `IYZICO_API_KEY`, `IYZICO_SECRET_KEY` | iyzico panelindeki API ve gizli anahtar. Önce sandbox (`https://sandbox-api.iyzipay.com`, hesap: sandbox-merchant.iyzipay.com), gerçek ödemeye şirket ve vergi kurulumu bitince `https://api.iyzipay.com`. Boşsa ödeme kapalı, sepet çalışır. Panelde Ayarlar > Firma Ayarları > Bildirimler kısmına `https://<alan adı>/api/odeme/iyzico/bildirim` yazılır; bildirim imzası (X-IYZ-SIGNATURE-V3) için entegrasyon@iyzico.com'dan açılması istenir. Bildirim gelmese de dönüş ve 5 dakikalık süre aşımı işi sonucu iyzico'ya sorar. |
 | `STAFF_ALLOWED_IPS` | Yönetim ekranlarına girilecek sabit IP'ler (boşsa her yer) |
 
 E-posta gönderen alan adı için SPF, DKIM ve DMARC kayıtları Cloudflare DNS'e eklenir. E-posta servisi bunları verir. Bunlar olmadan doğrulama e-postaları spam'e düşer.

@@ -30,7 +30,28 @@ const schema = z
     // kopyalar imza süresi (en çok 1 saat) dolunca düşer.
     CLOUDFLARE_ZONE_ID: optional,
     CLOUDFLARE_PURGE_TOKEN: optional,
+    // iyzico. Anahtarlar boşsa ödeme kapalıdır, sepet çalışmaya devam eder.
+    IYZICO_BASE_URL: optional
+      .pipe(z.url().optional())
+      .transform((value) => value ?? "https://sandbox-api.iyzipay.com"),
+    IYZICO_API_KEY: optional,
+    IYZICO_SECRET_KEY: optional,
   })
+  .refine(
+    (env) => Boolean(env.IYZICO_API_KEY) === Boolean(env.IYZICO_SECRET_KEY),
+    {
+      path: ["IYZICO_SECRET_KEY"],
+      error: "IYZICO_API_KEY ile birlikte verilmeli",
+    },
+  )
+  .refine(
+    (env) =>
+      env.NODE_ENV !== "production" ||
+      env.IYZICO_BASE_URL.startsWith("https:") ||
+      // Canlı derlemesiyle çalışan uçtan uca testlerin sahte sağlayıcısı.
+      /^http:\/\/localhost(:|\/|$)/.test(env.IYZICO_BASE_URL),
+    { path: ["IYZICO_BASE_URL"], error: "Canlıda https olmalı" },
+  )
   // Canlıda yüklenen görseller taranmadan yayına girmez.
   .refine((env) => env.NODE_ENV !== "production" || env.CLAMAV_URL, {
     path: ["CLAMAV_URL"],

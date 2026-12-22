@@ -201,7 +201,11 @@
       "skuTaken": "Bu stok kodu başka bir seçenekte kullanılıyor.",
       "outOfStock": "Bu ürün tükendi.",
       "cartFull": "Sepete en fazla 30 farklı ürün eklenebilir.",
-      "addressLimit": "En fazla 10 adres kaydedebilirsin."
+      "addressLimit": "En fazla 10 adres kaydedebilirsin.",
+      "cartChanged": "Sepetindeki bir ürünün stoğu ya da durumu değişti. Sepeti kontrol edip yeniden dene.",
+      "couponInvalid": "Kupon artık geçerli değil. Sepetten kaldırıp yeniden dene.",
+      "priceChanged": "Tutar değişti. Yeni tutarı kontrol edip yeniden dene.",
+      "paymentUnavailable": "Ödeme sayfası açılamadı, sipariş iptal edildi. Biraz sonra yeniden dene."
     }
   },
   "mail": {
@@ -1808,7 +1812,7 @@
       "priceChanged": "{name} fiyatı değişti: {from} yerine {to}."
     },
     "checkout": "Ödemeye geç",
-    "checkoutSoon": "Ödeme yakında açılıyor.",
+    "checkoutSoon": "Ödeme şu an kapalı.",
     "signInToCheckout": "Ödeme için giriş yap",
     "guestNote": "Sepetin bu tarayıcıda saklanıyor. Giriş yapınca hesabına eklenir."
   },
@@ -1851,6 +1855,37 @@
       "district": "İlçe 1-60 karakter olmalı.",
       "line": "Açık adres 1-300 karakter olmalı.",
       "postalCode": "Posta kodu 5 rakamdan oluşur."
+    }
+  },
+  "checkout": {
+    "title": "Ödeme",
+    "lead": "Teslimat adresini seç, tutarı kontrol et. Kart bilgilerini iyzico'nun güvenli ödeme sayfasında girersin; kart bilgin Zindan'a gelmez.",
+    "address": "Teslimat adresi",
+    "noAddress": "Önce bir teslimat adresi ekle.",
+    "addAddress": "Adres ekle",
+    "manageAddresses": "Adresleri yönet",
+    "items": "Sipariş",
+    "pay": "Siparişi ver ve öde",
+    "paying": "Ödeme sayfası açılıyor…",
+    "disabled": "Ödeme şu an kapalı. Lütfen daha sonra dene.",
+    "emptyCart": "Sepetin boş.",
+    "backToCart": "Sepete dön",
+    "consent": "Siparişi vererek ödeme sayfasına yönlendirilirsin. Ödeme 30 dakika içinde tamamlanmazsa sipariş iptal edilir.",
+    "provider": {
+      "category": "Ürün",
+      "shipping": "Kargo"
+    },
+    "result": {
+      "title": "Sipariş durumu",
+      "paid": "Ödemen alındı. Sipariş numaran: #{number}",
+      "paidLead": "Siparişini hazırlamaya başlıyoruz. Kargoya verilince e-posta ile haber vereceğiz.",
+      "pending": "Ödemen doğrulanıyor.",
+      "pendingLead": "Bu birkaç saniye sürebilir. Sayfayı yenileyerek durumu görebilirsin.",
+      "refresh": "Durumu yenile",
+      "failed": "Ödeme tamamlanmadı.",
+      "failedLead": "Kartından para çekilmedi. Ürünler sepetinde duruyor, yeniden deneyebilirsin.",
+      "toShop": "Mağazaya dön",
+      "notFound": "Sipariş bulunamadı."
     }
   }
 }

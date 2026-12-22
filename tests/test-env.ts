@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 /** Testlerin ortamı. Geliştirme verisine dokunmamak için ayrı veritabanları ister. */
-export function testEnv(baseUrl: string, smtpPort: number) {
+export function testEnv(baseUrl: string, smtpPort: number, iyzicoPort = 3127) {
   const database = process.env.TEST_DATABASE_URL;
   const redis = process.env.TEST_REDIS_URL;
   if (!database || !new URL(database).pathname.endsWith("_test")) {
@@ -33,5 +33,9 @@ export function testEnv(baseUrl: string, smtpPort: number) {
     // Cloudflare'in her zaman geçen resmî test anahtarları.
     TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
     TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
+    // Uçtan uca testlerin sahte iyzico'su (tests/fake-iyzico.ts).
+    IYZICO_BASE_URL: `http://localhost:${iyzicoPort}`,
+    IYZICO_API_KEY: "sahte-api",
+    IYZICO_SECRET_KEY: "sahte-gizli",
   };
 }
