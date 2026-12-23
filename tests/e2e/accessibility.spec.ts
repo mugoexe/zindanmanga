@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { createUser, db, fillSignIn } from "./helpers";
 
 // Faz 9 Blok D: paket kullanmadan temel WCAG denetimi. Kontrast, tema
-// renklerinden birim testte (tests/unit/contrast.test.ts) ölçülür.
+// renklerinden birim testte (tests/unit/theme-contrast.test.ts) ölçülür.
 
 test.afterAll(async () => {
   await db.$disconnect();

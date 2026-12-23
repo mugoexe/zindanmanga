@@ -43,13 +43,21 @@ const pairs: [string, string, number][] = [
   ["muted-foreground", "card", 4.5],
   ["muted-foreground", "popover", 4.5],
   ["muted-foreground", "muted", 4.5],
+  ["muted-foreground", "secondary", 4.5],
   ["primary", "background", 4.5],
+  ["primary", "card", 4.5],
   ["destructive", "background", 4.5],
   ["destructive", "card", 4.5],
   ["input", "background", 3],
   ["input", "card", 3],
   ["ring", "background", 3],
+  ["ring", "card", 3],
 ];
+
+it("ölçüm bilinen değerleri verir", () => {
+  expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 5);
+  expect(contrast("#777777", "#ffffff")).toBeCloseTo(4.48, 2);
+});
 
 describe.each([":root", ".dark", ".reader-sepia"])(
   "%s renk kontrastı",
