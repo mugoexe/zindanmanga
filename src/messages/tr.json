@@ -108,6 +108,7 @@
     "working": "Bekle…",
     "signInPage": {
       "title": "Tekrar hoş geldin",
+      "googleConsent": "Google ile ilk kez giriyorsan hesabın oluşturulur; bu durumda {terms} ve {rules} kabul etmiş, {notice} okumuş olursun.",
       "noAccount": "Hesabın yok mu?",
       "forgot": "Şifremi unuttum"
     },

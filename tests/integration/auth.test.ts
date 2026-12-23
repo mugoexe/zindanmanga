@@ -2,6 +2,8 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { redis } from "@/lib/redis";
+import { SIGNUP_TERMS_VERSION } from "@/lib/legal-text";
+import { exportUserData } from "@/server/data-export";
 import { resetDatabase } from "./reset";
 
 const mails = vi.hoisted(
@@ -93,6 +95,31 @@ describe("kayıt", () => {
     });
     expect(user.accounts[0]?.password).toMatch(/^\$argon2id\$/);
     expect((await signIn("okur@example.com")).status).toBe(403);
+  });
+
+  it("kabul edilen şartların sürümünü hesapla saklar, veri kopyasına koyar", async () => {
+    const before = Date.now();
+    expect((await signUp("kule_2", "sartlar@example.com")).status).toBe(200);
+    const user = await db.user.findUniqueOrThrow({
+      where: { email: "sartlar@example.com" },
+    });
+    expect(user.termsVersion).toBe(SIGNUP_TERMS_VERSION);
+    expect(user.termsAcceptedAt?.getTime()).toBeGreaterThanOrEqual(before);
+    const copy = JSON.stringify(await exportUserData(user.id));
+    expect(copy).toContain(`"termsVersion":"${SIGNUP_TERMS_VERSION}"`);
+  });
+
+  it("istemci şartlar sürümünü kendisi yazamaz", async () => {
+    await signUp("kule_3", "sahte@example.com", {
+      termsVersion: "1999-01-01",
+      termsAcceptedAt: "1999-01-01T00:00:00Z",
+    });
+    const user = await db.user.findUnique({
+      where: { email: "sahte@example.com" },
+    });
+    expect(user?.termsVersion ?? SIGNUP_TERMS_VERSION).toBe(
+      SIGNUP_TERMS_VERSION,
+    );
   });
 
   it("kayıtlı e-postayı yanıtta belli etmez, sahibine haber verir", async () => {

@@ -42,6 +42,9 @@ model User {
   adultConfirmedAt DateTime?  @db.Timestamptz(3)
   // Verdiği tarihe göre 18 yaşından küçük. Aynı hesapla yeniden deneyemez.
   adultRejectedAt  DateTime?  @db.Timestamptz(3)
+  // Hesap açılırken kabul edilen kullanım şartları ve içerik kuralları (SIGNUP_TERMS_VERSION).
+  termsAcceptedAt  DateTime?  @db.Timestamptz(3)
+  termsVersion     String?    @db.VarChar(20)
   // Bu zamana dek yorum ve inceleme yazamaz.
   mutedUntil       DateTime?  @db.Timestamptz(3)
   // Premium üyeliğin bittiği an. Geçmişteyse ya da boşsa üyelik yok.

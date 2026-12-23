@@ -44,6 +44,8 @@ export async function exportUserData(userId: string) {
         image: true,
         role: true,
         adultConfirmedAt: true,
+        termsAcceptedAt: true,
+        termsVersion: true,
         twoFactorEnabled: true,
         createdAt: true,
         profile: { select: { bio: true, links: true, showActivity: true } },
