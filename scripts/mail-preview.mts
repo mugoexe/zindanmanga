@@ -36,6 +36,14 @@ const samples: Record<string, [string, string]> = {
         tr.mail.order[kind]
           .replace("{items}", "- Kara Kule posteri (50×70) × 1")
           .replace("{total}", "₺179,80")
+          .replace(
+            "{summary}",
+            "Ara toplam: ₺149,90\nKargo: ₺29,90\nToplam: ₺179,80",
+          )
+          .replace(
+            "{address}",
+            "Ada Yılmaz\nÖrnek Mah. 1. Sok. No: 3\nBornova / İzmir\n05000000000",
+          )
           .replace("{carrier}", tr.orders.carriers.yurtici)
           .replace("{tracking}", "YK123456789")
           .replace("{note}", "Ürün kullanılmış olarak geri geldi."),

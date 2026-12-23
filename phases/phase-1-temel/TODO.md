@@ -42,7 +42,7 @@
 ## Kabul kriterleri
 - [x] Kayıt, giriş, çıkış, profil akışı uçtan uca çalışıyor (1 Playwright testi)
 - [x] Yetkisiz kullanıcı admin ve başkasının profil ayarına erişemiyor
-- [ ] ARCHITECTURE.md bölüm 8’deki ilk beş madde karşılandı (kalan: admin 2FA ve IP kısıtı Faz 4’te, editör temizliği Faz 2’de)
+- [x] ARCHITECTURE.md bölüm 8’deki ilk beş madde karşılandı (23.12.2026 doğrulandı: admin 2FA ve IP kısıtı `src/server/guards.ts` ve `tests/e2e/two-factor.spec.ts`, editör belgesi izin listesi `src/lib/chapter-document.ts`; ayrıntı docs/SECURITY.md)
 - [x] Boş sayfalarda Lighthouse >= 90
 
 ## Bitiriş
