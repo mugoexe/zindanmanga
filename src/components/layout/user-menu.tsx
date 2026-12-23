@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  DownloadIcon,
   FlagIcon,
   LogOutIcon,
   SettingsIcon,
@@ -19,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
+import { clearOffline } from "@/lib/offline";
 import tr from "@/messages/tr.json";
 
 export function UserMenu({
@@ -42,6 +44,8 @@ export function UserMenu({
       toast.error(tr.auth.errors.generic);
       return;
     }
+    // Kayıtlı bölümler bu hesabındı: cihazda kalmasın.
+    await clearOffline().catch(() => {});
     router.push("/");
     router.refresh();
   }
@@ -71,6 +75,10 @@ export function UserMenu({
             {tr.account.viewProfile}
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem render={<Link href="/cevrimdisi" />}>
+          <DownloadIcon />
+          {tr.offline.title}
+        </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/hesap" />}>
           <SettingsIcon />
           {tr.account.settings}

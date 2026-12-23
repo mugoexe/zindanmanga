@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Literata } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/theme-provider";
+import { ServiceWorker } from "@/components/offline/service-worker";
 import { Toaster } from "@/components/ui/sonner";
 import { env } from "@/lib/env";
 import tr from "@/messages/tr.json";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           {children}
           <Toaster containerAriaLabel={tr.common.notifications} />
+          <ServiceWorker />
         </ThemeProvider>
       </body>
     </html>
