@@ -24,6 +24,8 @@ export async function exportUserData(userId: string) {
     wallet,
     purchases,
     unlocks,
+    tipsSent,
+    earnings,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
@@ -189,6 +191,30 @@ export async function exportUserData(userId: string) {
       },
     }),
     listOwnUnlocks(userId),
+    db.tip.findMany({
+      where: { senderId: userId },
+      orderBy: { id: "asc" },
+      select: {
+        amount: true,
+        message: true,
+        createdAt: true,
+        author: { select: { name: true } },
+        work: { select: { title: true } },
+      },
+    }),
+    // Yazar olarak kazançları. Gönderenin kimliği verilmez.
+    db.authorEarning.findMany({
+      where: { authorId: userId },
+      orderBy: { id: "asc" },
+      select: {
+        source: true,
+        gross: true,
+        feePercent: true,
+        fee: true,
+        net: true,
+        createdAt: true,
+      },
+    }),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -218,5 +244,7 @@ export async function exportUserData(userId: string) {
         }
       : null,
     chapterUnlocks: unlocks,
+    tipsSent,
+    earnings,
   };
 }

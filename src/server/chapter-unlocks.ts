@@ -1,10 +1,12 @@
-import { AgeRating, Role } from "@/generated/prisma/enums";
+import { AgeRating, EarningSource, Role } from "@/generated/prisma/enums";
 import { chapterLock, type ChapterLock } from "@/lib/chapter-lock";
 import { db } from "@/lib/db";
 import type { CurrentUser } from "@/lib/session";
+import { recordEarning } from "@/server/earnings";
 import { isStaff } from "@/server/guards";
 import { publicWorkFilter } from "@/server/public-works";
 import { failure, success, type ActionResult } from "@/server/result";
+import { getSettings } from "@/server/settings";
 import { publicChapter } from "@/server/visibility";
 import { spendTokens } from "@/server/wallet";
 
@@ -72,13 +74,25 @@ export async function unlockChapter(
   });
   if (existing) return success;
 
+  const { platformFeePercent } = await getSettings();
+  const authorId = chapter.work.authorId;
   const result = await spendTokens({
     userId: user.id,
     amount: lock.price,
     key: unlockKey(chapterId, user.id),
     then: async (tx, walletTxId) => {
-      await tx.chapterUnlock.create({
+      const unlock = await tx.chapterUnlock.create({
         data: { userId: user.id, chapterId, price: lock.price!, walletTxId },
+        select: { id: true },
+      });
+      // Okurun harcaması aynı işlemde yazarın kazancı olur.
+      await recordEarning(tx, {
+        authorId,
+        source: EarningSource.UNLOCK,
+        gross: lock.price!,
+        feePercent: platformFeePercent,
+        walletTxId,
+        unlockId: unlock.id,
       });
     },
   });

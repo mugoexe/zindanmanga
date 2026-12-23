@@ -97,6 +97,10 @@ export default async function WalletPage({
                       formatKurus(item.purchase.priceKurus),
                     )}
                   </span>
+                ) : item.tip ? (
+                  <span className="min-w-0 wrap-break-word text-muted-foreground">
+                    {t.tipTo.replace("{name}", item.tip.author.name)}
+                  </span>
                 ) : item.unlock ? (
                   <span className="min-w-0 wrap-break-word text-muted-foreground">
                     {t.spentOn

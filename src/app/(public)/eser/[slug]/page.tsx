@@ -12,6 +12,7 @@ import { LibraryControl } from "@/components/library/library-control";
 import { RatingSection } from "@/components/rating/rating-section";
 import { RatingSummary } from "@/components/rating/rating-summary";
 import { WorkProducts } from "@/components/shop/work-products";
+import { TipSection } from "@/components/tips/tip-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AgeGate } from "@/components/work/age-gate";
 import { AuthorBox } from "@/components/work/author-box";
@@ -235,6 +236,14 @@ export default async function WorkPage(props: Props) {
         </div>
       </Suspense>
       <div className="mt-16 grid max-w-3xl gap-16">
+        <Suspense fallback={<Skeleton className="h-48" />}>
+          <TipSection
+            workId={work.id}
+            authorId={author.id}
+            authorName={author.name}
+            path={`/eser/${work.slug}`}
+          />
+        </Suspense>
         <Suspense fallback={<Skeleton className="h-64" />}>
           <RatingSection
             workId={work.id}

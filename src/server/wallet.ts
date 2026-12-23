@@ -121,6 +121,7 @@ export async function listWalletTx(userId: string, cursor?: string) {
       balanceAfter: true,
       createdAt: true,
       purchase: { select: { priceKurus: true } },
+      tip: { select: { author: { select: { name: true } } } },
       // Bölüm silinmişse açma kaydı da gider, hareket kalır.
       unlock: {
         select: {

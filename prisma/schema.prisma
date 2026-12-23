@@ -88,6 +88,9 @@ model User {
   returnDecisions      ReturnRequest[]       @relation("ReturnDecider")
   wallet               Wallet?
   chapterUnlocks       ChapterUnlock[]
+  tipsSent             Tip[]                 @relation("TipSender")
+  tipsReceived         Tip[]                 @relation("TipAuthor")
+  earnings             AuthorEarning[]
   tokenPurchases       TokenPurchase[]
   productReviews       ProductReview[]
   wishlist             Wishlist[]
@@ -252,6 +255,7 @@ model Work {
   followers     Follow[]
   notifications Notification[]
   products      Product[]
+  tips          Tip[]
 
   @@index([authorId, updatedAt])
   @@index([status, publishedAt])
@@ -530,6 +534,12 @@ enum NotificationType {
   REPLY
   FOLLOWER
   MODERATION
+  TIP
+}
+
+enum EarningSource {
+  UNLOCK
+  TIP
 }
 
 /// Site içi bildirim. Metin saklanmaz, gösterilirken bağlı kayıtlardan kurulur.
@@ -544,6 +554,7 @@ model Notification {
   chapterId String?          @db.Uuid
   commentId String?          @db.Uuid
   actionId  String?          @db.Uuid
+  tipId     String?          @db.Uuid
   // Aynı anda çıkan bölüm sayısı.
   count     Int              @default(1) @db.SmallInt
   readAt    DateTime?        @db.Timestamptz(3)
@@ -555,6 +566,7 @@ model Notification {
   chapter Chapter?          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   comment Comment?          @relation(fields: [commentId], references: [id], onDelete: Cascade)
   action  ModerationAction? @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  tip     Tip?              @relation(fields: [tipId], references: [id], onDelete: Cascade)
 
   @@unique([userId, key])
   @@index([userId, id])
@@ -565,6 +577,7 @@ model Notification {
   @@index([chapterId])
   @@index([commentId])
   @@index([actionId])
+  @@index([tipId])
 }
 
 /// Satır yoksa varsayılanlar geçerlidir. E-posta özeti isteyene açılır.
@@ -1309,6 +1322,8 @@ model WalletTx {
   wallet   Wallet         @relation(fields: [userId], references: [userId], onDelete: Restrict)
   purchase TokenPurchase? @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
   unlock   ChapterUnlock?
+  tip      Tip?
+  earning  AuthorEarning?
 
   @@index([userId, id])
 }
@@ -1352,10 +1367,60 @@ model ChapterUnlock {
   walletTxId String   @unique @db.Uuid
   createdAt  DateTime @default(now()) @db.Timestamptz(3)
 
-  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict)
-  chapter  Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  walletTx WalletTx @relation(fields: [walletTxId], references: [id], onDelete: Restrict)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  chapter  Chapter        @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  walletTx WalletTx       @relation(fields: [walletTxId], references: [id], onDelete: Restrict)
+  earning  AuthorEarning?
 
   @@unique([userId, chapterId])
   @@index([chapterId])
+}
+
+// Okurdan yazara jetonla bahşiş. Mesaj yalnızca yazara görünür.
+model Tip {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  senderId   String   @db.Uuid
+  authorId   String   @db.Uuid
+  // Eser silinirse bahşiş kaydı kalır.
+  workId     String?  @db.Uuid
+  amount     Int
+  message    String?  @db.VarChar(280)
+  walletTxId String   @unique @db.Uuid
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  sender        User           @relation("TipSender", fields: [senderId], references: [id], onDelete: Restrict)
+  author        User           @relation("TipAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  work          Work?          @relation(fields: [workId], references: [id], onDelete: SetNull)
+  walletTx      WalletTx       @relation(fields: [walletTxId], references: [id], onDelete: Restrict)
+  earning       AuthorEarning?
+  notifications Notification[]
+
+  @@index([authorId, id])
+  @@index([senderId])
+  @@index([workId])
+}
+
+// Yazarın kazancı: her jeton harcamasının (bölüm açma, bahşiş) yazara düşen
+// payı. O anki platform payı yüzdesi kayda yazılır, sonradan değişse de eski
+// kayıt doğru kalır. Değiştirilemez ve silinemez (tetikleyici).
+model AuthorEarning {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  authorId   String        @db.Uuid
+  source     EarningSource
+  gross      Int
+  feePercent Int
+  fee        Int
+  net        Int
+  // Karşılığı olan okur harcaması. Bir harcamanın bir kazancı olur.
+  walletTxId String        @unique @db.Uuid
+  unlockId   String?       @unique @db.Uuid
+  tipId      String?       @unique @db.Uuid
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+
+  author   User           @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  walletTx WalletTx       @relation(fields: [walletTxId], references: [id], onDelete: Restrict)
+  unlock   ChapterUnlock? @relation(fields: [unlockId], references: [id], onDelete: SetNull)
+  tip      Tip?           @relation(fields: [tipId], references: [id], onDelete: Restrict)
+
+  @@index([authorId, id])
 }
