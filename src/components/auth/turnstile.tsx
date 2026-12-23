@@ -62,7 +62,11 @@ export function Turnstile({
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         onReady={() => setReady(true)}
       />
-      <div ref={container} className="min-h-[65px]" />
+      <div
+        ref={container}
+        data-third-party="turnstile"
+        className="min-h-[65px]"
+      />
     </>
   );
 }
