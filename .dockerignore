@@ -2,9 +2,14 @@
 .github
 node_modules
 .next
-.env
-.env.*
+.claude
+# Sırlar hangi klasörde olursa olsun imaja girmez (kökteki kural alt klasörü kapsamaz).
+**/.env
+**/.env.*
 !.env.example
+**/*.pem
+**/*.key
+tsconfig.tsbuildinfo
 src/generated
 backups
 mail-preview

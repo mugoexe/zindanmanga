@@ -62,7 +62,7 @@ export function evaluateAlerts(
   return alerts;
 }
 
-async function timeHealth(): Promise<number | null> {
+async function timeHealthOnce(): Promise<number | null> {
   const started = performance.now();
   try {
     const response = await fetch(new URL("/api/health", env.AUTH_URL), {
@@ -73,6 +73,20 @@ async function timeHealth(): Promise<number | null> {
     return Math.round(performance.now() - started);
   } catch {
     return null;
+  }
+}
+
+const HEALTH_ATTEMPTS = 3;
+
+/**
+ * Kurulumda worker uygulamayla aynı anda yeniden başlar; ilk istek uygulama
+ * dinlemeye başlamadan gelebilir. Tek düşen istek alarm sayılmaz.
+ */
+async function timeHealth(gapMs: number): Promise<number | null> {
+  for (let attempt = 1; ; attempt++) {
+    const ms = await timeHealthOnce();
+    if (ms !== null || attempt === HEALTH_ATTEMPTS) return ms;
+    await new Promise((resolve) => setTimeout(resolve, gapMs));
   }
 }
 
@@ -88,6 +102,7 @@ interface QueueCounts {
 export async function collectMetrics(
   queue: QueueCounts,
   now = new Date(),
+  healthGapMs = 5_000,
 ): Promise<Metrics> {
   const [counts, jobFailures, pagesStuck, disk, requestErrors, healthMs] =
     await Promise.all([
@@ -101,7 +116,7 @@ export async function collectMetrics(
       }),
       diskUsedRatio(),
       recentEvents("request_error", WINDOW_MINUTES, now),
-      timeHealth(),
+      timeHealth(healthGapMs),
     ]);
   return {
     queueWaiting: counts.wait ?? 0,

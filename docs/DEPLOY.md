@@ -20,7 +20,7 @@ Hesap açmak, ödeme yapmak ve anahtar girmek proje sahibinin işidir. Bu belge 
 2. DNS kayıtları (turuncu bulut açık, yani proxy'li):
    - `zindan` → A → VPS IP'si.
    - `staging.zindan` → A → staging sunucusunun IP'si.
-   - `cdn.zindan` → R2 kovasına özel alan adı (R2 ayarlarından bağlanır).
+   - Görseller için ayrı alan adı gerekmez: kapaklar (`/api/covers/...`) ve sayfa görselleri (`/api/pages/...`) uygulamanın kendi adresinden verilir, Cloudflare bunları aynı alan adında önbelleğe alır. R2 kovası herkese açık yapılmaz.
 3. SSL/TLS ayarları:
    - Şifreleme modu **Full (strict)**.
    - Always Use HTTPS açık. HSTS uygulama zaten gönderiyor.
@@ -61,6 +61,7 @@ E-posta gönderen alan adı için SPF, DKIM ve DMARC kayıtları Cloudflare DNS'
 git clone https://github.com/mugoexe/zindanmanga.git /srv/zindan
 cd /srv/zindan
 cp .env.production.example .env.production
+chmod 600 .env.production   # anahtarları yalnızca sahibi okusun
 bash deploy/deploy.sh
 ```
 
@@ -68,7 +69,7 @@ bash deploy/deploy.sh
 1. PostgreSQL ve Redis'i açar.
 2. Migrasyonları uygular.
 3. Uygulama imajını derler.
-4. `app1`, `app2`, `worker` ve `nginx`'i başlatır.
+4. `app1`, `app2`, `worker`, `scanner` (ClamAV) ve `nginx`'i başlatır. ClamAV ilk açılışta imzaları indirir; birkaç dakika hazır olmaz, o sırada yüklenen sayfalar sırada bekler.
 
 Next.js sayfa kabuklarını derleme sırasında veritabanından önceden çizdiği için imaj, veritabanı ağına bağlanarak derlenir. Bu yüzden önce veritabanı açılır.
 
@@ -85,12 +86,18 @@ Sonra:
 cd /srv/zindan && git pull && bash deploy/deploy.sh
 ```
 
+- Önce örnekte yeni anahtar var mı bakılır; çıktıda `<` ile başlayan satırlar `.env.production`'a eklenir:
+  `diff <(grep -oE '^[A-Z_]+=' .env.production.example | sort -u) <(grep -oE '^[A-Z_]+=' .env.production | sort -u)`
+- Paketler derlemeler arasında önbellekte tutulur; yalnızca `pnpm-lock.yaml` değişince yeni paketler indirilir.
+
 - İmaj derlenirken eski kapsayıcılar çalışmaya devam eder. Yalnızca son adımda birkaç saniyelik kesinti olur.
 - Migrasyon geri alınamaz bir değişiklik içeriyorsa önce `pnpm db:backup` alınır.
 
 ## 6. Yedek
 
-docs/OPERATIONS.md, "Canlıda" bölümündeki cron satırı sunucuya eklenir. Sunucuda `pnpm` yoksa aynı betik kapsayıcıdaki `pg_dump` ile çalışır: `PG_CONTAINER=zindan-prod-postgres-1 DATABASE_URL=postgresql://zindan:...@localhost:5432/zindan bash scripts/db-backup.sh`.
+docs/OPERATIONS.md, "Canlıda" bölümündeki cron satırı sunucuya eklenir. Sunucuda `pnpm` yoksa aynı betik kapsayıcıdaki `pg_dump` ile çalışır: `PG_CONTAINER=zindan-prod-postgres-1 DATABASE_URL=postgresql://zindan:...@localhost:5432/zindan bash scripts/db-backup.sh`. Kapsayıcı adı `docker compose -f compose.prod.yml ps` çıktısında görünür (podman'da `zindan-prod_postgres_1`).
+
+Her güncellemeden önce, özellikle yeni migrasyon varsa, elle bir yedek alınır; migrasyon geri alınamaz, geri dönüş yedekten olur.
 
 Yedek alındıktan sonra ayda bir `db:restore-check` çalıştırılır.
 
@@ -99,7 +106,8 @@ Yedek alındıktan sonra ayda bir `db:restore-check` çalıştırılır.
 - [ ] `https://zindan.shvazar.com` açılıyor, http https'e yönleniyor, sertifika Cloudflare'in.
 - [ ] Sunucu IP'sine doğrudan bağlanınca yanıt gelmiyor (güvenlik duvarı).
 - [ ] Kayıt, doğrulama e-postası (gelen kutusuna düşüyor), giriş, Google ile giriş.
-- [ ] Kapak yükleme R2'ye gidiyor, `cdn.zindan.shvazar.com`'dan açılıyor.
+- [ ] Kapak yükleme R2'ye gidiyor; kapak `/api/covers/...` adresinden açılıyor ve ikinci istekte yanıtta `cf-cache-status: HIT` var.
+- [ ] `docker compose ... ps` çıktısında `scanner` çalışıyor; worker günlüğünde ClamAV bağlantı hatası yok.
 - [ ] Stüdyoda görsel bölüm sayfası yükleniyor (tarayıcı konsolunda CORS hatası yok).
 - [ ] Görsel bölüm okunuyor; sayfa görseli adresi `?e=…&s=…` olmadan açılınca 403 dönüyor.
 - [ ] Yönetici iki aşamalı girişi kuruldu, yedek kodlar saklandı.
@@ -137,6 +145,23 @@ Aynı yığın bu makinede podman ile kuruldu (8080/8443, kendinden imzalı sert
 - Önceki ayar (`max_conns=64`) ile istekler Node içinde birikip 15 sn zaman aşımına düşüyordu, bu yüzden 16'ya indirildi.
 
 Rootless podman derleme sırasında özel ağa bağlanamadığından yerelde imaj, veritabanı portu geçici olarak açılıp `--network host` ile derlendi. Sunucudaki Docker'da `deploy.sh` olduğu gibi çalışır. Yerel denemenin verisi `zindan-prod_postgres-data` ve `zindan-prod_redis-data` birimlerinde duruyor.
+
+## Canlıya çıkış provası (23.12.2026)
+
+20.12'deki veriyle (16 migrasyon) duran yerel kurulum, sunucudaki güncelleme gibi yeni sürüme taşındı:
+- Önce yedek alındı (100 KB, 1 sn). 16 yeni migrasyon eski verinin üstüne hatasız uygulandı, toplam 32.
+- İmaj yeniden derlendi, `app1`, `app2`, `worker`, `nginx` başladı. `/api/health` `{"ok":true,"database":true,"redis":true}` döndü. Ana sayfa, `/kesfet`, `/giris`, `robots.txt`, `sitemap.xml`, manifest 200; http https'e yönlendi, güvenlik başlıkları geldi; uygulama günlüklerinde hata yok.
+- Worker açıldı, saklama süreleri uygulandı, `ops.metrics` ve `ops.usage` satırları yazıldı.
+- Migrasyon öncesi ve sonrası iki yedek `db:restore-check` ile geçici veritabanına yüklendi (34 ve 62 tablo, satır sayıları tuttu, 1 sn). Geçici veritabanları silindi.
+
+Provada bulunup düzeltilenler:
+- `deploy.sh` ClamAV kapsayıcısını (`scanner`) hiç başlatmıyordu; yüklenen sayfalar taranmadan sırada kalacaktı.
+- `.dockerignore` yalnızca kökteki `.env`'i dışlıyordu: alt klasördeki (ör. `.claude/worktrees/*/.env`) sırlar imaja giriyordu, imaj 4,3 GB'a çıkıyordu. Artık her klasördeki `.env*`, `*.pem`, `*.key` ve `.claude` dışarıda; imaj 1,6 GB.
+- Worker'ın sağlık ölçümü açılışta uygulama henüz dinlemezken tek istekte düşüp her kurulumda "site yanıt vermiyor" alarmı verebiliyordu; artık 5 sn arayla 3 kez dener.
+- `.env.production.example`'da iyzico, `OPS_ALERT_EMAIL` ve `STORAGE_BUDGET_GB` eksikti; kullanılmayan `STORAGE_PUBLIC_URL` ve `SIGNED_URL_SECRET` kaldırıldı. Ayrı `cdn.` alan adı gerekmediği belgeye yazıldı.
+- Kurulumda paketler her seferinde yeniden indiriliyordu; artık derlemeler arası önbellekte.
+
+Provada denenemeyenler: ClamAV (imza indirmesi yüzlerce MB), gerçek R2, e-posta, Cloudflare önbelleği ve Turnstile. Bunlar staging'de §7 listesiyle denenir.
 
 İmaj 1,6 GB: worker TypeScript'i doğrudan çalıştırdığı için tüm bağımlılıklar içinde. İleride worker derlenip `next build` çıktısı standalone yapılarak küçültülebilir.
 

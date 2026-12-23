@@ -22,6 +22,8 @@ echo "3/4 Uygulama imajı"
 "$RUNTIME" build --network "${BUILD_NETWORK:-${PROJECT}_default}" \
   --secret id=env,src="${BUILD_ENV_FILE:-.env.production}" -t zindan:latest .
 
-echo "4/4 Uygulama, worker, nginx"
-"${COMPOSE[@]}" up -d --no-build app1 app2 worker nginx
+echo "4/4 Uygulama, worker, virüs tarayıcı, nginx"
+# scanner hiçbir hizmetin bağımlılığı değil (ilk açılışta imzaları indirirken
+# dakikalarca hazır olmaz); adıyla başlatılmazsa yüklenen sayfalar taranmaz.
+"${COMPOSE[@]}" up -d --no-build app1 app2 worker scanner nginx
 "${COMPOSE[@]}" ps
