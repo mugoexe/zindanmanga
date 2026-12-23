@@ -8,7 +8,9 @@ import {
   collectMetrics,
   evaluateAlerts,
   notifyAlerts,
+  recordRestoreDrill,
   runBackupCheck,
+  runRestoreDrillCheck,
   runUsageCheck,
   type Metrics,
 } from "@/server/ops-check";
@@ -26,6 +28,7 @@ vi.mock("next/server", () => ({ connection: async () => undefined }));
 const env = vi.hoisted(() => ({
   OPS_ALERT_EMAIL: "ekip@example.com" as string | undefined,
   STORAGE_BUDGET_GB: 1,
+  BACKUP_S3_BUCKET: "yedek" as string | undefined,
 }));
 vi.mock("@/lib/env", async (original) => {
   const actual = await original<typeof import("@/lib/env")>();
@@ -89,6 +92,7 @@ beforeEach(async () => {
   await clearOpsKeys();
   sendMail.mockReset();
   env.OPS_ALERT_EMAIL = "ekip@example.com";
+  env.BACKUP_S3_BUCKET = "yedek";
   vi.unstubAllGlobals();
 });
 
@@ -250,6 +254,48 @@ describe("yedek tazeliği", () => {
 
   it("kova tanımlı değilse denetim kapalı", async () => {
     expect(await runBackupCheck(now, async () => undefined)).toBeUndefined();
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+});
+
+describe("geri yükleme tatbikatı", () => {
+  const day = 86_400_000;
+  const start = new Date("2026-12-01T05:00:00Z");
+  const later = (days: number) => new Date(start.getTime() + days * day);
+  const mailText = () =>
+    (sendMail.mock.calls.at(-1)?.[0] as { text: string } | undefined)?.text;
+
+  it("hiç yapılmadıysa alarm, başarılı tatbikattan sonra 35 gün sessiz", async () => {
+    expect(await runRestoreDrillCheck(start)).toBeNull();
+    expect(mailText()).toContain("hiç yapılmadı");
+    await clearOpsKeys();
+    sendMail.mockReset();
+
+    await recordRestoreDrill(true, "62 tablo, 144 satır", start);
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(await runRestoreDrillCheck(later(35))).toBe(35);
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(await runRestoreDrillCheck(later(36))).toBe(36);
+    expect(mailText()).toContain("36 gün önce");
+  });
+
+  it("başarısız tatbikat hemen alarm verir, son başarılı zaman korunur", async () => {
+    await recordRestoreDrill(true, "ilk", start);
+    await recordRestoreDrill(false, "Geri yükleme başarısız", later(30));
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    expect(mailText()).toContain("başarısız");
+    const row = await db.siteSetting.findUniqueOrThrow({
+      where: { key: "ops.restoreDrill" },
+    });
+    expect(row.value).toMatchObject({ ok: false, at: start.toISOString() });
+    await clearOpsKeys();
+    expect(await runRestoreDrillCheck(later(31))).toBe(31);
+    expect(sendMail).toHaveBeenCalledTimes(2);
+  });
+
+  it("sunucu dışı yedek tanımlı değilse denetim kapalı", async () => {
+    env.BACKUP_S3_BUCKET = undefined;
+    expect(await runRestoreDrillCheck(start)).toBeUndefined();
     expect(sendMail).not.toHaveBeenCalled();
   });
 });
