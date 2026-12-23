@@ -13,6 +13,8 @@ const items = [
   { href: "/admin/duyurular", label: t.tabs.announcements },
   { href: "/admin/magaza", label: t.tabs.shop },
   { href: "/admin/siparisler", label: t.tabs.orders },
+  { href: "/admin/odemeler", label: t.tabs.payouts },
+  { href: "/admin/mutabakat", label: t.tabs.reconciliation },
   { href: "/moderasyon", label: t.tabs.moderation },
 ];
 

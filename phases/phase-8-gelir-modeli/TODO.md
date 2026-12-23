@@ -23,18 +23,18 @@
 - [x] Abonelik durumu ve yenileme akışı
 
 ## Blok E: Yazar kazanç paneli
-- [ ] Kazanç özeti (bahşiş, kilitli bölüm), dönem filtresi
-- [ ] Manuel ödeme (payout) talebi ve admin onay akışı
-- [ ] Mutabakat raporu (platform geliri, yazar payı, bekleyen)
+- [x] Kazanç özeti (bahşiş, kilitli bölüm), dönem filtresi
+- [x] Manuel ödeme (payout) talebi ve admin onay akışı
+- [x] Mutabakat raporu (platform geliri, yazar payı, bekleyen)
 
 ## Blok F: Reklam (isteğe bağlı)
 - [ ] Reklam alanları, +18 içerikte reklam kuralları
 - [ ] Reklamsız (premium) kullanıcıya gösterme
 
 ## Kabul kriterleri
-- [ ] Jeton al, bölüm aç, yazar panelinde kazanç görünür
-- [ ] Mutabakat raporu bakiyelerle tutuyor (kayıp/çift kayıt yok)
-- [ ] Yetkisiz kullanıcı kilitli bölüm içeriğine API’den erişemiyor
+- [x] Jeton al, bölüm aç, yazar panelinde kazanç görünür
+- [x] Mutabakat raporu bakiyelerle tutuyor (kayıp/çift kayıt yok)
+- [x] Yetkisiz kullanıcı kilitli bölüm içeriğine API’den erişemiyor
 
 ## Başlangıç promptu
 ```
