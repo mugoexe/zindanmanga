@@ -108,3 +108,111 @@ test("şikâyet, kaldırma, bildirim, itiraz ve geri getirme", async ({
     "Sayfa bulunamadı",
   );
 });
+
+test("eser şikâyeti: reddedilen şikâyet eseri bırakır, kaldırma okurlardan gizler", async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const [author, reader, reader2, mod] = await Promise.all([
+    createUser({}),
+    createUser({}),
+    createUser({}),
+    createUser({ role: "MODERATOR" }),
+  ]);
+  const now = new Date();
+  const title = `Kara Kule ${randomUUID().slice(0, 8)}`;
+  const work = await db.work.create({
+    data: {
+      authorId: author.id,
+      title,
+      slug: `kule-${randomUUID()}`,
+      synopsis: "",
+      genreSlug: "fantastik",
+      ageRating: "GENERAL",
+      originalConfirmedAt: now,
+      status: "PUBLISHED",
+      publishedAt: now,
+      chapters: {
+        create: {
+          number: 1,
+          title: "Kapı",
+          status: "PUBLISHED",
+          publishedAt: now,
+          text: {
+            create: {
+              content: {
+                type: "doc",
+                content: [
+                  {
+                    type: "paragraph",
+                    content: [{ type: "text", text: "Kule sessizdi." }],
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    },
+    include: { chapters: true },
+  });
+  const path = `/eser/${work.slug}`;
+  const chapterPath = `/oku/${work.slug}/${work.chapters[0]?.id ?? ""}`;
+
+  async function report(email: string, reason: string, details: string) {
+    const r = await openAs(browser, email, path);
+    await r.main.getByRole("button", { name: "Şikâyet et" }).click();
+    const dialog = r.page.getByRole("dialog");
+    await dialog.getByLabel(reason).check();
+    await dialog.getByLabel(/Açıklama/).fill(details);
+    await dialog.getByRole("button", { name: "Şikâyeti gönder" }).click();
+    await expect(r.page.getByText("Şikâyetin alındı")).toBeVisible();
+    return r;
+  }
+
+  async function decide(kind: string, note: string) {
+    await m.page.goto("/moderasyon");
+    const row = m.main.getByRole("listitem").filter({ hasText: title });
+    await row.getByRole("link", { name: "İncele" }).click();
+    await m.main.getByLabel("Ne yapılsın?").selectOption(kind);
+    await m.main.getByLabel("Kişiye gösterilecek açıklama").fill(note);
+    await m.main.getByRole("button", { name: "Kararı uygula" }).click();
+    await expect(m.page).toHaveURL("/moderasyon");
+    await expect(m.main.getByText(title).filter({ visible: true })).toHaveCount(
+      0,
+    );
+  }
+
+  // Asılsız şikâyet reddedilir: eser yerinde kalır, sıradan düşer.
+  await report(reader.email, "Spam veya reklam", "Reklam gibi duruyor.");
+  const m = await openAsStaff(browser, mod.email, "/moderasyon");
+  await decide("Şikâyeti reddet", "Eser kurallara uygun.");
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto(path);
+  await expect(guest.getByRole("heading", { level: 1 })).toHaveText(title);
+
+  // Haklı şikâyet: eser ve bölümü okurlardan gizlenir.
+  const r2 = await report(
+    reader2.email,
+    "Nefret söylemi",
+    "Bir grubu aşağılıyor.",
+  );
+  await decide("İçeriği kaldır", "Nefret söylemi içeriyor.");
+  for (const page of [guest, r2.page]) {
+    for (const url of [path, chapterPath]) {
+      await page.goto(url);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "Sayfa bulunamadı",
+      );
+    }
+  }
+
+  // Yazar stüdyoda kaldırıldığını, kararlar sayfasında gerekçeyi görür.
+  const a = await openAs(browser, author.email, `/studyo/${work.id}`);
+  await expect(a.main.getByText(/okurlardan gizlendi/)).toBeVisible();
+  await a.page.goto("/hesap/kararlar");
+  await expect(a.main.getByText("Nefret söylemi içeriyor.")).toBeVisible();
+  await expect(a.main.getByRole("button", { name: "İtiraz et" })).toBeVisible();
+  // Reddedilen şikâyet yazara karar olarak görünmez.
+  await expect(a.main.getByText("Eser kurallara uygun.")).toHaveCount(0);
+});
