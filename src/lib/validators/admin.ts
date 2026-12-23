@@ -1,4 +1,5 @@
 import { FilterAction, Role, UserStatus } from "@/generated/prisma/enums";
+import { FEE_PERCENT_MAX } from "@/lib/tips";
 import { singleLine } from "@/lib/validators/text";
 import { z } from "@/lib/zod";
 import tr from "@/messages/tr.json";
@@ -26,6 +27,16 @@ export const settingsSchema = z.object({
   firstChapterReview: z.preprocess(
     (value) => value === "on" || value === true,
     z.boolean(),
+  ),
+  // Formdan metin gelir; boş ya da tam sayı olmayan değer reddedilir.
+  platformFeePercent: z.preprocess(
+    (value) =>
+      typeof value === "string" && value.trim() !== "" ? Number(value) : value,
+    z
+      .number(tr.admin.settings.feeInvalid)
+      .int(tr.admin.settings.feeInvalid)
+      .min(0, tr.admin.settings.feeInvalid)
+      .max(FEE_PERCENT_MAX, tr.admin.settings.feeInvalid),
   ),
 });
 

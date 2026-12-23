@@ -15,8 +15,8 @@
 - [x] Sunucu tarafı erişim kontrolü (istemci gizlemesine güvenme)
 
 ## Blok C: Bahşiş
-- [ ] Okurdan yazara bahşiş, mesaj, bildirim
-- [ ] Platform komisyonu ayarı
+- [x] Okurdan yazara bahşiş, mesaj, bildirim
+- [x] Platform komisyonu ayarı
 
 ## Blok D: Premium üyelik (isteğe bağlı)
 - [ ] Reklamsız okuma, rozet, ek özellikler

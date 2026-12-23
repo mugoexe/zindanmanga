@@ -63,6 +63,7 @@ const messages: Record<string, string> = {
   ADDRESS_REQUIRED: t.addressRequired,
   TOKEN_PAYMENT_FAILED: t.tokenPaymentFailed,
   INSUFFICIENT_TOKENS: t.insufficientTokens,
+  TIP_SELF: t.tipSelf,
   UNLOCK_PRICE_CHANGED: t.unlockPriceChanged,
   CHAPTER_NOT_FOR_SALE: t.notForSale,
   STATUS_CHANGED: t.statusChanged,

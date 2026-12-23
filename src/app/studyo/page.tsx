@@ -28,7 +28,14 @@ export default async function StudioPage({
     <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-4xl font-bold tracking-tight">{t.works}</h1>
-        {user.username && <ButtonLink href="/studyo/yeni">{t.new}</ButtonLink>}
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/studyo/kazanc" variant="outline">
+            {tr.earnings.link}
+          </ButtonLink>
+          {user.username && (
+            <ButtonLink href="/studyo/yeni">{t.new}</ButtonLink>
+          )}
+        </div>
       </div>
       {!user.username && (
         <div className="mt-8 flex flex-wrap items-center gap-4">

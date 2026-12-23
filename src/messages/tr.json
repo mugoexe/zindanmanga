@@ -221,6 +221,7 @@
       "addressRequired": "Önce bir fatura adresi ekle.",
       "tokenPaymentFailed": "Ödeme sayfası açılamadı. Biraz sonra yeniden dene.",
       "insufficientTokens": "Bakiyen yetmiyor. Cüzdanından jeton alabilirsin.",
+      "tipSelf": "Kendi eserine bahşiş gönderemezsin.",
       "unlockPriceChanged": "Yazar fiyatı az önce değiştirdi. Yeni fiyatı gör ve yeniden dene.",
       "notForSale": "Bu bölüm jetonla açılmıyor, açılış tarihini bekle."
     }
@@ -499,6 +500,9 @@
     "settings": {
       "title": "Ayarlar",
       "firstChapterReview": "Yeni yazarların ilk bölümü moderatör onayından geçsin",
+      "fee": "Platform payı (yüzde)",
+      "feeHint": "Bölüm açma ve bahşişte okurun harcadığı jetondan platformun aldığı pay, 0 ile 50 arası. Yalnızca yeni harcamalara uygulanır.",
+      "feeInvalid": "0 ile 50 arasında bir tam sayı olmalı.",
       "save": "Kaydet",
       "saved": "Ayarlar kaydedildi"
     },
@@ -1133,6 +1137,7 @@
     "newest": "En yeni bildirimler",
     "chapter": "{work}: {chapter} yayımlandı",
     "chapters": "{work}: {count} yeni bölüm yayımlandı",
+    "tip": "{name}, {work} için {amount} jeton bahşiş gönderdi",
     "reply": "{name} yorumuna yanıt verdi: {work}",
     "follower": "{name} seni takip etmeye başladı",
     "tab": "Bildirimler",
@@ -2254,11 +2259,45 @@
     },
     "paidWith": "{price} ödendi",
     "spentOn": "{work}, {chapter}",
+    "tipTo": "Bahşiş: {name}",
     "after": "Sonrası: {count}",
     "result": {
       "PAID": "Ödemen alındı, {tokens} jeton cüzdanına yüklendi.",
       "PENDING": "Ödemen henüz doğrulanmadı. Birkaç dakika içinde yüklenir; yüklenmezse bize yaz.",
       "CANCELLED": "Ödeme tamamlanmadı, kartından para çekilmedi."
     }
+  },
+  "tips": {
+    "title": "{name} adlı yazara bahşiş gönder",
+    "lead": "Beğendiysen jetonla destek ol. Mesajını yalnızca yazar görür.",
+    "signIn": "Bahşiş göndermek için giriş yap",
+    "empty": "Bahşiş göndermek için cüzdanında jeton olmalı.",
+    "amount": "Tutar",
+    "preset": "{amount} jeton",
+    "custom": "Başka bir tutar (jeton)",
+    "amountInvalid": "1 ile 1000 arasında bir tam sayı gir.",
+    "message": "Mesaj (isteğe bağlı, en fazla 280 karakter)",
+    "send": "Bahşiş gönder",
+    "sent": "{amount} jeton bahşiş gönderildi"
+  },
+  "earnings": {
+    "link": "Kazançlarım",
+    "title": "Kazançlarım",
+    "lead": "Okurların bölüm açma ve bahşiş için harcadığı jetonlardan sana düşen pay. Platform payı harcama anındaki orana göre ayrılır.",
+    "gross": "Okurların harcadığı",
+    "fee": "Platform payı",
+    "net": "Sana kalan",
+    "tokens": "{count} jeton",
+    "history": "Hareketler",
+    "empty": "Henüz kazancın yok.",
+    "older": "Daha eski hareketler",
+    "unlock": "Bölüm açma: {work}, {chapter}",
+    "unlockGone": "Bölüm açma (silinmiş bölüm)",
+    "tip": "Bahşiş: {name}",
+    "tipWork": "{work} için",
+    "deletedUser": "Silinmiş hesap",
+    "split": "{gross} jeton, %{percent} pay: {fee} jeton",
+    "reportSender": "Göndereni şikâyet et",
+    "payoutNote": "Kazancın jeton olarak birikir. Ödeme ve çekim sonraki aşamada açılacak."
   }
 }

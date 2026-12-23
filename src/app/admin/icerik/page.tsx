@@ -76,7 +76,10 @@ export default async function ContentPage({
   return (
     <>
       <SettingsSection title={tr.admin.settings.title}>
-        <SettingsForm firstChapterReview={settings.firstChapterReview} />
+        <SettingsForm
+          firstChapterReview={settings.firstChapterReview}
+          platformFeePercent={settings.platformFeePercent}
+        />
       </SettingsSection>
       <SettingsSection title={f.title} lead={f.lead}>
         <TermForm />

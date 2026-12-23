@@ -406,10 +406,12 @@ export function RemoveTermButton({ id, term }: { id: string; term: string }) {
 
 export function SettingsForm({
   firstChapterReview,
+  platformFeePercent,
 }: {
   firstChapterReview: boolean;
+  platformFeePercent: number;
 }) {
-  const { formError, pending, disabled, onSubmit } = useForm(
+  const { errors, formError, pending, disabled, onSubmit } = useForm(
     settingsSchema,
     saveSettingsAction,
     () => toast.success(t.settings.saved),
@@ -420,6 +422,18 @@ export function SettingsForm({
         name="firstChapterReview"
         label={t.settings.firstChapterReview}
         defaultChecked={firstChapterReview}
+      />
+      <FormField
+        name="platformFeePercent"
+        label={t.settings.fee}
+        hint={t.settings.feeHint}
+        error={errors.platformFeePercent}
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={50}
+        step={1}
+        defaultValue={platformFeePercent}
       />
       <FormError message={formError} />
       <Button type="submit" disabled={disabled} className="justify-self-start">

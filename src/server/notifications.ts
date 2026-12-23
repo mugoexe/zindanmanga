@@ -199,6 +199,7 @@ export const visibleNotification = (
     },
     { type: NotificationType.FOLLOWER, actor: active },
     { type: NotificationType.MODERATION },
+    { type: NotificationType.TIP, actor: active, tip: { isNot: null } },
   ],
 });
 
@@ -233,10 +234,11 @@ export async function listNotifications(user: Reader, before?: string) {
       chapter: { select: { id: true, number: true } },
       comment: { select: { parentId: true, chapterId: true } },
       action: { select: { kind: true, until: true } },
+      tip: { select: { amount: true } },
     },
   });
   const items = rows.slice(0, PAGE_SIZE).map((row) => {
-    const { actor, work, chapter, comment, action } = row;
+    const { actor, work, chapter, comment, action, tip } = row;
     const base = {
       id: row.id,
       isUnread: row.readAt === null,
@@ -251,6 +253,19 @@ export async function listNotifications(user: Reader, before?: string) {
         href: "/hesap/kararlar",
         text: (texts[action.kind] ?? "").replace("{date}", () =>
           action.until ? formatDateTime(action.until) : "",
+        ),
+      };
+    }
+    if (tip) {
+      return {
+        ...base,
+        href: "/studyo/kazanc",
+        text: t.tip.replace(/\{(name|work|amount)\}/g, (_, field) =>
+          field === "name"
+            ? name
+            : field === "work"
+              ? title
+              : String(tip.amount),
         ),
       };
     }

@@ -312,3 +312,43 @@ test("okur ücretli bölümü jetonla açar, bakiye düşer, metin gelir", async
   await page.goto("/hesap/cuzdan");
   await expect(page.getByText("Saklı Fener, Bölüm 2")).toBeVisible();
 });
+
+// Faz 8 Blok C: okur eser sayfasından yazara bahşiş gönderir.
+test("okur yazara mesajlı bahşiş gönderir, yazarın kazancı yazılır", async ({
+  page,
+}) => {
+  const work = await createWork("AGE_13");
+  const user = await createUser({});
+  await db.wallet.create({
+    data: {
+      userId: user.id,
+      balance: 80,
+      transactions: {
+        create: {
+          kind: "ADJUSTMENT",
+          amount: 80,
+          balanceAfter: 80,
+          key: `e2e:${user.id}`,
+        },
+      },
+    },
+  });
+  await page.goto(`/giris?sonra=${encodeURIComponent(work.path)}`);
+  await fillSignIn(page, user.email);
+  await expect(page).toHaveURL(work.path);
+
+  const section = page.getByRole("region", { name: /bahşiş gönder/ });
+  await expect(section.getByText("Bakiyen: 80 jeton")).toBeVisible();
+  await section.getByRole("button", { name: "50 jeton" }).click();
+  await section.getByLabel(/^Mesaj/).fill("Kalemine sağlık!");
+  await section.getByRole("button", { name: "Bahşiş gönder" }).click();
+  await expect(page.getByText("50 jeton bahşiş gönderildi")).toBeVisible();
+  await expect(section.getByText("Bakiyen: 30 jeton")).toBeVisible();
+
+  const tip = await db.tip.findFirstOrThrow({
+    where: { senderId: user.id },
+    include: { earning: true },
+  });
+  expect(tip).toMatchObject({ amount: 50, message: "Kalemine sağlık!" });
+  expect(tip.earning).toMatchObject({ gross: 50 });
+});
