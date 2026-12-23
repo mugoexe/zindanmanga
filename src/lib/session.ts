@@ -28,6 +28,7 @@ export const getCurrentUser = cache(async () => {
       adultConfirmedAt: true,
       adultRejectedAt: true,
       mutedUntil: true,
+      premiumUntil: true,
       twoFactorEnabled: true,
       createdAt: true,
     },

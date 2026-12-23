@@ -14,6 +14,8 @@ import { VisualChapter } from "@/components/reader/visual-chapter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChapterContent } from "@/components/work/chapter-content";
 import { chapterLock, type ChapterLock } from "@/lib/chapter-lock";
+import { premiumOpens } from "@/lib/premium";
+import { ButtonLink } from "@/components/ui/button-link";
 import { formatDateTime } from "@/lib/format-date";
 import { signInPath } from "@/lib/next-path";
 import { READER_COOKIE } from "@/lib/reader-settings";
@@ -117,7 +119,12 @@ export default async function ReaderPage(props: Props) {
   const path = `/oku/${work.slug}/${chapter.id}`;
   // Hak sunucuda, her istekte sorulur: yazar, moderasyon ya da açmış okur.
   const lock = chapterLock(chapter);
-  if (lock && !(await canReadLocked(user, chapter.id, work.author.id))) {
+  // Premium okur fiyatsız erken erişimi beklemeden okur.
+  if (
+    lock &&
+    !premiumOpens(lock, user) &&
+    !(await canReadLocked(user, chapter.id, work.author.id))
+  ) {
     return (
       <LockedChapter
         slug={work.slug}
@@ -125,13 +132,22 @@ export default async function ReaderPage(props: Props) {
         number={number}
         lock={lock}
         unlock={
-          lock.price && (
+          lock.price ? (
             <UnlockChapter
               chapterId={chapter.id}
               price={lock.price}
               balance={user ? await getBalance(user.id) : null}
               signInHref={signInPath(path)}
             />
+          ) : (
+            <div className="grid justify-items-start gap-3">
+              <p className="text-sm text-muted-foreground">
+                {tr.premium.earlyHint}
+              </p>
+              <ButtonLink href="/hesap/premium" variant="outline">
+                {tr.premium.cta}
+              </ButtonLink>
+            </div>
           )
         }
       />

@@ -44,6 +44,8 @@ model User {
   adultRejectedAt  DateTime?  @db.Timestamptz(3)
   // Bu zamana dek yorum ve inceleme yazamaz.
   mutedUntil       DateTime?  @db.Timestamptz(3)
+  // Premium üyeliğin bittiği an. Geçmişteyse ya da boşsa üyelik yok.
+  premiumUntil     DateTime?  @db.Timestamptz(3)
   // İki aşamalı giriş açık mı (Better Auth yazar). Ekip için zorunlu.
   twoFactorEnabled Boolean    @default(false)
   createdAt        DateTime   @default(now()) @db.Timestamptz(3)
@@ -89,6 +91,7 @@ model User {
   wallet               Wallet?
   chapterUnlocks       ChapterUnlock[]
   tipsSent             Tip[]                 @relation("TipSender")
+  premiumPurchases     PremiumPurchase[]
   tipsReceived         Tip[]                 @relation("TipAuthor")
   earnings             AuthorEarning[]
   tokenPurchases       TokenPurchase[]
@@ -535,6 +538,7 @@ enum NotificationType {
   FOLLOWER
   MODERATION
   TIP
+  PREMIUM_ENDING
 }
 
 enum EarningSource {
@@ -1319,11 +1323,12 @@ model WalletTx {
   purchaseId   String?      @unique @db.Uuid
   createdAt    DateTime     @default(now()) @db.Timestamptz(3)
 
-  wallet   Wallet         @relation(fields: [userId], references: [userId], onDelete: Restrict)
-  purchase TokenPurchase? @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  wallet   Wallet           @relation(fields: [userId], references: [userId], onDelete: Restrict)
+  purchase TokenPurchase?   @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
   unlock   ChapterUnlock?
   tip      Tip?
   earning  AuthorEarning?
+  premium  PremiumPurchase?
 
   @@index([userId, id])
 }
@@ -1423,4 +1428,28 @@ model AuthorEarning {
   tip      Tip?           @relation(fields: [tipId], references: [id], onDelete: Restrict)
 
   @@index([authorId, id])
+}
+
+enum PremiumPlan {
+  MONTHLY
+  YEARLY
+}
+
+/// Jetonla alınan premium süre. Değiştirilemez; yenileme yeni satır ekler.
+/// Süre önceki bitişin üstüne eklenir (startsAt = max(şimdi, eski bitiş)).
+model PremiumPurchase {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  userId     String      @db.Uuid
+  plan       PremiumPlan
+  price      Int
+  days       Int
+  startsAt   DateTime    @db.Timestamptz(3)
+  endsAt     DateTime    @db.Timestamptz(3)
+  walletTxId String      @unique @db.Uuid
+  createdAt  DateTime    @default(now()) @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  walletTx WalletTx @relation(fields: [walletTxId], references: [id], onDelete: Restrict)
+
+  @@index([userId, id])
 }

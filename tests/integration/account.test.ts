@@ -108,7 +108,15 @@ describe("profil", () => {
     await createUser("kule_1");
     const profile = await getPublicProfile("KULE_1");
     expect(Object.keys(profile ?? {}).sort()).toEqual(
-      ["createdAt", "id", "image", "name", "profile", "username"].sort(),
+      [
+        "createdAt",
+        "id",
+        "image",
+        "name",
+        "premium",
+        "profile",
+        "username",
+      ].sort(),
     );
   });
 

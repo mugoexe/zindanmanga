@@ -23,6 +23,7 @@ import { flushViews } from "@/server/views";
 import { flushAllProgress } from "@/server/progress-buffer";
 import { expirePendingOrders } from "@/server/payments";
 import { expirePendingPurchases } from "@/server/token-purchases";
+import { remindPremiumEnding } from "@/server/premium";
 
 // Web sunucusundan ayrı süreç: `pnpm worker` (geliştirmede `pnpm worker:dev`).
 // Zamanlanan yayınların kaynağı veritabanıdır. Kuyruk yalnızca "şimdi bak" der,
@@ -138,6 +139,10 @@ async function expireOrdersDue(): Promise<void> {
   if (purchases > 0) log.info("tokens.expired_batch", { count: purchases });
 }
 
+async function premiumRemindersDue(): Promise<void> {
+  await remindPremiumEnding(new Date());
+}
+
 async function retentionDue(): Promise<void> {
   const counts = await applyRetention(new Date());
   log.info("retention.applied", counts);
@@ -159,6 +164,7 @@ const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
   "clean-notifications": { run: cleanNotifications, every: DAY },
   "purge-accounts": { run: purgeAccountsDue, every: HOUR },
   retention: { run: retentionDue, every: DAY },
+  "premium-reminders": { run: premiumRemindersDue, every: HOUR },
   "clean-pages": { run: cleanPagesDue, every: HOUR },
   "process-pages": { run: processPagesDue, every: QUARTER_MINUTE },
   "purge-files": { run: purgeFilesDue, every: FIVE_MINUTES },

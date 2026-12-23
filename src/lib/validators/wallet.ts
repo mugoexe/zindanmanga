@@ -26,3 +26,9 @@ export const tipSchema = z.object({
     .nullable(),
   requestId: z.uuid(),
 });
+
+export const premiumSchema = z.object({
+  plan: z.enum(["MONTHLY", "YEARLY"]),
+  price: z.number().int().positive(),
+  requestId: z.uuid(),
+});
