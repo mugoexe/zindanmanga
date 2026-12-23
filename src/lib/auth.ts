@@ -23,6 +23,7 @@ import {
   PASSWORD_MIN,
   signUpSchema,
 } from "@/lib/validators/auth";
+import { SIGNUP_TERMS_VERSION } from "@/lib/legal-text";
 import tr from "@/messages/tr.json";
 
 const HOUR = 60 * 60;
@@ -99,6 +100,18 @@ export const auth = betterAuth({
       },
       deletedAt: {
         type: "date",
+        required: false,
+        input: false,
+        returned: false,
+      },
+      termsAcceptedAt: {
+        type: "date",
+        required: false,
+        input: false,
+        returned: false,
+      },
+      termsVersion: {
+        type: "string",
         required: false,
         input: false,
         returned: false,
@@ -206,8 +219,15 @@ export const auth = betterAuth({
       create: {
         // Google'dan gelen ad sütundan uzun olabilir. Görseli alınmaz: sayfayı
         // açan herkesin tarayıcısı Google'a istek atardı.
+        // Kayıt formunda ve Google düğmesinin altında onay cümlesi gösterilir;
+        // kabul edilen sürüm hesapla saklanır.
         before: async (user) => ({
-          data: { name: user.name.trim().slice(0, 50) || "Okur", image: null },
+          data: {
+            name: user.name.trim().slice(0, 50) || "Okur",
+            image: null,
+            termsAcceptedAt: new Date(),
+            termsVersion: SIGNUP_TERMS_VERSION,
+          },
         }),
       },
     },

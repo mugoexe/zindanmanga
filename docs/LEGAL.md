@@ -11,7 +11,7 @@ Hukukçunun düzeltmeleri `tr.json`'a işlenir. Onaydan sonra:
 
 Her sayfadaki "taslaktır" notu (`legal.draft`) kaldırılır.
 - Tarih (`legal.updated`) güncellenir.
-- Sözleşme metni değiştiyse `TERMS_VERSION` (`src/lib/orders.ts`) ve `WALLET_TERMS_VERSION` (`src/lib/tokens.ts`) yeni tarihe çekilir. Böylece hangi siparişin hangi metinle kabul edildiği ayırt edilir.
+- Kullanım şartları ya da içerik kuralları değiştiyse `SIGNUP_TERMS_VERSION` (`src/lib/legal-text.ts`), sözleşme metni değiştiyse `TERMS_VERSION` (`src/lib/orders.ts`) ve `WALLET_TERMS_VERSION` (`src/lib/tokens.ts`) yeni tarihe çekilir. Böylece hangi siparişin hangi metinle kabul edildiği ayırt edilir.
 
 ## Hizmet, kısaca
 
@@ -40,7 +40,7 @@ Her sayfadaki "taslaktır" notu (`legal.draft`) kaldırılır.
 
 | Nerede | Biçim | Kaydedilen |
 | --- | --- | --- |
-| Kayıt | Onay kutusu yok. Gönder düğmesinin altında "Hesap oluşturarak … kabul etmiş, … okumuş olursun" cümlesi | Hesabın oluşturulma zamanı. Metin sürümü kaydedilmez. |
+| Kayıt (e-posta ya da Google) | Onay kutusu yok. Kayıt formunda gönder düğmesinin altında, giriş sayfasında Google düğmesinin altında "… kabul etmiş, … okumuş olursun" cümlesi | `termsAcceptedAt`, `termsVersion` (hesapta, `SIGNUP_TERMS_VERSION`). İstemci bu alanları yazamaz. |
 | Sipariş | Zorunlu onay kutusu: ön bilgilendirme ve mesafeli satış | `termsAcceptedAt`, `termsVersion` (siparişte). Sipariş özeti, adres ve tutar siparişle saklanır. |
 | Jeton satın alma | Zorunlu onay kutusu: anında teslim, cayma hakkı yok | `waiverAcceptedAt`, `termsVersion` (satın almada) |
 | +18 eser | Doğum tarihi sorulur, bir kez | Yalnızca `adultConfirmedAt` (doğum tarihi saklanmaz). 18'den küçükse onay kaydedilmez, eser açılmaz. |
@@ -73,7 +73,7 @@ Staging ortamına yalnızca kişisel verisi maskelenmiş veritabanı kopyası gi
 
 ## Hukukçuya sorular
 
-1. **Kayıt onayı:** kayıtta onay kutusu yok, yalnızca "hesap oluşturarak kabul etmiş olursun" cümlesi var. Bu yeterli mi? Aydınlatma metni ayrıca "okudum" kutusuyla mı alınmalı? Kabul edilen metin sürümü hesapta saklanmalı mı?
+1. **Kayıt onayı:** kayıtta onay kutusu yok, yalnızca "hesap oluşturarak kabul etmiş olursun" cümlesi var. Bu yeterli mi? Aydınlatma metni ayrıca "okudum" kutusuyla mı alınmalı? Kabul edilen sürüm ve zaman hesapta saklanıyor; şartlar değişince mevcut kullanıcılardan yeniden onay alınmalı mı?
 2. **Yurt dışına aktarım (KVKK m.9):** Cloudflare, Sentry ve Google yurt dışında. Standart sözleşme gerekiyor mu? Gerekiyorsa Kurul'a bildirimi yapılacak mı, yoksa başka bir dayanak mı uygun? Aydınlatma metnindeki ifade yeterli mi?
 3. **VERBİS:** işletmenin kaydı gerekiyor mu?
 4. **5651 sayılı Kanun:** Zindan yer sağlayıcı sayılır mı? Öyleyse trafik bilgisinin saklanma süresi ne olmalı? Saklama politikası şu an "sunucu ve hata kayıtları en fazla 90 gün" diyor. Uyar-kaldır akışı (şikâyet ve telif) bu yükümlülükleri karşılıyor mu?

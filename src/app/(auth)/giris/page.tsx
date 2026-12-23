@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { AuthLink } from "@/components/auth/auth-link";
 import { FormError } from "@/components/forms/form-field";
+import { ConsentText } from "@/components/auth/consent-text";
 import { GoogleButton } from "@/components/auth/google-button";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { isGoogleEnabled } from "@/lib/auth";
@@ -29,6 +30,9 @@ export default function SignInPage(props: PageProps<"/giris">) {
             <GoogleError {...props} />
           </Suspense>
           <GoogleButton />
+          <p className="text-xs text-pretty text-muted-foreground">
+            <ConsentText text={tr.auth.signInPage.googleConsent} />
+          </p>
         </div>
       )}
       <SignInForm />

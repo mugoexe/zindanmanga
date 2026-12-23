@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { AuthLink } from "@/components/auth/auth-link";
+import { ConsentText } from "@/components/auth/consent-text";
 import { FormError, FormField } from "@/components/forms/form-field";
 import { Turnstile } from "@/components/auth/turnstile";
 import { useForm } from "@/components/forms/use-form";
@@ -82,7 +82,7 @@ export function SignUpForm({
         />
         <Turnstile key={attempt} siteKey={siteKey} onToken={setToken} />
         <p className="text-sm text-pretty text-muted-foreground">
-          <Consent />
+          <ConsentText text={t.consent} />
         </p>
         <FormError message={formError} />
         <Button type="submit" size="lg" disabled={disabled || !token}>
@@ -95,29 +95,4 @@ export function SignUpForm({
       </form>
     </>
   );
-}
-
-const consentLinks = {
-  terms: { href: "/yasal/kullanim-sartlari", label: t.consentTerms },
-  rules: { href: "/kurallar", label: t.consentRules },
-  notice: { href: "/yasal/aydinlatma", label: t.consentNotice },
-} as const;
-
-/** Metindeki {terms} gibi yerlere bağlantı koyar, çeviride sıra değişebilir. */
-function Consent() {
-  return t.consent.split(/(\{\w+\})/).map((part) => {
-    const key = part.slice(1, -1);
-    if (!(key in consentLinks)) return part;
-    const { href, label } = consentLinks[key as keyof typeof consentLinks];
-    return (
-      <Link
-        key={key}
-        href={href}
-        target="_blank"
-        className="underline underline-offset-4"
-      >
-        {label}
-      </Link>
-    );
-  });
 }
