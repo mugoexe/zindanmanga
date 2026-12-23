@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import { ReportTarget, Role, WorkType } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
+import { countChapters } from "@/server/chapter-counts";
 import { purgeWorkPages } from "@/server/cdn";
 import { COVER_SIZE } from "@/lib/images";
 import { log } from "@/lib/log";
@@ -40,10 +41,17 @@ export async function listOwnWorks(userId: string, cursor?: string) {
       coverKey: true,
       status: true,
       genre: { select: { name: true } },
-      _count: { select: { chapters: { where: { deletedAt: null } } } },
     },
   });
-  const items = works.slice(0, PAGE_SIZE);
+  const page = works.slice(0, PAGE_SIZE);
+  const counts = await countChapters(
+    page.map(({ id }) => id),
+    { deletedAt: null },
+  );
+  const items = page.map((work) => ({
+    ...work,
+    _count: { chapters: counts.get(work.id) ?? 0 },
+  }));
   return {
     items,
     nextCursor: works.length > PAGE_SIZE ? items.at(-1)?.id : undefined,

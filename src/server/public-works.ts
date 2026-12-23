@@ -8,6 +8,7 @@ import {
 } from "@/generated/prisma/enums";
 import { cleanDocument, emptyDocument } from "@/lib/chapter-document";
 import { db } from "@/lib/db";
+import { countChapters } from "@/server/chapter-counts";
 import { authorTag, authorWorksTag, workTag } from "@/server/work-cache";
 import { publicChapter } from "@/server/visibility";
 
@@ -79,7 +80,6 @@ export async function getPublicWork(slug: string, canSeeAdult = false) {
           profile: { select: { bio: true } },
         },
       },
-      _count: { select: { chapters: { where: publicChapter } } },
     },
   });
   if (!work) return null;
@@ -94,14 +94,18 @@ export async function getPublicWork(slug: string, canSeeAdult = false) {
       orderBy: { number: order },
       select: { id: true, number: true },
     });
-  const [first, latest] = await Promise.all([edge("asc"), edge("desc")]);
-  const { tags, genre, _count, ...rest } = work;
+  const [first, latest, chapterCount] = await Promise.all([
+    edge("asc"),
+    edge("desc"),
+    db.chapter.count({ where: { ...publicChapter, workId: work.id } }),
+  ]);
+  const { tags, genre, ...rest } = work;
   return {
     ...rest,
     isAdult: false as const,
     genre,
     tags: tags.map(({ tag }) => tag),
-    chapterCount: _count.chapters,
+    chapterCount,
     first,
     latest,
   };
@@ -212,10 +216,17 @@ export async function listAuthorWorks(
       title: true,
       coverKey: true,
       genre: { select: { name: true } },
-      _count: { select: { chapters: { where: publicChapter } } },
     },
   });
-  const items = works.slice(0, AUTHOR_PAGE_SIZE);
+  const page = works.slice(0, AUTHOR_PAGE_SIZE);
+  const counts = await countChapters(
+    page.map(({ id }) => id),
+    publicChapter,
+  );
+  const items = page.map((work) => ({
+    ...work,
+    _count: { chapters: counts.get(work.id) ?? 0 },
+  }));
   return {
     items,
     nextCursor: works.length > AUTHOR_PAGE_SIZE ? items.at(-1)?.id : undefined,
