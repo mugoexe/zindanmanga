@@ -1361,7 +1361,7 @@
   },
   "report": {
     "button": "Şikâyet et",
-    "signIn": "Şikâyet etmek için giriş yap",
+    "signIn": "Şikâyet et (önce giriş yapman gerekir)",
     "title": "Neden şikâyet ediyorsun?",
     "lead": "Şikâyetini moderatörler görür, kimin şikâyet ettiğini içeriğin sahibi görmez.",
     "reason": "Neden",
