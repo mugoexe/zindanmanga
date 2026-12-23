@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { createAddress, listAddresses } from "@/server/addresses";
 import { addToCart } from "@/server/cart";
 import { exportUserData } from "@/server/data-export";
+import { TERMS_VERSION } from "@/lib/orders";
 import { resetDatabase } from "./reset";
 
 // Faz 7 Blok E: sipariş yönetimi, okurun siparişleri ve e-postalar.
@@ -76,7 +77,7 @@ async function user(
 }
 
 /** Okur bir ürün alır; `paid` ise ödeme de alınmış olur. */
-async function order(userId = readerId, paid = true) {
+async function order(userId = readerId, paid = true, acceptTerms = false) {
   await createAddress(userId, {
     label: "Ev",
     fullName: "Ada Nur Yılmaz",
@@ -93,6 +94,7 @@ async function order(userId = readerId, paid = true) {
   const placed = await placeOrder(userId, {
     addressId,
     expectedTotalKurus: 60000,
+    ...(acceptTerms ? { acceptTerms: true } : {}),
   });
   if (placed.error) throw new Error(placed.error.code);
   const { id, number } = placed.order!;
@@ -126,6 +128,26 @@ describe("sipariş yönetimi", () => {
     });
     expect(sent[0]!.text).toContain("Kara Kule posteri (50×70) × 1");
     expect(sent[0]!.text).toContain(`/hesap/siparisler/${number}`);
+  });
+
+  it("'sipariş alındı' e-postası özeti, adresi ve onaylanan sözleşmeyi taşır", async () => {
+    await order(readerId, true, true);
+    const text = sent[0]!.text;
+    expect(text).toContain("Ara toplam: ");
+    expect(text).toContain("Kargo: ücretsiz");
+    expect(text).toContain("Toplam: ₺600,00");
+    expect(text).toContain(
+      "Ada Nur Yılmaz\nKazımdirik Mah. 1. Sok. No: 3\nBornova / İzmir",
+    );
+    expect(text).toContain(`sürüm ${TERMS_VERSION}, onay zamanı`);
+    for (const title of [
+      "ÖN BİLGİLENDİRME FORMU",
+      "MESAFELİ SATIŞ SÖZLEŞMESİ",
+      "CAYMA VE İADE KOŞULLARI",
+    ]) {
+      expect(text).toContain(title);
+    }
+    expect(text).toContain("14 gün içinde gerekçe göstermeden");
   });
 
   it("hazırla, kargoya ver, teslim et; her adım geçmişe ve yönetim kaydına yazılır", async () => {

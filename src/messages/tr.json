@@ -269,7 +269,16 @@
         "returnRejected": "İade talebin hakkında (#{number})",
         "invoice": "Faturan hazır (#{number})"
       },
-      "received": "Merhaba,\n\n#{number} numaralı siparişinin ödemesi alındı. Hazırlamaya başlıyoruz.\n\n{items}\n\nToplam: {total}\n\nSiparişini buradan takip edebilirsin: {link}\n\nZindan",
+      "received": "Merhaba,\n\n#{number} numaralı siparişinin ödemesi alındı. Hazırlamaya başlıyoruz.\n\n{items}\n\n{summary}\n\nTeslimat adresi:\n{address}\n\nSiparişini buradan takip edebilirsin: {link}\n\nZindan",
+      "summary": {
+        "subtotal": "Ara toplam: {amount}",
+        "shipping": "Kargo: {amount}",
+        "freeShipping": "Kargo: ücretsiz",
+        "discount": "İndirim: -{amount}",
+        "total": "Toplam: {amount}"
+      },
+      "contract": "Siparişini verirken onayladığın ön bilgilendirme formu, mesafeli satış sözleşmesi ve cayma koşulları aşağıda (sürüm {version}{accepted}). Yukarıdaki sipariş özeti ve adres bunların parçasıdır. Bu e-postayı saklamanı öneririz.",
+      "acceptedAt": ", onay zamanı {date}",
       "shipped": "Merhaba,\n\n#{number} numaralı siparişin kargoya verildi.\n\nKargo: {carrier}\nTakip numarası: {tracking}\n\nSipariş ayrıntısı: {link}\n\nZindan",
       "refunded": "Merhaba,\n\n#{number} numaralı siparişin için ödediğin {total} kartına iade edildi. Bankana göre hesabına yansıması birkaç iş günü sürebilir.\n\nSipariş ayrıntısı: {link}\n\nZindan",
       "returnRejected": "Merhaba,\n\n#{number} numaralı siparişin için açtığın iade talebi incelendi ve onaylanmadı.\n\nGerekçe: {note}\n\nBir yanlışlık olduğunu düşünüyorsan bu e-postaya yanıt verebilirsin.\n\nSipariş ayrıntısı: {link}\n\nZindan",
