@@ -13,6 +13,7 @@ import { RatingSection } from "@/components/rating/rating-section";
 import { RatingSummary } from "@/components/rating/rating-summary";
 import { WorkProducts } from "@/components/shop/work-products";
 import { TipSection } from "@/components/tips/tip-section";
+import { PromoSlot } from "@/components/promos/promo-slot";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AgeGate } from "@/components/work/age-gate";
 import { AuthorBox } from "@/components/work/author-box";
@@ -233,6 +234,15 @@ export default async function WorkPage(props: Props) {
       <Suspense>
         <div className="mt-16 empty:hidden">
           <WorkProducts workId={work.id} />
+        </div>
+      </Suspense>
+      <Suspense>
+        <div className="mt-16 max-w-3xl empty:hidden">
+          <PromoSlot
+            placement="WORK_PAGE"
+            seed={work.id}
+            ageRating={work.ageRating}
+          />
         </div>
       </Suspense>
       <div className="mt-16 grid max-w-3xl gap-16">

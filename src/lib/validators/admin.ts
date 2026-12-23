@@ -61,3 +61,13 @@ export const announcementSchema = z.object({
 });
 
 export type AnnouncementInput = z.output<typeof announcementSchema>;
+
+/** Tanıtım kartı: bağlantı zorunlu (site içi yol ya da https). */
+export const promoSchema = z.object({
+  title: singleLine(80, t.promoTitle),
+  body: singleLine(200, t.promoBody),
+  href: href.refine((value) => value !== "", t.href),
+  placement: z.enum(["WORK_PAGE", "CHAPTER_END"]),
+});
+
+export type PromoInput = z.output<typeof promoSchema>;

@@ -15,6 +15,7 @@ const items = [
   { href: "/admin/siparisler", label: t.tabs.orders },
   { href: "/admin/odemeler", label: t.tabs.payouts },
   { href: "/admin/mutabakat", label: t.tabs.reconciliation },
+  { href: "/admin/tanitimlar", label: t.tabs.promos },
   { href: "/moderasyon", label: t.tabs.moderation },
 ];
 

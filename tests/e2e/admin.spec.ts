@@ -148,3 +148,64 @@ test("yazar ödeme talebi açar, yönetici öder, mutabakat tutar", async ({
   await expect(studio.getByText("Ödendi", { exact: true })).toBeVisible();
   await expect(studio.getByText("Ödeme referansı: DEKONT-42")).toBeVisible();
 });
+
+// Faz 8 Blok F: yönetici tanıtım kartı yayımlar; okur eser sayfasında
+// görür, premium okur görmez.
+test("tanıtım kartı okura görünür, premium okura görünmez", async ({
+  browser,
+  page,
+}) => {
+  const [admin, author, member] = await Promise.all([
+    createUser({ role: "ADMIN" }),
+    createUser({}),
+    createUser({}),
+  ]);
+  await db.user.update({
+    where: { id: member.id },
+    data: { premiumUntil: new Date(Date.now() + 86_400_000) },
+  });
+  await db.promo.updateMany({
+    where: { endedAt: null },
+    data: { endedAt: new Date() },
+  });
+  const slug = `tanitim-${randomUUID()}`;
+  const now = new Date();
+  await db.work.create({
+    data: {
+      authorId: author.id,
+      title: "Kış Masalı",
+      slug,
+      synopsis: "Özet",
+      genreSlug: "fantastik",
+      ageRating: "GENERAL",
+      originalConfirmedAt: now,
+      status: "PUBLISHED",
+      publishedAt: now,
+    },
+  });
+
+  const { page: a, main } = await openAsStaff(
+    browser,
+    admin.email,
+    "/admin/tanitimlar",
+  );
+  await main.getByLabel("Başlık").fill("Kış seçkisi");
+  await main.getByLabel("Kısa metin").fill("Yeni eserler keşfet sayfasında.");
+  await main.getByLabel("Bağlantı").fill("/kesfet");
+  await main.getByLabel("Yer").selectOption("Eser sayfası");
+  await main.getByRole("button", { name: "Kartı yayımla" }).click();
+  await expect(a.getByText("Tanıtım kartı yayımlandı")).toBeVisible();
+
+  await page.goto(`/eser/${slug}`);
+  const promo = page.getByRole("complementary", { name: "Tanıtım" });
+  await expect(promo.getByRole("link", { name: "Kış seçkisi" })).toBeVisible();
+  await expect(promo).toHaveAttribute("data-promo", "WORK_PAGE");
+
+  await page.goto(`/giris?sonra=/eser/${slug}`);
+  await fillSignIn(page, member.email);
+  await expect(page).toHaveURL(`/eser/${slug}`);
+  await expect(page.getByRole("heading", { name: "Kış Masalı" })).toBeVisible();
+  await expect(
+    page.getByRole("complementary", { name: "Tanıtım" }),
+  ).toHaveCount(0);
+});
