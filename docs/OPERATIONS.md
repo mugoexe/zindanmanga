@@ -13,15 +13,31 @@ Yedekler kişisel veri içerir: git dışında tutulur (`backups/`), başka yere
 
 ### Canlıda
 
-Her gece 03:30'da (Europe/Istanbul) yedek alınır ve başka yere kopyalanır. Kopya, sunucu dışında, nesne kilitli (object lock) ve sürümlü bir R2/S3 kovasına gider:
+Her gece 03:30'da (Europe/Istanbul) yedek alınır, şifrelenir ve sunucu dışındaki ayrı bir R2 kovasına yüklenir. Sunucuda pnpm veya Node gerekmez: `pg_dump` PostgreSQL kapsayıcısında, şifreleme ve yükleme worker kapsayıcısında çalışır.
 
 ```cron
-30 3 * * * cd /srv/zindan && pnpm db:backup && rclone copy backups r2-yedek:zindan-yedek --max-age 25h
+CRON_TZ=Europe/Istanbul
+30 3 * * * cd /srv/zindan && bash scripts/db-backup-offsite.sh >> backups/cron.log 2>&1
 ```
 
-- Kopyalama anahtarı yalnızca yazabilmeli, silememeli. Sunucu ele geçirilirse yedekler silinemez.
-- Kovada saklama kuralı 35 gün olmalı.
+- **Şifreleme**: AES-256-GCM (`src/lib/backup-crypto.ts`). Kovaya yalnızca `.dump.enc` ve `.dump.counts.enc` gider; anahtar olmadan okunamaz, değiştirilmiş dosya açılmaz.
+- **Anahtar** (`BACKUP_ENCRYPTION_KEY`, `openssl rand -base64 32`) sunucudan başka bir yerde de saklanır (parola yöneticisi). Sunucuyla birlikte anahtar da kaybolursa yedekler açılamaz.
+- **Kova**: uygulamanın kovasından ayrı (ör. `zindan-yedek`), ayrı hesapta ya da en azından ayrı anahtarla. Anahtar yalnızca bu kovaya yetkili (`BACKUP_S3_*`).
+- **Silinemezlik**: R2'de kovaya kilit kuralı (Bucket lock rules) 35 gün, yaşam döngüsü kuralı 40 günde siler. Sunucu ele geçirilse de kilit süresi dolmadan yedek silinemez ve üzerine yazılamaz. Betik hiçbir şey silmez.
+- **Denetim**: yükleme düşerse betik 1 ile çıkar ve hata `backups/cron.log`'a yazılır. Haftada bir bu günlüğe ve kovaya bakılır (`pnpm db:offsite list`).
 - Yönetilen PostgreSQL kullanılırsa sağlayıcının zamanda geri dönüşü (PITR) açılır. Bu betik ikinci, bağımsız kopya olarak kalır.
+
+### Sunucu dışı yedekten geri dönüş
+
+Kendi bilgisayarında, `.env`'de `BACKUP_S3_*` (okuma yetkili anahtar) ve `BACKUP_ENCRYPTION_KEY` varken:
+
+```bash
+pnpm db:offsite list                       # kovadaki yedekler
+pnpm db:offsite fetch son ./geri-yukleme   # en yenisi; ya da ad ver
+pnpm db:restore-check ./geri-yukleme/zindan-<zaman>.dump
+```
+
+Tatbikat geçerse aynı dosya asıl veritabanına `pg_restore --clean` ile yüklenir (aşağıda, Olay müdahalesi).
 
 ## Geri yükleme tatbikatı
 

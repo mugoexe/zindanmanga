@@ -32,6 +32,7 @@
     "mail:preview": "tsx scripts/mail-preview.mts",
     "db:backup": "bash scripts/db-backup.sh",
     "db:restore-check": "bash scripts/db-restore-check.sh",
+    "db:offsite": "tsx --env-file-if-exists=.env src/ops/offsite-backup.ts",
     "staging:check": "bash scripts/staging-check.sh",
     "postinstall": "prisma generate"
   },

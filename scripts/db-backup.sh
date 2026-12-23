@@ -5,6 +5,8 @@
 # için docs/OPERATIONS.md.
 source "$(dirname "$0")/pg-lib.sh"
 
+# Yedekler kişisel veri içerir: yalnızca sahibi okuyabilsin.
+umask 077
 KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
 mkdir -p "$BACKUP_DIR"
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
