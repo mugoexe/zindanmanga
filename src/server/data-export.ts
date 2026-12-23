@@ -19,6 +19,7 @@ export async function exportUserData(userId: string) {
     readingLists,
     follows,
     settings,
+    pushSubscriptions,
     reports,
     appeals,
     decisions,
@@ -93,6 +94,11 @@ export async function exportUserData(userId: string) {
     }),
     db.follow.findMany({ where: { userId } }),
     db.notificationSettings.findUnique({ where: { userId } }),
+    // Anahtarlar şifreleme içindir, kişiye ait bilgi değil: dışarıda kalır.
+    db.pushSubscription.findMany({
+      where: { userId },
+      select: { endpoint: true, createdAt: true },
+    }),
     db.report.findMany({
       where: { reporterId: userId },
       select: {
@@ -243,6 +249,7 @@ export async function exportUserData(userId: string) {
     readingLists,
     follows,
     notificationSettings: settings,
+    pushSubscriptions,
     reports,
     appeals,
     moderationDecisions: decisions,

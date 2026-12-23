@@ -83,7 +83,7 @@ Kod tarafında açık iş yok; aşağıdakiler hesap, sözleşme, para ya da kar
 - [ ] Authenticated Origin Pulls açılır, kök sertifika `deploy/certs/origin-pull-ca.pem` olarak konur.
 - [ ] R2: görsel kovası ve ayrı yedek kovası (`zindan-yedek`, kilit kuralı 35 gün, yaşam döngüsü 40 gün), yalnızca o kovaya yetkili anahtarlar.
 - [ ] `BACKUP_ENCRYPTION_KEY` üretilir, kopyası parola yöneticisine konur.
-- [ ] Gerçek anahtarlar `.env.production`'a: Turnstile, Google girişi, SMTP, iyzico, `OPS_ALERT_EMAIL`, `STAFF_ALLOWED_IPS`.
+- [ ] Gerçek anahtarlar `.env.production`'a: Turnstile, Google girişi, SMTP, iyzico, `OPS_ALERT_EMAIL`, `STAFF_ALLOWED_IPS`, tarayıcı bildirimi için `VAPID_*` (`pnpm push:keys`).
 - [ ] `bash deploy/deploy.sh`, sonra dışarıdan `ORIGIN_IP=… pnpm staging:check <adres>` ve DEPLOY.md'deki elle kontrol listesi.
 - [ ] Sunucu dışı yedek ve aylık tatbikat cron'u (docs/OPERATIONS.md), tatbikat bir kez elle çalıştırılır.
 - [ ] Dış çalışma süresi izleyicisi (uptime) kurulur.
@@ -105,6 +105,6 @@ Kod tarafında açık iş yok; aşağıdakiler hesap, sözleşme, para ya da kar
 
 **Onay bekleyen paketler** (indirme ya da büyük sürüm, onaylanınca ben yaparım)
 
-- web-push (yeni bölüm bildirimi, Faz 9), Playwright 1.66.1, k6.
+- Playwright 1.66.1, k6.
 - Büyük sürümler: nodemailer 11, TypeScript 7, Prisma 8 (rc), @types/node 26.
 

@@ -1,5 +1,10 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { expect, test, type Browser } from "@playwright/test";
+import {
+  expect,
+  test,
+  type Browser,
+  type BrowserContextOptions,
+} from "@playwright/test";
 import { appEnv } from "../../playwright.config";
 import { createUser, db, fillSignIn } from "./helpers";
 
@@ -7,8 +12,13 @@ test.afterAll(async () => {
   await db.$disconnect();
 });
 
-async function openAs(browser: Browser, email: string, path: string) {
-  const page = await (await browser.newContext()).newPage();
+async function openAs(
+  browser: Browser,
+  email: string,
+  path: string,
+  options?: BrowserContextOptions,
+) {
+  const page = await (await browser.newContext(options)).newPage();
   await page.goto(`/giris?sonra=${path}`);
   await fillSignIn(page, email);
   await expect(page).toHaveURL(path);
@@ -168,4 +178,43 @@ test("bildirim ayarları saklanır, özet e-postadaki bağlantıyla kapanır", a
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Bağlantı geçersiz",
   );
+});
+
+test("tarayıcı bildirimi bölümü bu tarayıcıdaki durumu gösterir", async ({
+  browser,
+}) => {
+  const user = await createUser({});
+  const { page, main } = await openAs(
+    browser,
+    user.email,
+    "/hesap/bildirimler",
+    // Yapılandırma service worker'ı engeller; bu bölüm ona bağlı.
+    { serviceWorkers: "allow" },
+  );
+  // Başsız Chromium izni her zaman "denied" bildirir: sorulmamış gibi yapılır.
+  await page.addInitScript(() => {
+    Object.defineProperty(Notification, "permission", { get: () => "default" });
+  });
+  await page.reload();
+  await expect(main.getByText("Bu tarayıcıda kapalı.")).toBeVisible();
+  await expect(
+    main.getByRole("button", { name: "Bu tarayıcıda aç" }),
+  ).toBeEnabled();
+
+  // İzin engellenmişse açma düğmesi yerine nasıl açılacağı yazılır.
+  const context = await browser.newContext({ serviceWorkers: "allow" });
+  await context.addCookies(await page.context().cookies());
+  await context.addInitScript(() => {
+    Object.defineProperty(Notification, "permission", { get: () => "denied" });
+  });
+  const blocked = await context.newPage();
+  await blocked.goto("/hesap/bildirimler");
+  await expect(
+    blocked.getByText("Bu site için bildirim izni engellenmiş", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(
+    blocked.getByRole("button", { name: "Bu tarayıcıda aç" }),
+  ).toHaveCount(0);
 });

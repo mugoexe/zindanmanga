@@ -74,6 +74,7 @@ model User {
   notifications        Notification[]        @relation("Recipient")
   caused               Notification[]        @relation("Actor")
   notificationSettings NotificationSettings?
+  pushSubscriptions    PushSubscription[]
   reports              Report[]              @relation("Reporter")
   reportsClosed        Report[]              @relation("ReportCloser")
   moderationsMade      ModerationAction[]    @relation("Moderator")
@@ -652,6 +653,21 @@ model NotificationSettings {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([digestTriedAt], where: { emailDigest: true })
+}
+
+// Tarayıcı bildirimi (Web Push) aboneliği; tarayıcı başına bir satır. Uç adresi
+// tarayıcının bildirim servisine aittir, anahtarlar yükü şifrelemek içindir.
+model PushSubscription {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  endpoint  String   @unique @db.VarChar(1000)
+  p256dh    String   @db.VarChar(200)
+  auth      String   @db.VarChar(100)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 /// Eserin bir günde aldığı görüntülenme, popülerlik için. Kimin okuduğu tutulmaz.

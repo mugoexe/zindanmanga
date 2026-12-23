@@ -58,6 +58,7 @@ Kişi verilerinin kopyasını Verilerim sayfasından indirir; buna onay kayıtla
 | E-posta gönderim sağlayıcısı | E-posta adresi ve e-posta içeriği | Sağlayıcıya göre |
 | Sentry (açıksa) | Hata kayıtları; e-posta ve sırlar ayıklanır | Yurt dışı |
 | Google (Google ile giriş) | Google'dan ad ve e-posta alınır | Yurt dışı |
+| Tarayıcının bildirim servisi (Google FCM, Mozilla, Apple, Microsoft) | Yalnızca kişi açtıysa: şifreli bildirim (eser adı, bölüm numarası, bağlantı; +18 eserde eser adı yok) | Yurt dışı |
 | Kargo firması | Ad, adres, telefon | Türkiye |
 | Mali müşavir / e-fatura | Fatura bilgileri | Türkiye |
 

@@ -193,7 +193,13 @@ test("hesap ve stüdyo sayfaları temel erişilebilirlik denetimini geçer", asy
   await page.goto("/giris");
   await fillSignIn(page, user.email);
   await expect(page).not.toHaveURL(/giris/);
-  for (const path of ["/hesap", "/kutuphane", "/studyo", "/studyo/yeni"]) {
+  for (const path of [
+    "/hesap",
+    "/hesap/bildirimler",
+    "/kutuphane",
+    "/studyo",
+    "/studyo/yeni",
+  ]) {
     await check(page, path);
   }
 });

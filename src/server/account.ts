@@ -38,6 +38,7 @@ export async function closeAccount(
       data: { deletedAt: new Date() },
     }),
     db.session.deleteMany({ where: { userId } }),
+    db.pushSubscription.deleteMany({ where: { userId } }),
   ]);
   log.info("account.closed", { userId });
   return success;

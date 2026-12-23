@@ -49,6 +49,17 @@ const schema = z
     BACKUP_S3_SECRET_KEY: optional,
     BACKUP_S3_PREFIX: optional.transform((value) => value ?? "db/"),
     // Son yedek bundan eskiyse alarm (saat). Gece yedeği + 2 saat pay.
+    // Tarayıcı bildirimi (Web Push). Üretmek için `pnpm push:keys`. Üçü de
+    // boşsa tarayıcı bildirimi kapalıdır, site içi bildirim çalışır.
+    VAPID_PUBLIC_KEY: optional,
+    VAPID_PRIVATE_KEY: optional,
+    // İletişim adresi, bildirim servisleri sorun olursa buna yazar.
+    VAPID_SUBJECT: optional.pipe(
+      z
+        .string()
+        .regex(/^(mailto:|https:\/\/)/)
+        .optional(),
+    ),
     BACKUP_MAX_AGE_HOURS: optional
       .transform((value) => value ?? "26")
       .pipe(z.coerce.number<string>().positive()),
@@ -67,6 +78,18 @@ const schema = z
       path: ["BACKUP_S3_BUCKET"],
       error:
         "BACKUP_S3_ENDPOINT, _BUCKET, _ACCESS_KEY ve _SECRET_KEY birlikte verilmeli",
+    },
+  )
+  .refine(
+    (env) =>
+      [env.VAPID_PUBLIC_KEY, env.VAPID_PRIVATE_KEY, env.VAPID_SUBJECT].filter(
+        Boolean,
+      ).length %
+        3 ===
+      0,
+    {
+      path: ["VAPID_PRIVATE_KEY"],
+      error: "VAPID_PUBLIC_KEY, _PRIVATE_KEY ve _SUBJECT birlikte verilmeli",
     },
   )
   .refine(

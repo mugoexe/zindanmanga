@@ -11,6 +11,7 @@ import type { CurrentUser } from "@/lib/session";
 import type { NotificationSettingsInput } from "@/lib/validators/notifications";
 import tr from "@/messages/tr.json";
 import { publicWorkFilter } from "@/server/public-works";
+import { sendPush, type PushMessage } from "@/server/push";
 import { visibleWork } from "@/server/reading";
 import { success, type ActionResult } from "@/server/result";
 import { publicChapter } from "@/server/visibility";
@@ -79,14 +80,42 @@ export function notifyFollower(
 
 interface NewChapters {
   id: string;
+  title: string;
+  slug: string;
   authorId: string;
   ageRating: AgeRating;
-  chapters: { id: string; updatedAt: Date }[];
+  chapters: { id: string; number: number; updatedAt: Date }[];
+}
+
+/**
+ * Tarayıcı bildirimi kilit ekranında da görünür: +18 eserin adı yazılmaz,
+ * bildirim listesine götürür.
+ */
+function pushMessage(work: NewChapters): PushMessage {
+  const first = work.chapters[0]!;
+  const tag = `chapter:${work.id}`;
+  if (work.ageRating === AgeRating.AGE_18)
+    return {
+      title: t.pushAdultTitle,
+      body: t.pushAdultBody,
+      url: "/bildirimler",
+      tag,
+    };
+  return {
+    title: work.title,
+    body:
+      work.chapters.length > 1
+        ? t.pushChapters.replace("{count}", String(work.chapters.length))
+        : t.pushChapter.replace("{chapter}", chapterName(first.number)),
+    url: `/oku/${work.slug}/${first.id}`,
+    tag,
+  };
 }
 
 async function announce(work: NewChapters): Promise<void> {
   const [first] = work.chapters;
   if (!first) return;
+  const message = pushMessage(work);
   let cursor: string | undefined;
   do {
     const follows = await db.follow.findMany({
@@ -117,6 +146,15 @@ async function announce(work: NewChapters): Promise<void> {
       })),
       skipDuplicates: true,
     });
+    try {
+      await sendPush(
+        follows.map(({ userId }) => userId),
+        message,
+      );
+    } catch (error) {
+      // Tarayıcı bildirimi gitmese de site içi bildirim yazıldı, duyuru sürer.
+      log.error("push.announce_failed", { workId: work.id, error });
+    }
     cursor = follows.length === BATCH ? follows.at(-1)?.id : undefined;
   } while (cursor);
 
@@ -144,12 +182,14 @@ export async function announceChapters(): Promise<number> {
     take: 50,
     select: {
       id: true,
+      title: true,
+      slug: true,
       authorId: true,
       ageRating: true,
       chapters: {
         where: { ...publicChapter, announcedAt: null },
         orderBy: { number: "asc" },
-        select: { id: true, updatedAt: true },
+        select: { id: true, number: true, updatedAt: true },
       },
     },
   });

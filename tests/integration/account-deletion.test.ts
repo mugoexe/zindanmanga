@@ -88,7 +88,17 @@ describe("hesap silme", () => {
     expect((await closeAccount(writer.id, "yanlis")).error?.code).toBe(
       "INVALID_PASSWORD",
     );
+    await db.pushSubscription.create({
+      data: {
+        userId: writer.id,
+        endpoint: "https://fcm.googleapis.com/fcm/send/kapanan",
+        p256dh: "a",
+        auth: "b",
+      },
+    });
     expect((await closeAccount(writer.id, PASSWORD)).error).toBeNull();
+    // Kapanan hesabın tarayıcı bildirimi hemen durur.
+    expect(await db.pushSubscription.count()).toBe(0);
     expect(await restoreAccount(writer.id)).toBe(true);
     await db.user.update({
       where: { id: writer.id },

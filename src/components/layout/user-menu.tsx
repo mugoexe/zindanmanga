@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { deletePushSubscriptionAction } from "@/app/(public)/bildirimler/actions";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
 import { clearOffline } from "@/lib/offline";
+import { currentPushSubscription } from "@/lib/push-client";
 import tr from "@/messages/tr.json";
 
 export function UserMenu({
@@ -39,6 +41,12 @@ export function UserMenu({
   const router = useRouter();
 
   async function signOut() {
+    // Tarayıcı bildirimi bu hesabındı: çıkıştan sonra bu cihaza düşmesin.
+    const subscription = await currentPushSubscription().catch(() => null);
+    if (subscription) {
+      await deletePushSubscriptionAction(subscription.endpoint).catch(() => {});
+      await subscription.unsubscribe().catch(() => false);
+    }
     const { error } = await authClient.signOut();
     if (error) {
       toast.error(tr.auth.errors.generic);
