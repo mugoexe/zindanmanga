@@ -282,6 +282,7 @@
     "ops": {
       "subject": "Zindan alarmı: {count} eşik aşıldı",
       "healthDown": "Sağlık ucu yanıt vermedi ya da hata döndü.",
+      "backupMissing": "Sunucu dışı yedek kovasında yedek yok ya da kovaya ulaşılamıyor.",
       "lines": {
         "queueWaiting": "Kuyrukta bekleyen iş: {value} (sınır {limit})",
         "jobFailures": "Son 5 dakikada başarısız iş: {value} (sınır {limit})",
@@ -289,7 +290,8 @@
         "diskUsedRatio": "Disk doluluğu: {value} (sınır {limit})",
         "requestErrors": "Son 5 dakikada sunucu hatası: {value} (sınır {limit})",
         "healthMs": "Sağlık ucu yanıt süresi: {value} ms (sınır {limit} ms)",
-        "storageBytes": "Depodaki özgün sayfa dosyaları: {value} (bütçe {limit})"
+        "storageBytes": "Depodaki özgün sayfa dosyaları: {value} (bütçe {limit})",
+        "backupAgeHours": "Son sunucu dışı yedek {value} saat önce alındı (sınır {limit} saat)"
       },
       "footer": "Ne yapılacağı: docs/OPERATIONS.md, \"Olay müdahalesi\" bölümü."
     }

@@ -8,6 +8,7 @@ import {
   collectMetrics,
   evaluateAlerts,
   notifyAlerts,
+  runBackupCheck,
   runUsageCheck,
   type Metrics,
 } from "@/server/ops-check";
@@ -212,6 +213,44 @@ describe("ölçüm", () => {
     expect(sendMail).toHaveBeenCalledTimes(1);
     const mail = sendMail.mock.calls[0]?.[0] as { text: string };
     expect(mail.text).toContain("1.2 GB");
+  });
+});
+
+describe("yedek tazeliği", () => {
+  const now = new Date("2026-12-23T12:00:00Z");
+  const hoursAgo = (h: number) => async () =>
+    new Date(now.getTime() - h * 3_600_000);
+  const mailText = () =>
+    (sendMail.mock.calls.at(-1)?.[0] as { text: string } | undefined)?.text;
+
+  it("dünkü gece yedeği alarm değil", async () => {
+    expect(await runBackupCheck(now, hoursAgo(8.5))).toBe(8.5);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("26 saatten eski yedek bir kez alarm verir", async () => {
+    expect(await runBackupCheck(now, hoursAgo(30))).toBe(30);
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    expect(mailText()).toContain("30 saat önce");
+    await runBackupCheck(now, hoursAgo(31));
+    expect(sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  it("kovada yedek yoksa ya da kovaya ulaşılamazsa alarm", async () => {
+    expect(await runBackupCheck(now, async () => null)).toBeNull();
+    expect(mailText()).toContain("yedek yok");
+    await clearOpsKeys();
+    expect(
+      await runBackupCheck(now, async () => {
+        throw new Error("ECONNREFUSED");
+      }),
+    ).toBeNull();
+    expect(sendMail).toHaveBeenCalledTimes(2);
+  });
+
+  it("kova tanımlı değilse denetim kapalı", async () => {
+    expect(await runBackupCheck(now, async () => undefined)).toBeUndefined();
+    expect(sendMail).not.toHaveBeenCalled();
   });
 });
 

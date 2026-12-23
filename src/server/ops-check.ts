@@ -1,4 +1,5 @@
 import { statfs } from "node:fs/promises";
+import { backupClient, listBackupDumps } from "@/lib/backup-store";
 import { PageStatus } from "@/generated/prisma/enums";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
@@ -25,7 +26,7 @@ export interface Metrics {
   healthMs: number | null;
 }
 
-export type AlertKey = keyof Metrics | "storageBytes";
+export type AlertKey = keyof Metrics | "storageBytes" | "backupAgeHours";
 
 export interface Alert {
   key: AlertKey;
@@ -130,6 +131,7 @@ export async function collectMetrics(
 
 function describe({ key, value, limit }: Alert): string {
   if (key === "healthMs" && value === null) return t.healthDown;
+  if (key === "backupAgeHours" && value === null) return t.backupMissing;
   const show = (n: number) =>
     key === "diskUsedRatio"
       ? `%${Math.round(n * 100)}`
@@ -208,4 +210,57 @@ export async function runUsageCheck(): Promise<StorageUsage> {
     ]);
   }
   return usage;
+}
+
+/**
+ * Kovadaki en yeni yedeğin zamanı. Kova tanımlı değilse `undefined`
+ * (denetim kapalı), kovada yedek yoksa `null`.
+ */
+export async function latestBackupAt(): Promise<Date | null | undefined> {
+  if (
+    !env.BACKUP_S3_ENDPOINT ||
+    !env.BACKUP_S3_BUCKET ||
+    !env.BACKUP_S3_ACCESS_KEY ||
+    !env.BACKUP_S3_SECRET_KEY
+  ) {
+    return undefined;
+  }
+  const config = {
+    endpoint: env.BACKUP_S3_ENDPOINT,
+    bucket: env.BACKUP_S3_BUCKET,
+    accessKey: env.BACKUP_S3_ACCESS_KEY,
+    secretKey: env.BACKUP_S3_SECRET_KEY,
+    prefix: env.BACKUP_S3_PREFIX,
+  };
+  const dumps = await listBackupDumps(backupClient(config), config);
+  return dumps.at(-1)?.LastModified ?? null;
+}
+
+/**
+ * Saatte bir: gece yedeği sunucu dışına gitmiş mi. Cron sessizce durursa ya da
+ * yükleme düşerse alarm verir. Kovaya ulaşılamaması da alarmdır. Döner: saat
+ * cinsinden yaş, yedek yoksa null, denetim kapalıysa undefined.
+ */
+export async function runBackupCheck(
+  now = new Date(),
+  latest: () => Promise<Date | null | undefined> = latestBackupAt,
+): Promise<number | null | undefined> {
+  let at: Date | null | undefined;
+  try {
+    at = await latest();
+  } catch (error) {
+    log.error("ops.backup_unreachable", { error });
+    at = null;
+  }
+  if (at === undefined) return undefined;
+  const limit = env.BACKUP_MAX_AGE_HOURS;
+  const ageHours =
+    at === null
+      ? null
+      : Math.round(((now.getTime() - at.getTime()) / 3_600_000) * 10) / 10;
+  log.info("ops.backup", { latest: at?.toISOString() ?? null, ageHours });
+  if (ageHours === null || ageHours > limit) {
+    await notifyAlerts([{ key: "backupAgeHours", value: ageHours, limit }]);
+  }
+  return ageHours;
 }

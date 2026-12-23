@@ -16,14 +16,9 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import {
-  GetObjectCommand,
-  ListObjectsV2Command,
-  PutObjectCommand,
-  S3Client,
-  type _Object,
-} from "@aws-sdk/client-s3";
+import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { decryptFile, encryptFile, parseBackupKey } from "@/lib/backup-crypto";
+import { backupClient, listBackupDumps } from "@/lib/backup-store";
 import { z } from "@/lib/zod";
 
 const config = z
@@ -45,16 +40,14 @@ const env = config.data;
 const key = parseBackupKey(env.BACKUP_ENCRYPTION_KEY);
 const Bucket = env.BACKUP_S3_BUCKET;
 
-const client = new S3Client({
+const store = {
   endpoint: env.BACKUP_S3_ENDPOINT,
-  region: "auto",
-  forcePathStyle: true,
-  requestChecksumCalculation: "WHEN_REQUIRED",
-  credentials: {
-    accessKeyId: env.BACKUP_S3_ACCESS_KEY,
-    secretAccessKey: env.BACKUP_S3_SECRET_KEY,
-  },
-});
+  bucket: Bucket,
+  accessKey: env.BACKUP_S3_ACCESS_KEY,
+  secretKey: env.BACKUP_S3_SECRET_KEY,
+  prefix: env.BACKUP_S3_PREFIX,
+};
+const client = backupClient(store);
 
 async function md5Base64(file: string): Promise<string> {
   const hash = createHash("md5");
@@ -112,24 +105,8 @@ async function upload(file: string | undefined): Promise<void> {
   });
 }
 
-async function listDumps(): Promise<_Object[]> {
-  const objects: _Object[] = [];
-  let ContinuationToken: string | undefined;
-  do {
-    const page = await client.send(
-      new ListObjectsV2Command({
-        Bucket,
-        Prefix: env.BACKUP_S3_PREFIX,
-        ContinuationToken,
-      }),
-    );
-    objects.push(...(page.Contents ?? []));
-    ContinuationToken = page.NextContinuationToken;
-  } while (ContinuationToken);
-  // Ad UTC zaman damgası taşıdığı için ada göre sıra, zamana göre sıradır.
-  return objects
-    .filter((object) => object.Key?.endsWith(".dump.enc"))
-    .sort((a, b) => (a.Key ?? "").localeCompare(b.Key ?? ""));
+function listDumps() {
+  return listBackupDumps(client, store);
 }
 
 async function list(): Promise<void> {
