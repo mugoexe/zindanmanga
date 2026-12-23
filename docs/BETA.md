@@ -71,3 +71,40 @@ Tür dağılımı: en az 3 farklı tür. Mümkünse bir webtoon veya resimli ese
 - [ ] En az 3 başlangıç eseri yayında.
 - [ ] Görüşme bulguları işlendi, betayı engelleyen sorun kalmadı.
 - [ ] Yasal metinler hukukçu onaylı.
+
+## 7. Yayın öncesi: proje sahibinde kalanlar
+
+Kod tarafında açık iş yok; aşağıdakiler hesap, sözleşme, para ya da karar gerektirir. Her maddenin ayrıntısı yanındaki belgede. Fazlardaki açık TODO maddeleri bunlardır.
+
+**Altyapı (docs/DEPLOY.md)**
+
+- [ ] VPS kiralanır, Docker ve `ufw` kurulur; 80 ve 443 yalnızca Cloudflare IP aralıklarına, 22 yalnızca yönetici IP'sine açılır.
+- [ ] Alan adı Cloudflare'de: DNS kayıtları, SSL Full (strict), origin sertifikası (`deploy/certs/origin.pem`, `origin.key`).
+- [ ] Authenticated Origin Pulls açılır, kök sertifika `deploy/certs/origin-pull-ca.pem` olarak konur.
+- [ ] R2: görsel kovası ve ayrı yedek kovası (`zindan-yedek`, kilit kuralı 35 gün, yaşam döngüsü 40 gün), yalnızca o kovaya yetkili anahtarlar.
+- [ ] `BACKUP_ENCRYPTION_KEY` üretilir, kopyası parola yöneticisine konur.
+- [ ] Gerçek anahtarlar `.env.production`'a: Turnstile, Google girişi, SMTP, iyzico, `OPS_ALERT_EMAIL`, `STAFF_ALLOWED_IPS`.
+- [ ] `bash deploy/deploy.sh`, sonra dışarıdan `ORIGIN_IP=… pnpm staging:check <adres>` ve DEPLOY.md'deki elle kontrol listesi.
+- [ ] Sunucu dışı yedek ve aylık tatbikat cron'u (docs/OPERATIONS.md), tatbikat bir kez elle çalıştırılır.
+- [ ] Dış çalışma süresi izleyicisi (uptime) kurulur.
+- [ ] Staging'de k6 yük testi (k6 kurulumu onay bekliyor; betik `tests/load/yuk.js`, hedef docs/PERFORMANCE.md).
+
+**Hukuk ve mali (docs/LEGAL.md)**
+
+- [ ] Yasal metinlerdeki boşluklar doldurulur: unvan, adres, telefon, e-posta, MERSİS ve vergi no, başvuru adresi, kargoya veriliş süresi, iade kargo ücreti, VPS ve e-posta sağlayıcısı.
+- [ ] Hukukçuya paket gider (`docs/LEGAL.md` + `pnpm legal:export`), 13 soru yanıtlanır, düzeltmeler işlenir, "taslak" notu kaldırılır.
+- [ ] Kayıt için alt yaş sınırı kararı (LEGAL.md soru 11).
+- [ ] Mali müşavirle işletme ve vergi kaydı, ETBİS, e-fatura (Faz 7).
+- [ ] TÜRKPATENT marka sorgusu (Faz 0).
+- [ ] Gerçek kartla küçük tutarlı bir ödeme ve iadesi (DEPLOY.md bölüm 8); iyzico sandbox turu (Faz 7).
+
+**Ürün**
+
+- [ ] 20-30 yazarla görüşme ve 3-5 başlangıç eseri (bu belgenin 1-5. bölümleri).
+- [ ] Staging'de gezip beğenilmeyen yerlerin listesi; ekranlar ve politika taslağı onayı (Faz 0).
+
+**Onay bekleyen paketler** (indirme ya da büyük sürüm, onaylanınca ben yaparım)
+
+- web-push (yeni bölüm bildirimi, Faz 9), @axe-core/playwright (erişilebilirlik testi), Playwright 1.66.1, k6.
+- Büyük sürümler: nodemailer 11, TypeScript 7, Prisma 8 (rc), @types/node 26.
+

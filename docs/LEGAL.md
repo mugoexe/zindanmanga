@@ -83,7 +83,7 @@ Staging ortamına yalnızca kişisel verisi maskelenmiş veritabanı kopyası gi
 8. **Mesafeli satış sözleşmesinin kalıcı veri saklayıcısıyla iletilmesi:** "Siparişin alındı" e-postası; sipariş özetini (ara toplam, kargo, indirim, toplam), teslimat adresini, onaylanan metin sürümünü ve onay zamanını, ardından ön bilgilendirme, mesafeli satış ve cayma koşullarının tam metnini düz yazı olarak taşır (`src/server/order-mail.ts`). Bu yeterli mi, yoksa PDF eki mi gerekir? E-posta ödeme alındıktan sonra gider; ödeme başarısız olursa gitmez.
 9. **Ticari elektronik ileti (6563):** haftalık özet e-postası (takip edilen eserlerde yeni bölümler) bilgilendirme sayılır mı, yoksa ileti onayı mı gerekir? Varsayılan kapalı; kişi ayarlardan kendisi açıyor.
 10. **Çerezler:** yalnızca zorunlu çerez kullanıldığı için onay istenmiyor, yalnızca bilgilendirme yapılıyor. Turnstile ve Sentry de bu kapsamda sayılır mı?
-11. **Yaş doğrulaması:** +18 için doğum tarihi beyanı alınıyor ve yalnızca sonuç saklanıyor. Bu yeterli mi?
+11. **Yaş doğrulaması ve alt yaş sınırı:** +18 için doğum tarihi beyanı alınıyor ve yalnızca sonuç saklanıyor. Bu yeterli mi? Kayıt için alt yaş sınırı şu an yok; 18 yaşından küçükler (veli onayı gerekir mi?) ve örneğin 13 yaşından küçükler için ne yapılmalı?
 12. **İçerik lisansı:** kullanım şartlarındaki "yayımlamak, göstermek ve tanıtmak için ücretsiz kullanım izni" kapsamı yeterli mi? Örneğin sosyal medyada alıntıyla tanıtım bu izne giriyor mu? Eser silinince iznin sona ermesi yeterli mi?
 13. **Moderasyon kayıtları:** kararlar, kişi bilgisi olmadan 10 yıl saklanıyor (TBK genel zamanaşımı). Bu süre ve gerekçe uygun mu?
 
