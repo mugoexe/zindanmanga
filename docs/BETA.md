@@ -105,6 +105,6 @@ Kod tarafında açık iş yok; aşağıdakiler hesap, sözleşme, para ya da kar
 
 **Onay bekleyen paketler** (indirme ya da büyük sürüm, onaylanınca ben yaparım)
 
-- Playwright 1.66.1, k6.
+- k6.
 - Büyük sürümler: nodemailer 11, TypeScript 7, Prisma 8 (rc), @types/node 26.
 
