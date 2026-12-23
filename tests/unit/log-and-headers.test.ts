@@ -1,7 +1,8 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 import { describe, expect, it } from "vitest";
 import { describeError, formatLog } from "@/lib/log";
-import { contentSecurityPolicy } from "@/lib/security/headers";
+import { contentSecurityPolicy, securityHeaders } from "@/lib/security/headers";
+import { isStagingUrl } from "@/lib/site-env";
 import { scrubEvent } from "@/lib/sentry-options";
 
 describe("kayıt", () => {
@@ -75,4 +76,21 @@ it("Sentry olayından kişisel veri çıkarılır", () => {
   } satisfies ErrorEvent);
   expect(JSON.stringify(event)).not.toMatch(/jeton|ornek\.com/);
   expect(event.request?.method).toBe("POST");
+});
+
+describe("staging", () => {
+  it("yalnızca staging alan adını tanır", () => {
+    expect(isStagingUrl("https://staging.zindan.shvazar.com")).toBe(true);
+    expect(isStagingUrl("https://zindan.shvazar.com")).toBe(false);
+    expect(isStagingUrl("https://staging-yok.example.com")).toBe(false);
+    expect(isStagingUrl(undefined)).toBe(false);
+    expect(isStagingUrl("gecersiz")).toBe(false);
+  });
+
+  it("staging yanıtına noindex başlığı ekler, canlıya eklemez", () => {
+    const keys = (noindex: boolean) =>
+      securityHeaders({ dev: false, noindex }).map((h) => h.key);
+    expect(keys(true)).toContain("X-Robots-Tag");
+    expect(keys(false)).not.toContain("X-Robots-Tag");
+  });
 });

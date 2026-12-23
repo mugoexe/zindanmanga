@@ -43,9 +43,13 @@ export function contentSecurityPolicy(options: {
 }
 
 export function securityHeaders(
-  options: Parameters<typeof contentSecurityPolicy>[0],
+  options: Parameters<typeof contentSecurityPolicy>[0] & { noindex?: boolean },
 ): { key: string; value: string }[] {
   return [
+    // Staging canlıyla aynı içeriği taşır; dizine girerse kopya sayılır.
+    ...(options.noindex
+      ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+      : []),
     { key: "Content-Security-Policy", value: contentSecurityPolicy(options) },
     // Tarayıcılar bunu yalnızca https yanıtında dikkate alır.
     { key: "Strict-Transport-Security", value: "max-age=31536000" },
