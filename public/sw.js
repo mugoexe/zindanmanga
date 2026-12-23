@@ -80,3 +80,46 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// Tarayıcı bildirimi (yeni bölüm). Yük sunucuda src/server/push.ts ile kurulur.
+self.addEventListener("push", (event) => {
+  let message;
+  try {
+    message = event.data?.json();
+  } catch {
+    return;
+  }
+  if (!message?.title) return;
+  event.waitUntil(
+    self.registration.showNotification(message.title, {
+      body: message.body,
+      tag: message.tag,
+      lang: "tr",
+      icon: "/pwa-icon/192",
+      data: { url: message.url },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  // Yalnızca site içi yol açılır.
+  const path = event.notification.data?.url;
+  const url = new URL(
+    typeof path === "string" && path.startsWith("/") && !path.startsWith("//")
+      ? path
+      : "/bildirimler",
+    self.location.origin,
+  );
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      const same = open.find((client) => client.url === url.href);
+      if (same) return same.focus();
+      return self.clients.openWindow(url.href);
+    })(),
+  );
+});

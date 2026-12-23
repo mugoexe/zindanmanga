@@ -1300,6 +1300,22 @@
     "replySetting": "Yorumuma yanıt",
     "followerSetting": "Yeni takipçi",
     "emailDigest": "Günlük özet gönder",
+    "pushChapter": "{chapter} yayımlandı",
+    "pushChapters": "{count} yeni bölüm yayımlandı",
+    "pushAdultTitle": "Yeni bölüm",
+    "pushAdultBody": "Takip ettiğin bir esere yeni bölüm geldi.",
+    "push": {
+      "title": "Tarayıcı bildirimi",
+      "lead": "Takip ettiğin esere yeni bölüm gelince bu tarayıcıya bildirim düşer, site kapalıyken de. Yukarıdaki yeni bölüm ayarı kapalıysa gönderilmez.",
+      "on": "Bu tarayıcıda açık.",
+      "off": "Bu tarayıcıda kapalı.",
+      "turnOn": "Bu tarayıcıda aç",
+      "turnOff": "Bu tarayıcıda kapat",
+      "turnedOn": "Tarayıcı bildirimi açıldı",
+      "turnedOff": "Tarayıcı bildirimi kapatıldı",
+      "denied": "Bu site için bildirim izni engellenmiş. Açmak için tarayıcının site ayarlarından bildirimlere izin ver.",
+      "unsupported": "Bu tarayıcı ya da bağlantı tarayıcı bildirimini desteklemiyor."
+    },
     "off": {
       "title": "E-posta özetini kapat",
       "lead": "Günlük bildirim özeti artık e-postana gelmez. Sitedeki bildirimler açık kalır.",
@@ -1668,6 +1684,7 @@
               "İçerik: yazdığın eserler, bölümler, yorumlar, puanlar ve incelemeler.",
               "Kullanım bilgileri: kütüphane, okuma ilerlemesi, takipler, bildirim ayarları.",
               "Güvenlik kayıtları: oturumların tarayıcı bilgisi ve IP adresi, iki aşamalı giriş durumu, hata kayıtları.",
+              "Tarayıcı bildirimi açtıysan: tarayıcının verdiği abonelik adresi ve şifreleme anahtarı. Bildirimi kapatınca, çıkış yapınca ya da hesabını kapatınca silinir.",
               "Şikâyet, itiraz ve telif bildirimlerinde verdiğin bilgiler.",
               "Sipariş bilgileri: teslimat adresi, telefon, sipariş içeriği, tutar, ödeme işlem numarası, kargo takip numarası, iade talepleri ve fatura. Kart bilgileri Zindan'a gelmez, ödeme kuruluşunda kalır."
             ]
@@ -1687,7 +1704,7 @@
             "items": [
               "Barındırma, veritabanı ve dosya depolama hizmeti aldığımız sağlayıcılar.",
               "E-posta gönderim sağlayıcısı (doğrulama, şifre sıfırlama ve bildirim e-postaları).",
-              "Bot korumasında Cloudflare Turnstile, hata takibinde Sentry. Bu sağlayıcıların bir kısmı yurt dışındadır; yurt dışına aktarım KVKK m.9 kapsamında yapılır.",
+              "Bot korumasında Cloudflare Turnstile, hata takibinde Sentry; tarayıcı bildirimini açarsan bildirim, tarayıcının bildirim servisi (Google, Mozilla, Apple ya da Microsoft) üzerinden iletilir. Bu sağlayıcıların bir kısmı yurt dışındadır; yurt dışına aktarım KVKK m.9 kapsamında yapılır.",
               "Yetkili kamu kurum ve kuruluşları, yalnızca kanuni talep olduğunda.",
               "Ödeme için iyzico'ya (ödeme kuruluşu); teslimat için seçilen kargo firmasına ad, adres ve telefon; fatura için mali müşavir ya da e-fatura entegratörüne."
             ]

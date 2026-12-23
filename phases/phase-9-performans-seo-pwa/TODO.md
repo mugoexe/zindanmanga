@@ -12,7 +12,7 @@
 ## Blok B: PWA ve çevrimdışı
 - [x] Web uygulaması manifestosu ve kurulabilirlik
 - [x] İndirilen novel bölümlerini çevrimdışı okuma
-- [ ] Web push bildirimleri (yeni bölüm) (paket kararı bekliyor: web-push)
+- [x] Web push bildirimleri (yeni bölüm): `web-push` 4, `PushSubscription` tablosu, `/hesap/bildirimler` tarayıcı bölümü, duyuruda gönderim (`src/server/push.ts`); anahtarlar `pnpm push:keys`
 
 ## Blok C: SEO
 - [x] Sitemap, robots, kanonik bağlantılar
