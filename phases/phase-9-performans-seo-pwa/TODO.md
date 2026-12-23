@@ -20,8 +20,8 @@
 - [x] Sayfa başlıkları ve açıklamaları, 404/yönlendirme temizliği
 
 ## Blok D: Erişilebilirlik
-- [ ] WCAG AA denetimi (kontrast, odak, ekran okuyucu etiketleri)
-- [ ] Klavye ile tam kullanım, hareket azaltma tercihi
+- [x] WCAG AA denetimi (kontrast, odak, ekran okuyucu etiketleri)
+- [x] Klavye ile tam kullanım, hareket azaltma tercihi
 
 ## Blok E: Güvenlik turu 2
 - [ ] Sızma testi kontrol listesi, bağımlılık güncellemeleri

@@ -116,6 +116,13 @@ function Frame({
  * sayfa; sağdan sola ya da soldan sağa. Ok tuşları, kenara dokunma, kaydırma
  * ve düğmelerle çevrilir; yakınlaştırınca sürüklenir.
  */
+
+/** Hareket azaltmayı seçen okur için kaydırma anlık olur. */
+function scrollBehavior(): ScrollBehavior {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+}
 export function PagedPages({
   pages,
   initialSettings,
@@ -172,7 +179,7 @@ export function PagedPages({
       // Son sayfadan sonra bölüm sonu: sonraki bölüm ve yorumlar.
       document
         .getElementById("bolum-sonu")
-        ?.scrollIntoView({ behavior: "smooth" });
+        ?.scrollIntoView({ behavior: scrollBehavior() });
       return;
     }
     setPage(group[0]);
