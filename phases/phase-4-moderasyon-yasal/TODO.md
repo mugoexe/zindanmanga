@@ -46,7 +46,7 @@
 - [ ] 20-30 yazarla birebir görüşme listesi, 3-5 özgün başlangıç eseri hazır (şablon ve kontrol listesi docs/BETA.md; görüşmeler proje sahibinde)
 
 ## Kabul kriterleri
-- [ ] Rapor → karar → kaldırma akışı uçtan uca çalışıyor
+- [x] Rapor → karar → kaldırma akışı uçtan uca çalışıyor (tests/e2e/moderation.spec.ts: yorum ve eser; ret, kaldırma, bildirim, itiraz, geri getirme)
 - [ ] Yasal sayfalar yayında ve hukukçu onaylı
 - [x] Yedekten geri dönüş denendi ve belgelendi
 - [ ] Güvenlik kontrol listesi tamam, yük testi hedefi karşılandı
