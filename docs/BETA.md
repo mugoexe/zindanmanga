@@ -105,6 +105,6 @@ Kod tarafında açık iş yok; aşağıdakiler hesap, sözleşme, para ya da kar
 
 **Onay bekleyen paketler** (indirme ya da büyük sürüm, onaylanınca ben yaparım)
 
-- web-push (yeni bölüm bildirimi, Faz 9), @axe-core/playwright (erişilebilirlik testi), Playwright 1.66.1, k6.
+- web-push (yeni bölüm bildirimi, Faz 9), Playwright 1.66.1, k6.
 - Büyük sürümler: nodemailer 11, TypeScript 7, Prisma 8 (rc), @types/node 26.
 

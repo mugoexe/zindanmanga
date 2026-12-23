@@ -1,9 +1,32 @@
 import { randomUUID } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createUser, db, fillSignIn } from "./helpers";
 
-// Faz 9 Blok D: paket kullanmadan temel WCAG denetimi. Kontrast, tema
-// renklerinden birim testte (tests/unit/theme-contrast.test.ts) ölçülür.
+// Faz 9 Blok D: elle yazılmış temel denetim, klavye gezintisi ve axe-core
+// taraması (WCAG 2.1 A ve AA). Tema renklerinin kontrastı ayrıca birim testte
+// (tests/unit/theme-contrast.test.ts) ölçülür.
+
+/** axe-core ile WCAG 2.1 A/AA ihlalleri; üçüncü taraf alanlar (Turnstile) hariç. */
+async function axe(page: Page): Promise<string[]> {
+  // Yükleme sonrası opaklık ve renk geçişleri sürerken kontrast yanlış ölçülür.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          a.playState !== "running" ||
+          a.effect?.getTiming().iterations === Infinity,
+      ),
+  );
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .exclude("[data-third-party]")
+    .analyze();
+  return violations.flatMap((v) =>
+    v.nodes.map((n) => `${v.id}: ${n.target.join(" ")}`),
+  );
+}
 
 test.afterAll(async () => {
   await db.$disconnect();
@@ -104,9 +127,12 @@ async function tabThrough(page: Page, steps: number): Promise<string[]> {
 }
 
 async function check(page: Page, path: string) {
+  // Geçişler anlık olsun: renk geçişi sürerken axe kontrastı ara renkle ölçer.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(path);
   await page.waitForLoadState("load");
   expect(await audit(page), path).toEqual([]);
+  expect(await axe(page), path).toEqual([]);
   expect(await tabThrough(page, 20), path).toEqual([]);
 }
 
@@ -184,9 +210,12 @@ test("hareket azaltma tercihinde geçişler anlık", async ({ page }) => {
 
 test("denetim bilinen sorunları yakalar", async ({ page }) => {
   await page.goto("/sss");
+  await page.waitForLoadState("networkidle");
+  // React'in yönetmediği bir kap: sonradan gelen yeniden çizim silmesin.
   await page.evaluate(() => {
-    const main = document.querySelector("main")!;
-    main.insertAdjacentHTML(
+    const box = document.createElement("div");
+    document.body.append(box);
+    box.insertAdjacentHTML(
       "beforeend",
       '<button id="cift"><svg width="16" height="16"></svg></button><img src="/apple-icon" width="8" height="8"><input id="cift" style="outline:none">',
     );
@@ -196,4 +225,8 @@ test("denetim bilinen sorunları yakalar", async ({ page }) => {
   expect(problems.some((p) => p.startsWith("adı yok: input"))).toBe(true);
   expect(problems.some((p) => p.startsWith("alt yok"))).toBe(true);
   expect(problems).toContain("yinelenen id: cift");
+  const found = await axe(page);
+  expect(found.some((p) => p.startsWith("button-name:"))).toBe(true);
+  expect(found.some((p) => p.startsWith("image-alt:"))).toBe(true);
+  expect(found.some((p) => p.startsWith("label:"))).toBe(true);
 });
