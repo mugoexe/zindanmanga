@@ -13,7 +13,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: "line",
-  use: { baseURL, trace: "on-first-retry" },
+  // Service worker yalnızca offline.spec.ts'de açık: derleme dosyalarını
+  // kendi önbelleğinden verince page.route ile kurulan yavaş ağ ve kesik
+  // kod denemeleri onu görmez.
+  use: { baseURL, trace: "on-first-retry", serviceWorkers: "block" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: "pnpm db:deploy && pnpm build && pnpm start --port 3100",

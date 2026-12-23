@@ -2434,5 +2434,17 @@
       "end": "Bitir",
       "endedToast": "Tanıtım kartı kaldırıldı"
     }
+  },
+  "offline": {
+    "title": "Çevrimdışı okuma",
+    "lead": "Bu cihaza kaydettiğin bölümler. Bağlantın yokken de açılır. Çıkış yaptığında silinir.",
+    "empty": "Henüz kaydettiğin bölüm yok. Bir novel bölümünün başındaki “Çevrimdışına kaydet” düğmesini kullan.",
+    "save": "Çevrimdışına kaydet",
+    "saving": "Kaydediliyor",
+    "saved": "Cihazda kayıtlı",
+    "savedToast": "Bölüm bu cihaza kaydedildi",
+    "removed": "Bölüm cihazdan kaldırıldı",
+    "remove": "Kaldır",
+    "failed": "Kaydedilemedi. Bağlantını ve cihazdaki boş alanı kontrol et."
   }
 }

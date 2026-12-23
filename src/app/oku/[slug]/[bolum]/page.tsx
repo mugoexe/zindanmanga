@@ -8,6 +8,7 @@ import { z } from "zod";
 import { CommentSection } from "@/components/comments/comment-section";
 import { ReportControl } from "@/components/moderation/report-control";
 import { ChapterNav } from "@/components/reader/chapter-nav";
+import { SaveOffline } from "@/components/offline/save-offline";
 import { PromoSlot } from "@/components/promos/promo-slot";
 import { Reader } from "@/components/reader/reader";
 import { UnlockChapter } from "@/components/reader/unlock-chapter";
@@ -187,6 +188,14 @@ export default async function ReaderPage(props: Props) {
                   .map((warning) => tr.work.warning[warning])
                   .join(", ")}`}
             </p>
+          )}
+          {/* Yalnızca okuyabildiği novel bölümü: kilitliyse buraya gelinmez. */}
+          {!visual && (
+            <SaveOffline
+              path={path}
+              title={chapter.title ? `${number}: ${chapter.title}` : number}
+              work={work.title}
+            />
           )}
         </header>
       }

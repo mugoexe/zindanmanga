@@ -10,9 +10,9 @@
 - [x] Gerekirse Meilisearch’e arama geçişi (şimdilik gerekmiyor, ölçütler docs/PERFORMANCE.md)
 
 ## Blok B: PWA ve çevrimdışı
-- [ ] Web uygulaması manifestosu ve kurulabilirlik
-- [ ] İndirilen novel bölümlerini çevrimdışı okuma
-- [ ] Web push bildirimleri (yeni bölüm)
+- [x] Web uygulaması manifestosu ve kurulabilirlik
+- [x] İndirilen novel bölümlerini çevrimdışı okuma
+- [ ] Web push bildirimleri (yeni bölüm) (paket kararı bekliyor: web-push)
 
 ## Blok C: SEO
 - [ ] Sitemap, robots, kanonik bağlantılar
