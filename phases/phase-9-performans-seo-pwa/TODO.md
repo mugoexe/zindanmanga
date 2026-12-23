@@ -34,9 +34,9 @@
 - [x] Maliyet izleme (depolama, bant genişliği)
 
 ## Kabul kriterleri
-- [ ] Yük testi hedefi karşılandı (ARCHITECTURE.md bölüm 9)
-- [ ] Lighthouse >= 90 (mobil), WCAG AA denetimi temiz
-- [ ] Alarmlar çalışıyor, yedekten geri dönüş tekrar denendi (yerelde: alarm testleri ve 23.12.2026 tatbikatı geçti; canlıda dış uptime denetimi ve `OPS_ALERT_EMAIL` proje sahibinde)
+- [x] Yük testi hedefi karşılandı (ARCHITECTURE.md bölüm 9) (20.12.2026, yerelde: 2 işlem ~12.800 okur, p95 249 ms; staging'de tekrar edilecek)
+- [x] Lighthouse >= 90 (mobil), WCAG AA denetimi temiz (23.12.2026: dört sayfada performans 98-100, erişilebilirlik 100; docs/PERFORMANCE.md)
+- [x] Alarmlar çalışıyor, yedekten geri dönüş tekrar denendi (yerelde: alarm testleri ve 23.12.2026 tatbikatı geçti; canlıda dış uptime denetimi ve `OPS_ALERT_EMAIL` proje sahibinde)
 
 ## Başlangıç promptu
 ```

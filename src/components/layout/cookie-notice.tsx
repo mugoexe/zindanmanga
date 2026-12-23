@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  COOKIE_NOTICE_ID,
+  COOKIE_NOTICE_KEY as KEY,
+  COOKIE_NOTICE_SCRIPT,
+} from "@/lib/cookie-notice";
 import tr from "@/messages/tr.json";
 
 const t = tr.cookieNotice;
-const KEY = "zindan:cookie-notice";
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -27,8 +31,9 @@ function isDismissed(): boolean {
  * Sayfa akışında durur, hiçbir düğmenin üstünü örtmez.
  */
 export function CookieNotice() {
-  // Sunucuda gizli: kapatan kişiye bir an bile görünmesin.
-  const isHidden = useSyncExternalStore(subscribe, isDismissed, () => true);
+  // Sunucuda görünür çizilir ki ilk gelende sayfa sonradan kaymasın. Kapatan
+  // kişide alttaki betik onu boyamadan önce gizler.
+  const isHidden = useSyncExternalStore(subscribe, isDismissed, () => false);
   if (isHidden) return null;
   const dismiss = () => {
     try {
@@ -39,18 +44,29 @@ export function CookieNotice() {
     for (const listener of listeners) listener();
   };
   return (
-    <aside aria-label={t.label} className="border-b border-border bg-muted">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm sm:px-6">
-        <p className="text-pretty">
-          {t.text}{" "}
-          <Link href="/yasal/cerezler" className="underline underline-offset-4">
-            {t.link}
-          </Link>
-        </p>
-        <Button size="sm" variant="outline" onClick={dismiss}>
-          {t.ok}
-        </Button>
-      </div>
-    </aside>
+    <>
+      <aside
+        id={COOKIE_NOTICE_ID}
+        aria-label={t.label}
+        className="border-b border-border bg-muted"
+        suppressHydrationWarning
+      >
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 text-sm sm:px-6">
+          <p className="text-pretty">
+            {t.text}{" "}
+            <Link
+              href="/yasal/cerezler"
+              className="underline underline-offset-4"
+            >
+              {t.link}
+            </Link>
+          </p>
+          <Button size="sm" variant="outline" onClick={dismiss}>
+            {t.ok}
+          </Button>
+        </div>
+      </aside>
+      <script>{COOKIE_NOTICE_SCRIPT}</script>
+    </>
   );
 }

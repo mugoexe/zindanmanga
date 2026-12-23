@@ -30,6 +30,31 @@ VUS=50 DURATION=1m pnpm perf:load
 - Geliştirme makinesindeki sonuç yalnızca bir duman testidir.
 - 10 bin eşzamanlı okur hedefi canlıya benzer bir ortamda denenir. Yükü ayrı bir makine üretir (`BASE_URL=https://staging...`, `VUS=10000`). Canlı siteye yük testi yapılmaz.
 
+## Lighthouse (mobil)
+
+Ölçüm: Lighthouse 13.9.1, varsayılan mobil ayarlar (yavaş 4G ve işlemci yavaşlatma), üretim derlemesi, yük testi verisi (`tests/load/seed.mts`). Lighthouse projeye eklenmedi, `pnpm dlx` ile çalıştırılır:
+
+```bash
+pnpm tsx tests/load/seed.mts
+PORTS=3200 pnpm tsx tests/load/serve.mts
+CHROME_PATH=~/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome \
+  pnpm dlx lighthouse@13.9.1 http://localhost:3200/kesfet --chrome-flags="--headless=new"
+pnpm tsx tests/load/seed.mts --clean
+```
+
+### Ölçülen (23.12.2026)
+
+| Sayfa | Performans | Erişilebilirlik | İyi uygulamalar | SEO | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | 100 | 100 | 100 | 100 | 0,9 sn | 0 ms | 0 |
+| `/kesfet` | 100 | 100 | 100 | 100 | 0,9 sn | 10 ms | 0 |
+| `/eser/[slug]` | 100 | 100 | 100 | 100 | 0,9 sn | 20 ms | 0 |
+| `/oku/[slug]/[bölüm]` | 98 | 100 | 100 | 100 | 0,9 sn | 10 ms | 0,1 |
+
+- Düzeltmeden önce keşfet ve eser sayfası 81-82'deydi (LCP 4,4 sn, her sayfada CLS 0,118). Neden çerez bildirimiydi: sunucuda gizli çizilip tarayıcıda sonradan beliriyor, sayfanın en büyük öğesi oluyor ve içeriği aşağı itiyordu. Artık sunucuda çiziliyor; kapatan kişide sayfa boyanmadan önce çalışan küçük bir betik onu gizliyor (`src/lib/cookie-notice.ts`).
+- Okuma sayfasındaki 0,1 CLS, okuma yazı tipi (Literata) geç yüklenince metnin yeniden dizilmesinden. Yazı tipi her sayfada önceden yüklenmesin diye `preload: false`. Düzeltmek için yazı tipi yalnızca okuma ve stüdyo sayfalarında önceden yüklenmeli; eşik içinde olduğu için bırakıldı.
+- Görsel bölüm (webtoon/manga) sayfası ölçülmedi: test verisinde görsel yok. Görseller CDN'den ve tembel yüklendiği için staging'de gerçek görsellerle ölçülmeli.
+
 ## Sorgu planları
 
 `tests/integration/query-plans.test.ts` dosyası `pnpm test:db` içinde çalışır.
