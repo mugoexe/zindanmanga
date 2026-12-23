@@ -9,6 +9,13 @@ test.afterAll(async () => {
 test("çerez bildirimi kapanınca kalır, yasal sayfalar bağlantılı", async ({
   page,
 }) => {
+  // Bildirim sunucuda çizilir: sonradan belirip sayfayı aşağı itmez.
+  const html = await (await page.request.get("/")).text();
+  expect(html).toContain('id="cerez-bildirimi"');
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
   await page.goto("/");
   const notice = page.getByRole("complementary", { name: "Çerez bildirimi" });
   await expect(notice).toBeVisible();
@@ -17,6 +24,8 @@ test("çerez bildirimi kapanınca kalır, yasal sayfalar bağlantılı", async (
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(notice).toBeHidden();
+  // Kapatıldığını sayfa boyanmadan önce betik bilir; uyuşmazlık hatası yok.
+  expect(errors.filter((text) => /hydrat/i.test(text))).toEqual([]);
 
   await page
     .getByRole("contentinfo")
