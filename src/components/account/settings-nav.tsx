@@ -6,6 +6,7 @@ import tr from "@/messages/tr.json";
 
 const items = [
   { href: "/hesap", label: tr.account.profileTab },
+  { href: "/hesap/listeler", label: tr.lists.tab },
   { href: "/hesap/bildirimler", label: tr.notifications.tab },
   { href: "/hesap/kararlar", label: tr.decisions.tab },
   { href: "/hesap/siparisler", label: tr.orders.tab },

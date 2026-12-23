@@ -20,7 +20,7 @@ export const getPublicProfile = cache(async (username: string) => {
       image: true,
       createdAt: true,
       premiumUntil: true,
-      profile: { select: { bio: true, links: true } },
+      profile: { select: { bio: true, links: true, showActivity: true } },
     },
   });
   if (!user) return null;
@@ -32,7 +32,7 @@ export const getPublicProfile = cache(async (username: string) => {
 export function getProfileSettings(userId: string) {
   return db.profile.findUnique({
     where: { userId },
-    select: { bio: true, links: true },
+    select: { bio: true, links: true, showActivity: true },
   });
 }
 

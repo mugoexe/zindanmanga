@@ -55,6 +55,8 @@ const messages: Record<string, string> = {
   OUT_OF_STOCK: t.outOfStock,
   CART_FULL: t.cartFull,
   ADDRESS_LIMIT: t.addressLimit,
+  LIST_LIMIT: tr.lists.listLimit,
+  LIST_FULL: tr.lists.listFull,
   CART_CHANGED: t.cartChanged,
   COUPON_INVALID: t.couponInvalid,
   PRICE_CHANGED: t.priceChanged,

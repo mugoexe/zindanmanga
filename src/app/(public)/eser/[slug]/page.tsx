@@ -9,6 +9,7 @@ import { EditorPickControl } from "@/components/home/editor-pick-control";
 import { ReportControl } from "@/components/moderation/report-control";
 import { FollowControl } from "@/components/follow/follow-control";
 import { LibraryControl } from "@/components/library/library-control";
+import { ListControl } from "@/components/lists/list-control";
 import { RatingSection } from "@/components/rating/rating-section";
 import { RatingSummary } from "@/components/rating/rating-summary";
 import { WorkProducts } from "@/components/shop/work-products";
@@ -168,6 +169,9 @@ export default async function WorkPage(props: Props) {
             )}
             <Suspense fallback={<Skeleton className="h-12 w-48" />}>
               <LibraryControl workId={work.id} slug={work.slug} />
+            </Suspense>
+            <Suspense fallback={null}>
+              <ListControl workId={work.id} />
             </Suspense>
             <Suspense fallback={<Skeleton className="h-12 w-32" />}>
               <FollowControl

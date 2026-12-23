@@ -31,9 +31,9 @@
 - [x] “Devam et” rafı (giriş yapmış kullanıcı)
 
 ## Blok F: Küçük eklentiler (isteğe bağlı)
-- [ ] Rozetler ve okuma serisi
-- [ ] Herkese açık okuma listeleri
-- [ ] Profil sayfasında etkinlik özeti
+- [x] Rozetler ve okuma serisi
+- [x] Herkese açık okuma listeleri
+- [x] Profil sayfasında etkinlik özeti
 
 ## Kabul kriterleri
 - [x] Yeni bölüm yayınlanınca takipçiye bildirim gidiyor

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ActivityToggle } from "@/components/account/activity-toggle";
 import { AvatarForm } from "@/components/account/avatar-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { SettingsSection } from "@/components/account/settings-section";
@@ -33,6 +34,12 @@ export default async function ProfileSettingsPage() {
           bio={profile?.bio ?? ""}
           links={profile?.links ?? []}
         />
+      </SettingsSection>
+      <SettingsSection
+        title={tr.activity.settingTitle}
+        lead={tr.activity.settingLead}
+      >
+        <ActivityToggle checked={profile?.showActivity ?? false} />
       </SettingsSection>
     </>
   );
