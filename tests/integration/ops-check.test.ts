@@ -10,10 +10,12 @@ import {
   notifyAlerts,
   recordRestoreDrill,
   runBackupCheck,
+  runOpsCheck,
   runRestoreDrillCheck,
   runUsageCheck,
   type Metrics,
 } from "@/server/ops-check";
+import { getOpsStatus } from "@/server/ops-status";
 import { createWork } from "@/server/works";
 import { resetDatabase } from "./reset";
 
@@ -297,6 +299,53 @@ describe("geri yükleme tatbikatı", () => {
     env.BACKUP_S3_BUCKET = undefined;
     expect(await runRestoreDrillCheck(start)).toBeUndefined();
     expect(sendMail).not.toHaveBeenCalled();
+  });
+});
+
+describe("işletim durumu kartı", () => {
+  const now = new Date("2026-12-23T12:00:00Z");
+  const queue = { getJobCounts: async () => ({ wait: 3 }) };
+  const byKey = async (at: Date) =>
+    Object.fromEntries((await getOpsStatus(at)).map((row) => [row.key, row]));
+
+  it("worker ölçmediyse değerler bilinmiyor, yedek ve tatbikat uyarıda", async () => {
+    const rows = await byKey(now);
+    expect(rows.worker).toMatchObject({ value: null, ok: false });
+    expect(rows.queueWaiting).toMatchObject({ value: null, ok: false });
+    expect(rows.backupAgeHours).toMatchObject({ value: null, ok: false });
+    expect(rows.restoreDrillDays).toMatchObject({ value: null, ok: false });
+  });
+
+  it("worker'ın son ölçümünü, yedek yaşını ve tatbikatı gösterir", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("ok")),
+    );
+    await runOpsCheck(queue, now);
+    await runBackupCheck(
+      now,
+      async () => new Date(now.getTime() - 30 * 3_600_000),
+    );
+    await recordRestoreDrill(true, "62 tablo", now);
+
+    const rows = await byKey(new Date(now.getTime() + 4 * 60_000));
+    expect(rows.worker).toMatchObject({ value: 4, ok: true });
+    expect(rows.queueWaiting).toMatchObject({ value: 3, ok: true });
+    expect(rows.healthMs?.ok).toBe(true);
+    expect(rows.backupAgeHours).toMatchObject({ value: 30, ok: false });
+    expect(rows.restoreDrillDays).toMatchObject({ value: 0, ok: true });
+
+    // 16 dakika sonra worker durmuş sayılır, eski ölçüm gösterilmez.
+    const stale = await byKey(new Date(now.getTime() + 16 * 60_000));
+    expect(stale.worker).toMatchObject({ value: 16, ok: false });
+    expect(stale.queueWaiting?.value).toBeNull();
+  });
+
+  it("sunucu dışı yedek tanımlı değilse yedek satırları yok", async () => {
+    env.BACKUP_S3_BUCKET = undefined;
+    const rows = await byKey(now);
+    expect(rows.backupAgeHours).toBeUndefined();
+    expect(rows.restoreDrillDays).toBeUndefined();
   });
 });
 

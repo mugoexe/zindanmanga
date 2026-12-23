@@ -209,6 +209,10 @@ Worker durursa alarm da durur. Bu yüzden ikinci, dış bir göz gerekir:
 4. Ödeme hatasında iyzico panelinden mağazayı geçici kapatmak yerine `IYZICO_API_KEY` boşaltılıp uygulama yeniden başlatılır: sepet çalışır, ödeme düğmesi kapanır.
 5. Ne yaptığını saatiyle not al.
 
+### Yönetim panelinde durum
+
+`/admin` sayfasındaki **İşletim durumu** kartı alarmlarla aynı eşiklerle son ölçümleri gösterir: worker'ın son ölçümü, kuyruk, başarısız iş, işlenmeyen sayfa, disk, sunucu hatası, sağlık ucu, son sunucu dışı yedek ve son başarılı tatbikat. Değerleri worker yazar (Redis `ops:status:*`, iki gün saklanır); sayfa kovaya ya da diske gitmez. Worker'ın son ölçümü 15 dakikadan eskiyse worker durmuş demektir, diğer değerler "Bilinmiyor" görünür.
+
 ### Alarma göre
 
 | Alarm | Bak | Yap |

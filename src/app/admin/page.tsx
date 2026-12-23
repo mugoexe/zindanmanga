@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OpsStatus } from "@/components/admin/ops-status";
 import tr from "@/messages/tr.json";
 import { getDashboard } from "@/server/admin";
 import { requireStaff } from "@/server/guards";
+import { getOpsStatus } from "@/server/ops-status";
 
 const t = tr.admin;
 
@@ -12,7 +14,7 @@ export const instant = false;
 export default async function AdminPage() {
   // Ek rol verilmedi: yalnızca yönetici.
   await requireStaff("/admin");
-  const stats = await getDashboard();
+  const [stats, ops] = await Promise.all([getDashboard(), getOpsStatus()]);
   const cards = [
     { label: t.stats.users, value: stats.users },
     { label: t.stats.newUsers, value: stats.newUsers },
@@ -53,6 +55,7 @@ export default async function AdminPage() {
           </div>
         ))}
       </dl>
+      <OpsStatus rows={ops} />
       <section className="mt-12">
         <h2 className="text-xl font-semibold tracking-tight">{t.recent}</h2>
         {stats.recent.length === 0 ? (

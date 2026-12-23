@@ -45,6 +45,19 @@ export const LIMITS: Record<keyof Metrics, number> = {
 };
 
 export const WINDOW_MINUTES = 5;
+// Yönetim panelindeki işletim durumu kartı için son ölçümler (src/server/ops-status.ts).
+export const METRICS_SNAPSHOT = "ops:status:metrics";
+export const BACKUP_SNAPSHOT = "ops:status:backup";
+const SNAPSHOT_SECONDS = 2 * 24 * 60 * 60;
+
+async function saveSnapshot(key: string, value: object): Promise<void> {
+  try {
+    await redis.set(key, JSON.stringify(value), "EX", SNAPSHOT_SECONDS);
+  } catch (error) {
+    // Kart için; denetimi düşürmez.
+    log.error("ops.snapshot_failed", { key, error });
+  }
+}
 const STUCK_AFTER = 15 * 60_000;
 // Aynı alarm bir saat içinde ikinci kez gönderilmez.
 const REPEAT_SECONDS = 60 * 60;
@@ -184,6 +197,7 @@ export async function runOpsCheck(
 ): Promise<Alert[]> {
   const metrics = await collectMetrics(queue, now);
   log.info("ops.metrics", { ...metrics });
+  await saveSnapshot(METRICS_SNAPSHOT, { at: now.toISOString(), metrics });
   return notifyAlerts(evaluateAlerts(metrics));
 }
 
@@ -261,6 +275,7 @@ export async function runBackupCheck(
       ? null
       : Math.round(((now.getTime() - at.getTime()) / 3_600_000) * 10) / 10;
   log.info("ops.backup", { latest: at?.toISOString() ?? null, ageHours });
+  await saveSnapshot(BACKUP_SNAPSHOT, { at: now.toISOString(), ageHours });
   if (ageHours === null || ageHours > limit) {
     await notifyAlerts([{ key: "backupAgeHours", value: ageHours, limit }]);
   }

@@ -407,6 +407,49 @@
       "openReports": "açık şikâyet",
       "openAppeals": "açık itiraz"
     },
+    "ops": {
+      "title": "İşletim durumu",
+      "hint": "Worker beş dakikada bir ölçer; yedek saatte, tatbikat ayda bir. Eşikler alarmlarla aynı. Ne yapılacağı: docs/OPERATIONS.md, Olay müdahalesi.",
+      "ok": "Yolunda",
+      "warn": "Dikkat",
+      "unknown": "Bilinmiyor",
+      "limit": "sınır {limit}",
+      "labels": {
+        "worker": "Worker son ölçüm",
+        "queueWaiting": "Kuyrukta bekleyen iş",
+        "jobFailures": "Son 5 dk başarısız iş",
+        "pagesStuck": "İşlenmeyen sayfa",
+        "diskUsedRatio": "Disk doluluğu",
+        "requestErrors": "Son 5 dk sunucu hatası",
+        "healthMs": "Sağlık ucu yanıtı",
+        "backupAgeHours": "Son sunucu dışı yedek",
+        "restoreDrillDays": "Son başarılı geri yükleme tatbikatı"
+      },
+      "values": {
+        "worker": "{value} dk önce",
+        "queueWaiting": "{value}",
+        "jobFailures": "{value}",
+        "pagesStuck": "{value}",
+        "diskUsedRatio": "%{value}",
+        "requestErrors": "{value}",
+        "healthMs": "{value} ms",
+        "backupAgeHours": "{value} saat önce",
+        "restoreDrillDays": "{value} gün önce"
+      },
+      "limits": {
+        "worker": "sınır {limit} dk",
+        "diskUsedRatio": "sınır %{limit}",
+        "healthMs": "sınır {limit} ms",
+        "backupAgeHours": "sınır {limit} saat",
+        "restoreDrillDays": "sınır {limit} gün"
+      },
+      "empty": {
+        "worker": "Ölçüm yok, worker çalışmıyor olabilir",
+        "healthMs": "Yanıt yok",
+        "backupAgeHours": "Kovada yedek yok ya da ulaşılamıyor",
+        "restoreDrillDays": "Başarısız ya da hiç yapılmadı"
+      }
+    },
     "recent": "Son yönetim işlemleri",
     "noRecent": "Henüz kayıt yok.",
     "actions": {
