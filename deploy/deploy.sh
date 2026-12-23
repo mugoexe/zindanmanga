@@ -9,6 +9,7 @@ PROJECT=zindan-prod
 
 [[ -f .env.production ]] || { echo ".env.production yok (bkz. .env.production.example)" >&2; exit 1; }
 [[ -f deploy/certs/origin.pem ]] || { echo "deploy/certs/origin.pem yok (Cloudflare origin sertifikası)" >&2; exit 1; }
+[[ -f deploy/certs/origin-pull-ca.pem ]] || { echo "deploy/certs/origin-pull-ca.pem yok (Authenticated Origin Pulls sertifikası, docs/DEPLOY.md)" >&2; exit 1; }
 
 echo "1/4 Veritabanı ve Redis"
 "${COMPOSE[@]}" up -d --wait postgres redis

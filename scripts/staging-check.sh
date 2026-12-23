@@ -73,10 +73,13 @@ fi
 
 echo "Sunucu"
 if [[ -n "${ORIGIN_IP:-}" ]]; then
-  if curl -sk --connect-timeout 5 --max-time 8 -o /dev/null "https://$ORIGIN_IP/"; then
-    bad "sunucu IP'sine doğrudan bağlanılabiliyor (güvenlik duvarı Cloudflare dışını kapatmalı)"
-  else
+  code=$(curl -sk --connect-timeout 5 --max-time 8 -o /dev/null -w '%{http_code}' "https://$ORIGIN_IP/")
+  if [[ "$code" == "000" ]]; then
     ok "sunucu IP'sine doğrudan bağlantı kapalı"
+  elif [[ "$code" == "400" ]]; then
+    warn "doğrudan bağlantıyı yalnızca nginx reddediyor (Authenticated Origin Pulls); güvenlik duvarı da Cloudflare dışını kapatmalı"
+  else
+    bad "sunucu IP'sine doğrudan bağlanılabiliyor (HTTP $code): Authenticated Origin Pulls ve güvenlik duvarı"
   fi
 else
   warn "ORIGIN_IP verilmedi: doğrudan bağlantı denenmedi"
