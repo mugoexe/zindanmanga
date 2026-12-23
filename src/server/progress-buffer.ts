@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { istanbulDay } from "@/lib/reading-streak";
 import { log } from "@/lib/log";
 import { redis } from "@/lib/redis";
 
@@ -56,7 +57,22 @@ async function writeRows(rows: Row[]): Promise<void> {
     ...row,
     updatedAt: new Date(at),
   }));
+  // Okuma serisi için yalnızca gün tutulur (saat ve eser değil). Misafirken
+  // okunanların zamanı cihazdan gelir; geriye dönük seri yazılamasın diye son
+  // iki günden eskisi sayılmaz.
+  const since = Date.now() - 2 * 24 * 60 * 60 * 1000;
+  const days = [
+    ...new Map(
+      rows
+        .filter(({ at }) => at >= since)
+        .map(({ userId, at }) => {
+          const day = istanbulDay(new Date(at));
+          return [`${userId}:${day.getTime()}`, { userId, day }];
+        }),
+    ).values(),
+  ];
   await db.$transaction([
+    db.readingDay.createMany({ data: days, skipDuplicates: true }),
     db.readingProgress.createMany({ data, skipDuplicates: true }),
     ...data.map(({ userId, workId, chapterId, position, updatedAt }) =>
       db.readingProgress.updateMany({

@@ -1045,6 +1045,73 @@
     "lockedBadgePrice": "Erken erişim: {price} jeton, {date} ücretsiz",
     "lockedBadgePaid": "{price} jeton"
   },
+  "lists": {
+    "tab": "Listelerim",
+    "title": "Okuma listeleri",
+    "lead": "Sevdiğin eserleri konulara göre derle. Liste sen herkese açık yapana dek yalnızca sana görünür.",
+    "create": "Yeni liste",
+    "createButton": "Liste oluştur",
+    "created": "Liste oluşturuldu",
+    "saved": "Liste kaydedildi",
+    "deleted": "Liste silindi",
+    "listLimit": "En fazla 50 listen olabilir.",
+    "listFull": "Bir listeye en fazla 200 eser eklenebilir.",
+    "edit": "Düzenle",
+    "delete": "Listeyi sil",
+    "deleteConfirm": "“{title}” listesi silinsin mi? Eserler silinmez, yalnızca liste kalkar.",
+    "fields": {
+      "title": "Liste adı",
+      "description": "Açıklama",
+      "descriptionHint": "İsteğe bağlı, en fazla 500 karakter.",
+      "isPublic": "Herkese açık: profilimde görünsün, bağlantısı olan herkes görebilsin"
+    },
+    "validation": {
+      "title": "Liste adı 1 ile 80 karakter arasında olmalı.",
+      "description": "Açıklama en fazla 500 karakter olabilir."
+    },
+    "public": "Herkese açık",
+    "private": "Yalnızca sen",
+    "count": "{count} eser",
+    "empty": "Henüz listen yok.",
+    "emptyList": "Bu listede henüz eser yok.",
+    "emptyListLead": "Eser sayfasındaki “Listeye ekle” düğmesiyle eser ekleyebilirsin.",
+    "addToList": "Listeye ekle",
+    "pickerTitle": "Listelerin",
+    "noLists": "Henüz listen yok.",
+    "manage": "Listeleri yönet",
+    "addedTo": "“{title}” listesine eklendi",
+    "removedFrom": "“{title}” listesinden çıkarıldı",
+    "removeWork": "{title}: listeden çıkar",
+    "by": "{name} derledi",
+    "more": "Daha fazla göster",
+    "open": "Listeyi aç",
+    "privateNote": "Bu liste yalnızca sana görünüyor.",
+    "removedNote": "Bu liste moderasyon kararıyla kaldırıldı; yalnızca sen görüyorsun.",
+    "removedBadge": "Kaldırıldı",
+    "profileTitle": "Okuma listeleri"
+  },
+  "activity": {
+    "title": "Okuma etkinliği",
+    "streak": "Okuma serisi",
+    "streakValue": "{count} gün",
+    "longest": "En uzun seri",
+    "thisMonth": "Bu ay okunan gün",
+    "badges": "Rozetler",
+    "noBadges": "Henüz rozet yok.",
+    "settingTitle": "Etkinlik özeti",
+    "settingLead": "Okuma serin, rozetlerin ve bu ay okuduğun gün sayısı profilinde görünsün mü? Ne okuduğun hiçbir zaman gösterilmez.",
+    "setting": "Etkinlik özetim profilimde görünsün",
+    "settingSaved": "Ayar kaydedildi",
+    "badge": {
+      "firstRead": "İlk adım: ilk eserine başladı",
+      "tenWorks": "Kitap kurdu: 10 esere başladı",
+      "streak7": "Bir hafta: 7 gün art arda okudu",
+      "streak30": "Bir ay: 30 gün art arda okudu",
+      "commenter": "Söz sahibi: ilk yorumunu yazdı",
+      "author": "Yazar: ilk eserini yayımladı",
+      "premium": "Destekçi: premium üye"
+    }
+  },
   "library": {
     "title": "Kütüphane",
     "views": "Kütüphane listeleri",
@@ -1263,7 +1330,8 @@
       "CHAPTER": "Bölüm",
       "COMMENT": "Yorum",
       "RATING": "İnceleme",
-      "USER": "Kullanıcı"
+      "USER": "Kullanıcı",
+      "LIST": "Okuma listesi"
     },
     "validation": {
       "reason": "Bir neden seç.",
@@ -1692,6 +1760,7 @@
               "Yorumlar, puanlar ve incelemeler: hesap kalıcı silinirken birlikte silinir.",
               "Oturum kayıtları: süresi dolduktan sonra en geç 30 gün.",
               "Bildirimler: 90 gün.",
+              "Okuma serisi için okunan günler (yalnızca tarih): 400 gün.",
               "Kapanmış şikâyetlerin içerik kopyası: kapanıştan 1 yıl sonra silinir.",
               "Sonuçlanmış telif bildirimlerinde bildirenin adı ve e-postası: karardan 2 yıl sonra silinir.",
               "Moderasyon ve yönetim kararlarının kaydı: hukuki uyuşmazlıklarda delil olarak 10 yıl (TBK genel zamanaşımı); hesap silinse de kişi bilgisi olmadan saklanır.",

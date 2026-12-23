@@ -98,6 +98,8 @@ async function purgeUser(
     db.reaction.deleteMany({ where: { userId } }),
     db.libraryItem.deleteMany({ where: { userId } }),
     db.readingProgress.deleteMany({ where: { userId } }),
+    db.readingDay.deleteMany({ where: { userId } }),
+    db.readingList.deleteMany({ where: { ownerId: userId } }),
     db.follow.deleteMany({ where: { OR: [{ userId }, { authorId: userId }] } }),
     db.notification.deleteMany({
       where: { OR: [{ userId }, { actorId: userId }] },

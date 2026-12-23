@@ -225,6 +225,33 @@ export async function findTarget(
         }
       );
     }
+    case ReportTarget.LIST: {
+      const list = await db.readingList.findFirst({
+        where: {
+          id,
+          ...seen({
+            isPublic: true,
+            hiddenAt: null,
+            owner: { ...active, username: { not: null } },
+          }),
+        },
+        select: {
+          ownerId: true,
+          title: true,
+          description: true,
+          hiddenAt: true,
+        },
+      });
+      return (
+        list && {
+          ownerId: list.ownerId,
+          workId: null,
+          snapshot: clip(`${list.title}\n\n${list.description ?? ""}`),
+          path: `/liste/${id}`,
+          hiddenAt: list.hiddenAt,
+        }
+      );
+    }
   }
 }
 
@@ -461,6 +488,9 @@ export async function setHidden(
   }
   if (type === ReportTarget.RATING) {
     await tx.rating.update({ where: { id }, data });
+  }
+  if (type === ReportTarget.LIST) {
+    await tx.readingList.update({ where: { id }, data });
   }
 }
 

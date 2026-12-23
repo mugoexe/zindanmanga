@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { z } from "zod";
 import { Avatar } from "@/components/account/avatar";
@@ -9,9 +10,11 @@ import { WorkCard, WorkGrid } from "@/components/work/work-grid";
 import { getCurrentUser } from "@/lib/session";
 import { Badge } from "@/components/ui/badge";
 import tr from "@/messages/tr.json";
+import { getActivity } from "@/server/activity";
 import { countFollowers } from "@/server/follows";
 import { getPublicProfile } from "@/server/profile";
 import { listAuthorWorks } from "@/server/public-works";
+import { listPublicLists } from "@/server/reading-lists";
 
 type Props = PageProps<"/yazar/[kullanici]">;
 
@@ -54,6 +57,11 @@ export default async function ProfilePage(props: Props) {
     Boolean(viewer?.adultConfirmedAt),
     cursor,
   );
+  // Etkinlik yalnızca kişi profil ayarında açtıysa okunur.
+  const activity = user.profile?.showActivity
+    ? await getActivity(user.id, new Date())
+    : null;
+  const lists = await listPublicLists(user.id);
 
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
@@ -118,6 +126,76 @@ export default async function ProfilePage(props: Props) {
                 >
                   {link.replace(/^https:\/\/|\/$/g, "")}
                 </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {activity && (
+        <section className="mt-12" aria-labelledby="etkinlik">
+          <h2 id="etkinlik" className="text-2xl font-semibold tracking-tight">
+            {tr.activity.title}
+          </h2>
+          <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-4">
+            {(
+              [
+                [tr.activity.streak, activity.current],
+                [tr.activity.longest, activity.longest],
+                [tr.activity.thisMonth, activity.thisMonth],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="rounded-lg border border-border p-4">
+                <dt className="text-sm text-muted-foreground">{label}</dt>
+                <dd className="mt-1 text-2xl font-semibold">
+                  {tr.activity.streakValue.replace(
+                    "{count}",
+                    value.toLocaleString("tr-TR"),
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <h3 className="mt-6 font-semibold">{tr.activity.badges}</h3>
+          {activity.badges.length === 0 ? (
+            <p className="mt-2 text-muted-foreground">{tr.activity.noBadges}</p>
+          ) : (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {activity.badges.map((badge) => (
+                <li key={badge}>
+                  <Badge variant="outline">{tr.activity.badge[badge]}</Badge>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+      {lists.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {tr.lists.profileTitle}
+          </h2>
+          <ul className="mt-4 grid gap-3">
+            {lists.map((list) => (
+              <li key={list.id}>
+                <Link
+                  href={`/liste/${list.id}`}
+                  className="block rounded-lg border border-border p-4 hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <span className="font-semibold break-words">
+                    {list.title}
+                  </span>
+                  <span className="ml-2 text-sm text-muted-foreground">
+                    {tr.lists.count.replace(
+                      "{count}",
+                      list._count.items.toLocaleString("tr-TR"),
+                    )}
+                  </span>
+                  {list.description && (
+                    <span className="mt-1 line-clamp-2 block text-sm break-words text-muted-foreground">
+                      {list.description}
+                    </span>
+                  )}
+                </Link>
               </li>
             ))}
           </ul>

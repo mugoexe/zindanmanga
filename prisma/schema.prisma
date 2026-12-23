@@ -55,6 +55,8 @@ model User {
   purgedAt         DateTime?  @db.Timestamptz(3)
 
   profile              Profile?
+  readingDays          ReadingDay[]
+  readingLists         ReadingList[]
   accounts             Account[]
   sessions             Session[]
   works                Work[]
@@ -103,11 +105,14 @@ model User {
 }
 
 model Profile {
-  userId    String   @id @db.Uuid
-  bio       String?  @db.VarChar(500)
+  userId       String   @id @db.Uuid
+  bio          String?  @db.VarChar(500)
   // Yalnızca https adresleri.
-  links     String[] @default([])
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  links        String[] @default([])
+  // Okuma serisi, rozetler ve okunan günler profilde görünsün mü. Kişisel
+  // veri olduğu için kendisi açmadıkça kapalı.
+  showActivity Boolean  @default(false)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -251,6 +256,7 @@ model Work {
   tags          WorkTag[]
   chapters      Chapter[]
   library       LibraryItem[]
+  listItems     ReadingListItem[]
   progress      ReadingProgress[]
   views         ChapterView[]
   viewDays      WorkViewDay[]
@@ -414,6 +420,48 @@ model LibraryItem {
 
   @@id([userId, workId])
   @@index([userId, createdAt])
+  @@index([workId])
+}
+
+/// Okunan günler, Türkiye saatine göre tarih. Seri ve rozet hesabı için; saat
+/// ve ne okunduğu tutulmaz. 400 günden eskisi saklama işiyle silinir.
+model ReadingDay {
+  userId String   @db.Uuid
+  day    DateTime @db.Date
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+}
+
+/// Okurun derlediği eser listesi. Sahibi açmadıkça gizli.
+model ReadingList {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  ownerId     String    @db.Uuid
+  title       String    @db.VarChar(80)
+  description String?   @db.VarChar(500)
+  isPublic    Boolean   @default(false)
+  // Moderasyonca kaldırılmış.
+  hiddenAt    DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  owner User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  items ReadingListItem[]
+
+  @@index([ownerId, updatedAt])
+}
+
+model ReadingListItem {
+  listId    String   @db.Uuid
+  workId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  list ReadingList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  work Work        @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  @@id([listId, workId])
+  @@index([listId, createdAt])
   @@index([workId])
 }
 
@@ -662,6 +710,7 @@ enum ReportTarget {
   COMMENT
   RATING
   USER
+  LIST
 }
 
 enum ReportReason {
