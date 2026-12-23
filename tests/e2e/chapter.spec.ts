@@ -21,6 +21,7 @@ async function openWork(page: Page): Promise<string> {
   });
   await page.goto(`/studyo/${work.id}`);
   await fillSignIn(page, user.email);
+  await expect(page).toHaveURL(`/studyo/${work.id}`);
   return work.id;
 }
 
@@ -120,8 +121,14 @@ test("Word dosyası bölüm olur, bölüm silinir", async ({ page }) => {
     page
       .locator('input[accept=".txt,.docx"]')
       .setInputFiles({ name, mimeType: "application/octet-stream", buffer });
-  await upload("bozuk.docx", Buffer.from("değil"));
-  await expect(page.getByText("Dosya okunamadı.")).toBeVisible();
+  // Sayfa sunucudan gelir; React bağlanmadan seçilen dosya yok sayılır. Yük
+  // altında bu ilk seçimde olabilir: uyarı çıkana kadar yeniden seçilir.
+  await expect(async () => {
+    await upload("bozuk.docx", Buffer.from("değil"));
+    await expect(page.getByText("Dosya okunamadı.").first()).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass({ timeout: 15_000 });
 
   const word = "<w:p><w:r><w:t>Tuz gıcırdıyordu.</w:t></w:r></w:p>";
   await upload("Beyaz Yol.docx", docx(word));
