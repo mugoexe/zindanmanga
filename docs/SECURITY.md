@@ -1,6 +1,6 @@
 # Güvenlik kontrol listesi
 
-ARCHITECTURE.md bölüm 8'in madde madde karşılığı. Son denetim: 23.12.2026 (Faz 9 Blok E). Önceki: 20.12.2026 (Faz 4 Blok F).
+ARCHITECTURE.md bölüm 8'in madde madde karşılığı. Son denetim: 23.12.2026 (Faz 4 kabul kriteri, işletim eklerinden sonra). Önceki: 23.12.2026 (Faz 9 Blok E), 20.12.2026 (Faz 4 Blok F).
 Durum: ✅ tamam, ⏳ sonraki fazda, 📝 bilinçli karar.
 
 | Madde | Durum | Nerede |
@@ -16,7 +16,7 @@ Durum: ✅ tamam, ⏳ sonraki fazda, 📝 bilinçli karar.
 | Ödeme | ✅ | Kart verisi sunucuya gelmez (iyzico barındırılan form). Dönüş ucu hız sınırlı; sonuç iyzico'dan sunucuda sorgulanır, yanıt imzası doğrulanır (`src/lib/payments/iyzico.ts`). Sipariş yalnızca sepet kimliği, konuşma kimliği ve ödenen kuruş siparişle tutarsa ödenmiş sayılır; tutmazsa iz bırakılır, iade elle yapılır (`src/server/orders.ts`). Bildirim ucu imzalı. Kurcalanmış yanıt testleri: `tests/integration/payment-races.test.ts`, `tests/integration/wallet.test.ts`. |
 | Sırlar | ✅ | Yalnızca `.env`; `.env` ve yedekler (`backups/`) git dışında. Döndürme prosedürü `docs/OPERATIONS.md` ("Gizli anahtar döndürme"). Kullanılmayan `SIGNED_URL_SECRET` ve `PAYMENT_*` değişkenleri `.env.example`'dan çıkarıldı. |
 | Bağımlılık taraması | ✅ | Dependabot (`.github/dependabot.yml`: npm haftalık, Actions ve compose aylık). CI'da `pnpm audit --audit-level high`. Bulunan açık (effect, GHSA-7589-6fvf-x4pw) `pnpm-workspace.yaml` overrides ile kapatıldı. |
-| Yedek ve geri yükleme | ✅ | `pnpm db:backup`, `pnpm db:restore-check`; ayrıntı ve tatbikat sonucu `docs/OPERATIONS.md`. |
+| Yedek ve geri yükleme | ✅ | `pnpm db:backup`, `pnpm db:restore-check`; sunucu dışı kopya AES-256-GCM ile şifreli (`src/lib/backup-crypto.ts`, anahtar yalnızca `.env.production` ve parola yöneticisinde), yedek dosyaları 600 izinli. Yedek tazeliği saatlik, sunucu dışı yedekten geri yükleme tatbikatı aylık denetlenir, sorun alarm e-postası olur. Staging'e yalnızca kişisel verisi maskelenmiş kopya gider (`pnpm db:sanitize`; asıl veritabanında çalışmayı reddeder). Ayrıntı `docs/OPERATIONS.md`. |
 | Denetim kaydı | ✅ | `src/lib/audit.ts`, değiştirilemez AuditLog (yönetim kararları); moderasyon kararları `ModerationAction`. Yönetim işlemlerinin çağırdığı her yazma fonksiyonunun kayıt bıraktığı testte denetlenir. Bu turda eksik iki kayıt eklendi: editör seçimi ekleme/çıkarma ve ürün görseli ekleme. |
 
 ## Sızma testi kontrol listesi
@@ -45,10 +45,12 @@ OWASP ASVS 4 ana başlıklarına göre. Her madde bir teste ya da koda bağlıd�
 | İş mantığı | Jeton, premium, ödeme talebi: bakiye ve çifte harcama | ✅ | `tests/integration/wallet.test.ts`, `premium.test.ts`, `payouts.test.ts` |
 | Hata ve günlük | Günlüğe sır ve e-posta yazılmaz; Sentry olayından kişisel veri çıkarılır; hata ayrıntısı üretimde gösterilmez (Next.js) | ✅ | `tests/unit/log-and-headers.test.ts` |
 | Yapılandırma | Güvenlik başlıkları, HSTS, frame-ancestors none | ✅ | `src/lib/security/headers.ts` |
+| Yapılandırma | Kaynak sunucuya yalnızca Cloudflare bağlanır: nginx istemci sertifikası ister (Authenticated Origin Pulls), gerçek IP `CF-Connecting-IP`'den alınır ve `X-Forwarded-For` ezilir | ✅ | `deploy/nginx.conf`; yerelde deneme sertifikasıyla sınandı (sertifikasız 400, sahte sertifika 400); canlıda `pnpm staging:check` (`ORIGIN_IP`) |
 | Bağımlılıklar | Dependabot, CI'da `pnpm audit --audit-level high` | ✅ | `.github/dependabot.yml` |
 | Sırlar | Depoda sır yok, döndürme prosedürü | ✅ | `docs/OPERATIONS.md` |
 
 ## Yayından önce
 
-- Ters vekil `x-forwarded-for` başlığını gerçek istemci IP'siyle ezmeli. IP bazlı sınırlar bu başlığın ilk değerine bakar (`src/lib/security/client-ip.ts`).
+- Cloudflare'de Authenticated Origin Pulls açık ve `deploy/certs/origin-pull-ca.pem` sunucuda (`deploy.sh` yoksa durur). nginx `X-Forwarded-For`'u zaten ezer; IP bazlı sınırlar ve ekip IP izin listesi bu başlığa güvenir (`src/lib/security/client-ip.ts`), bu yüzden kaynak sunucuya Cloudflare dışından ulaşılamamalı.
+- Güvenlik duvarı 80 ve 443'ü yalnızca Cloudflare IP aralıklarına açıyor.
 - Turnstile, Google ve SMTP için gerçek anahtarlar.

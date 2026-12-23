@@ -47,7 +47,7 @@ Proje sahibinin yapacakları, sırayla. Her adımın ayrıntısı ilgili bölüm
 4. Origin sertifikası:
    - SSL/TLS, Origin Server, Create Certificate (15 yıl) ile oluşturulur.
    - Sunucuda `deploy/certs/origin.pem` ve `deploy/certs/origin.key` olarak kaydedilir. Bu klasör git dışındadır.
-5. Authenticated Origin Pulls: SSL/TLS, Origin Server bölümünden açılır. Böylece nginx'e yalnızca Cloudflare bağlanabilir.
+5. Authenticated Origin Pulls: SSL/TLS, Origin Server bölümünden açılır. Cloudflare'in istemci sertifikasını doğrulayan kök sertifika (Cloudflare belgelerindeki "Authenticated Origin Pulls" sayfasında, `authenticated_origin_pull_ca.pem`) sunucuda `deploy/certs/origin-pull-ca.pem` olarak kaydedilir. nginx bu sertifikayla imzalanmamış her bağlantıyı reddeder (`ssl_verify_client on`), `deploy.sh` dosya yoksa durur. Önce Cloudflare'de açılmalı, sonra nginx yeniden başlatılmalı; ters sırada site birkaç dakika 400 döner.
 6. Güvenlik duvarı: sunucu 80 ve 443'ü yalnızca Cloudflare IP aralıklarına açar. Aralıklar https://www.cloudflare.com/ips/ adresindedir; `ufw` kuralları ile eklenir. 22 yalnızca yönetici IP'sine açılır.
 
 7. Hotlink koruması: Security (Scrape Shield) bölümünden "Hotlink Protection" açılır. Uygulama başka siteden gömülen sayfa görselini zaten reddeder, ama CDN'de önbellekteki kopya kaynağa sormadan verilir; bu ayar onu da kapatır.
@@ -134,7 +134,7 @@ ORIGIN_IP=<sunucu IP'si> PAGE_URL='<okuyucudan kopyalanan /api/pages/... adresi>
 Kalanlar elle:
 
 - [ ] `https://zindan.shvazar.com` açılıyor, http https'e yönleniyor, sertifika Cloudflare'in.
-- [ ] Sunucu IP'sine doğrudan bağlanınca yanıt gelmiyor (güvenlik duvarı).
+- [ ] Sunucu IP'sine doğrudan bağlanınca yanıt gelmiyor (güvenlik duvarı); güvenlik duvarı kapalıyken bile `curl -k https://<sunucu IP'si>/` 400 alıyor (Authenticated Origin Pulls).
 - [ ] Kayıt, doğrulama e-postası (gelen kutusuna düşüyor), giriş, Google ile giriş.
 - [ ] Kapak yükleme R2'ye gidiyor; kapak `/api/covers/...` adresinden açılıyor ve ikinci istekte yanıtta `cf-cache-status: HIT` var.
 - [ ] `docker compose ... ps` çıktısında `scanner` çalışıyor; worker günlüğünde ClamAV bağlantı hatası yok.

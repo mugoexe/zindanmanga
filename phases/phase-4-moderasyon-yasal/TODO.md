@@ -49,7 +49,7 @@
 - [x] Rapor → karar → kaldırma akışı uçtan uca çalışıyor (tests/e2e/moderation.spec.ts: yorum ve eser; ret, kaldırma, bildirim, itiraz, geri getirme)
 - [ ] Yasal sayfalar yayında ve hukukçu onaylı
 - [x] Yedekten geri dönüş denendi ve belgelendi
-- [ ] Güvenlik kontrol listesi tamam, yük testi hedefi karşılandı
+- [ ] Güvenlik kontrol listesi tamam, yük testi hedefi karşılandı (kontrol listesi 23.12.2026'da yeniden denetlendi, docs/SECURITY.md; kalan: canlıda Authenticated Origin Pulls ve güvenlik duvarı, staging'de k6 hedefi)
 
 ## Bitiriş
 PROGRESS.md güncelle, commit at, `/clear`. **v0.5 beta duyurusu.**
