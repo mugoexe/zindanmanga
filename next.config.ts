@@ -6,6 +6,9 @@ const sentryDsn = process.env.SENTRY_DSN;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Yalnızca Docker derlemesinde: imaj izlenen dosyaları taşır (Dockerfile,
+  // runtime). Yerelde ve e2e'de `next start` çalışmaya devam eder.
+  output: process.env.NEXT_STANDALONE === "1" ? "standalone" : undefined,
   // Sentry adresi tarayıcı koduna ve CSP'ye derlerken yazılır.
   env: { NEXT_PUBLIC_SENTRY_DSN: sentryDsn ?? "" },
   headers: async () => [
