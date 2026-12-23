@@ -3,14 +3,15 @@ import type { z } from "zod";
 import { ReportTarget, UserStatus } from "@/generated/prisma/enums";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { isPremium } from "@/lib/premium";
 import type { profileSchema } from "@/lib/validators/account";
 import { BLOCKED, checkTexts, flagForReview } from "@/server/content-filter";
 import { refreshAuthorListings } from "@/server/listings";
 import { failure, success, type ActionResult } from "@/server/result";
 
 /** Herkese açık profil. E-posta ve rol gibi alanlar burada hiç okunmaz. */
-export const getPublicProfile = cache(async (username: string) =>
-  db.user.findFirst({
+export const getPublicProfile = cache(async (username: string) => {
+  const user = await db.user.findFirst({
     where: { username, status: UserStatus.ACTIVE, deletedAt: null },
     select: {
       id: true,
@@ -18,10 +19,15 @@ export const getPublicProfile = cache(async (username: string) =>
       username: true,
       image: true,
       createdAt: true,
+      premiumUntil: true,
       profile: { select: { bio: true, links: true } },
     },
-  }),
-);
+  });
+  if (!user) return null;
+  // Bitiş tarihi herkese verilmez (alım zamanını ele verir); yalnızca rozet.
+  const { premiumUntil, ...rest } = user;
+  return { ...rest, premium: isPremium({ premiumUntil }) };
+});
 
 export function getProfileSettings(userId: string) {
   return db.profile.findUnique({

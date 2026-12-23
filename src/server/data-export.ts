@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { listOwnPremium } from "@/server/premium";
 import { listOwnUnlocks } from "@/server/chapter-unlocks";
 
 /**
@@ -26,6 +27,7 @@ export async function exportUserData(userId: string) {
     unlocks,
     tipsSent,
     earnings,
+    premium,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
@@ -215,6 +217,7 @@ export async function exportUserData(userId: string) {
         createdAt: true,
       },
     }),
+    listOwnPremium(userId),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -246,5 +249,6 @@ export async function exportUserData(userId: string) {
     chapterUnlocks: unlocks,
     tipsSent,
     earnings,
+    premium,
   };
 }

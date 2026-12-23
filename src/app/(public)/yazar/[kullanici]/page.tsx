@@ -7,6 +7,7 @@ import { FollowControl } from "@/components/follow/follow-control";
 import { ButtonLink } from "@/components/ui/button-link";
 import { WorkCard, WorkGrid } from "@/components/work/work-grid";
 import { getCurrentUser } from "@/lib/session";
+import { Badge } from "@/components/ui/badge";
 import tr from "@/messages/tr.json";
 import { countFollowers } from "@/server/follows";
 import { getPublicProfile } from "@/server/profile";
@@ -62,6 +63,11 @@ export default async function ProfilePage(props: Props) {
           <h1 className="text-4xl leading-tight font-bold tracking-tight break-words">
             {user.name}
           </h1>
+          {user.premium && (
+            <Badge variant="secondary" className="mt-2">
+              {tr.premium.badge}
+            </Badge>
+          )}
           <p className="mt-1 text-muted-foreground">
             @{user.username} ·{" "}
             {tr.profile.joined.replace("{date}", () =>

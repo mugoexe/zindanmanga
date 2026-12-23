@@ -10,6 +10,7 @@ const items = [
   { href: "/hesap/kararlar", label: tr.decisions.tab },
   { href: "/hesap/siparisler", label: tr.orders.tab },
   { href: "/hesap/cuzdan", label: tr.wallet.tab },
+  { href: "/hesap/premium", label: tr.premium.tab },
   { href: "/hesap/adresler", label: tr.addresses.tab },
   { href: "/hesap/guvenlik", label: tr.account.securityTab },
   { href: "/hesap/veriler", label: tr.account.dataTab },

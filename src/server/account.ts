@@ -119,6 +119,7 @@ async function purgeUser(
         adultConfirmedAt: null,
         adultRejectedAt: null,
         mutedUntil: null,
+        premiumUntil: null,
         twoFactorEnabled: false,
         purgedAt: now,
       },

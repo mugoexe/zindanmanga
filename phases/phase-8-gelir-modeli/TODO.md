@@ -19,8 +19,8 @@
 - [x] Platform komisyonu ayarı
 
 ## Blok D: Premium üyelik (isteğe bağlı)
-- [ ] Reklamsız okuma, rozet, ek özellikler
-- [ ] Abonelik durumu ve yenileme akışı
+- [x] Reklamsız okuma, rozet, ek özellikler
+- [x] Abonelik durumu ve yenileme akışı
 
 ## Blok E: Yazar kazanç paneli
 - [ ] Kazanç özeti (bahşiş, kilitli bölüm), dönem filtresi

@@ -200,6 +200,7 @@ export const visibleNotification = (
     { type: NotificationType.FOLLOWER, actor: active },
     { type: NotificationType.MODERATION },
     { type: NotificationType.TIP, actor: active, tip: { isNot: null } },
+    { type: NotificationType.PREMIUM_ENDING },
   ],
 });
 
@@ -226,6 +227,8 @@ export async function listNotifications(user: Reader, before?: string) {
     take: PAGE_SIZE + 1,
     select: {
       id: true,
+      type: true,
+      key: true,
       count: true,
       readAt: true,
       createdAt: true,
@@ -253,6 +256,17 @@ export async function listNotifications(user: Reader, before?: string) {
         href: "/hesap/kararlar",
         text: (texts[action.kind] ?? "").replace("{date}", () =>
           action.until ? formatDateTime(action.until) : "",
+        ),
+      };
+    }
+    if (row.type === NotificationType.PREMIUM_ENDING) {
+      // Anahtar bitiş anını taşır: premium:<ISO tarih>.
+      const ends = new Date(row.key.slice("premium:".length));
+      return {
+        ...base,
+        href: "/hesap/premium",
+        text: t.premiumEnding.replace("{date}", () =>
+          Number.isNaN(ends.getTime()) ? "" : formatDateTime(ends),
         ),
       };
     }

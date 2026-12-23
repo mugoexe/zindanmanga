@@ -222,6 +222,8 @@
       "tokenPaymentFailed": "Ödeme sayfası açılamadı. Biraz sonra yeniden dene.",
       "insufficientTokens": "Bakiyen yetmiyor. Cüzdanından jeton alabilirsin.",
       "tipSelf": "Kendi eserine bahşiş gönderemezsin.",
+      "premiumPriceChanged": "Premium fiyatı değişti. Sayfayı yenileyip yeni fiyatı kontrol et.",
+      "premiumLimit": "En fazla 3 yıllık premium süre biriktirebilirsin.",
       "unlockPriceChanged": "Yazar fiyatı az önce değiştirdi. Yeni fiyatı gör ve yeniden dene.",
       "notForSale": "Bu bölüm jetonla açılmıyor, açılış tarihini bekle."
     }
@@ -1138,6 +1140,7 @@
     "chapter": "{work}: {chapter} yayımlandı",
     "chapters": "{work}: {count} yeni bölüm yayımlandı",
     "tip": "{name}, {work} için {amount} jeton bahşiş gönderdi",
+    "premiumEnding": "Premium üyeliğin {date} tarihinde bitiyor. Devam etmek için süre ekleyebilirsin.",
     "reply": "{name} yorumuna yanıt verdi: {work}",
     "follower": "{name} seni takip etmeye başladı",
     "tab": "Bildirimler",
@@ -2299,5 +2302,32 @@
     "split": "{gross} jeton, %{percent} pay: {fee} jeton",
     "reportSender": "Göndereni şikâyet et",
     "payoutNote": "Kazancın jeton olarak birikir. Ödeme ve çekim sonraki aşamada açılacak."
+  },
+  "premium": {
+    "tab": "Premium",
+    "title": "Premium üyelik",
+    "lead": "Premium üyelik jetonla alınır ve süre olarak eklenir. Otomatik yenileme yoktur, istediğin zaman süre ekleyebilirsin.",
+    "perks": [
+      "Reklamsız okuma (reklamlar açıldığında)",
+      "Profilinde premium rozeti",
+      "Fiyatsız erken erişim bölümlerini açılış tarihini beklemeden okuma"
+    ],
+    "activeUntil": "Premium üyeliğin {date} tarihine kadar geçerli.",
+    "inactive": "Şu an premium üye değilsin.",
+    "plans": {
+      "MONTHLY": "Aylık",
+      "YEARLY": "Yıllık"
+    },
+    "price": "{price} jeton",
+    "days": "{days} gün eklenir",
+    "buy": "Premium ol",
+    "extend": "Süre ekle",
+    "bought": "Premium süren eklendi",
+    "noAutoRenew": "Fiyatlı bölümler premium üyelikte de jetonla açılır, böylece yazarın geliri azalmaz. Bitişe 3 gün kala bildirim gönderilir.",
+    "history": "Premium geçmişi",
+    "period": "{start} – {end}",
+    "badge": "Premium",
+    "earlyHint": "Premium üyeler bu bölümü açılış tarihini beklemeden okuyabilir.",
+    "cta": "Premium'a göz at"
   }
 }

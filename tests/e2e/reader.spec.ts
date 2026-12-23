@@ -352,3 +352,39 @@ test("okur yazara mesajlı bahşiş gönderir, yazarın kazancı yazılır", asy
   expect(tip).toMatchObject({ amount: 50, message: "Kalemine sağlık!" });
   expect(tip.earning).toMatchObject({ gross: 50 });
 });
+
+// Faz 8 Blok D: okur jetonla premium olur, profilinde rozet görünür.
+test("okur jetonla premium olur, süre ve rozet görünür", async ({ page }) => {
+  const user = await createUser({});
+  await db.wallet.create({
+    data: {
+      userId: user.id,
+      balance: 200,
+      transactions: {
+        create: {
+          kind: "ADJUSTMENT",
+          amount: 200,
+          balanceAfter: 200,
+          key: `e2e:${user.id}`,
+        },
+      },
+    },
+  });
+  await page.goto("/giris?sonra=/hesap/premium");
+  await fillSignIn(page, user.email);
+  await expect(page).toHaveURL("/hesap/premium");
+  const main = page.getByRole("main");
+  await expect(main.getByText("Şu an premium üye değilsin.")).toBeVisible();
+  await main.getByRole("button", { name: "Premium ol" }).click();
+  await expect(main.getByText(/tarihine kadar geçerli/)).toBeVisible();
+  await expect(main.getByText("Bakiyen: 50 jeton")).toBeVisible();
+
+  const saved = await db.user.findUniqueOrThrow({ where: { id: user.id } });
+  expect(saved.premiumUntil!.getTime()).toBeGreaterThan(Date.now());
+  if (saved.username) {
+    await page.goto(`/yazar/${saved.username}`);
+    await expect(
+      page.getByRole("main").getByText("Premium", { exact: true }),
+    ).toBeVisible();
+  }
+});
