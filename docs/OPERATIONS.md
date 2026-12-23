@@ -39,6 +39,24 @@ pnpm db:restore-check ./geri-yukleme/zindan-<zaman>.dump
 
 Tatbikat geçerse aynı dosya asıl veritabanına `pg_restore --clean` ile yüklenir (aşağıda, Olay müdahalesi).
 
+### Staging için maskeli kopya
+
+Staging'i gerçekçi veriyle denemek için canlı yedeği kişisel verisi çıkarılarak kullanılır. Maskesiz yedek staging'e hiç yüklenmez; maskeleme kendi bilgisayarında, geçici bir veritabanında yapılır:
+
+```bash
+pnpm db:offsite fetch son ./yedek
+pnpm db:sanitize ./yedek/zindan-<zaman>.dump      # → zindan-<zaman>.maskeli.dump
+pg_restore --clean --if-exists --no-owner --no-acl -d <staging-adresi> ./yedek/zindan-<zaman>.maskeli.dump
+rm -r ./yedek                                     # maskesiz yedek bilgisayarda kalmasın
+```
+
+- **Silinir**: oturumlar, hesap kayıtları (parola özetleri, OAuth belirteçleri), doğrulama kodları, 2FA sırları. Staging'de herkes yeniden kayıt olur ya da parola sıfırlar (e-postalar `example.invalid`'e gider, ulaşmaz).
+- **Maskelenir**: kullanıcı e-postası, adı, kullanıcı adı, avatarı, profil yazısı ve bağlantıları; adresler ve siparişteki adres kopyası; sipariş ve jeton alımı iletişim e-postası, ödeme referansları, fatura dosyası; kargo takip numarası; telif başvuranı, kanıtı; iade ayrıntısı, itiraz metni, rapor ayrıntısı, bahşiş notu.
+- **Korunur**: eserler, bölümler, yorumlar, puanlar, siparişlerin tutar ve durumları. Denetim günlüğü, moderasyon kararları, ödeme talepleri ve cüzdan hareketleri tetikleyiciyle değiştirilemez; iletişim bilgisi taşımazlar.
+- Komut yalnızca kendi açtığı `*_maskeleme_*` veritabanında çalışır, sonunda gerçek e-posta kalmadığını doğrular, kalırsa döküm üretmez.
+- Görseller (kapak, sayfa) canlı kovasında durur; staging kendi kovasını kullandığı için bu kayıtlarda görsel boş görünür. Staging'e canlı kovası anahtarı verilmez.
+- Şemaya kişisel veri taşıyan yeni alan eklenince `src/ops/sanitize-db.ts` ve testi güncellenir.
+
 ## Geri yükleme tatbikatı
 
 `pnpm db:restore-check [yedek.dump]` (dosya verilmezse en yeni yedek) şunları yapar:
