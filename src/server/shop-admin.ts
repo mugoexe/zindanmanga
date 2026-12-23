@@ -384,6 +384,9 @@ export async function addProductImage(
       position: product._count.images,
     },
   });
+  await recordAudit(actorId, "product.image_add", "PRODUCT", productId, {
+    key: name,
+  });
   expireShop();
   return success;
 }

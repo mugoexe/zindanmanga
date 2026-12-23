@@ -398,6 +398,7 @@
       "GENRE_RENAMED": "Tür adı değişti",
       "GENRE_MOVED": "Tür sırası değişti",
       "TAG_RENAMED": "Etiket adı değişti",
+      "EDITOR_PICK_ADDED": "Editör seçimine eklendi",
       "EDITOR_PICK_REMOVED": "Editör seçiminden çıkarıldı",
       "ANNOUNCEMENT_CREATED": "Duyuru yayımlandı",
       "ANNOUNCEMENT_ENDED": "Duyuru kaldırıldı",

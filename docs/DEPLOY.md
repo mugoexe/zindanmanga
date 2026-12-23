@@ -40,7 +40,7 @@ Neden önemli: nginx istemci IP'sini `CF-Connecting-IP` başlığından alır. S
 
 | Anahtar | Nereden |
 | --- | --- |
-| `POSTGRES_PASSWORD`, `AUTH_SECRET`, `SIGNED_URL_SECRET` | `openssl rand -base64 48` |
+| `POSTGRES_PASSWORD`, `AUTH_SECRET` | `openssl rand -base64 48` |
 | `AUTH_URL` | `https://zindan.shvazar.com` (staging'de kendi adresi) |
 | `CLAMAV_URL` | `tcp://scanner:3310` (compose içindeki ClamAV). Canlıda zorunlu; yüklenen sayfalar taranmadan yayına girmez. |
 | `STORAGE_*` | Cloudflare R2: kova ve yalnızca o kovaya yetkili API anahtarı. Kovada CORS kuralı gerekir (aşağıda). |

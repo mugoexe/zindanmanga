@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { AgeRating, WorkStage, WorkType } from "@/generated/prisma/enums";
@@ -139,6 +140,12 @@ export async function setEditorPick(
     await db.editorPick.deleteMany({ where: { workId } });
   }
   log.info("editor_pick.changed", { editorId, workId, isPicked });
+  await recordAudit(
+    editorId,
+    isPicked ? "EDITOR_PICK_ADDED" : "EDITOR_PICK_REMOVED",
+    "WORK",
+    workId,
+  );
   expireShelves();
   return success;
 }
