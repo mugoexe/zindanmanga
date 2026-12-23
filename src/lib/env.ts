@@ -34,6 +34,12 @@ const schema = z
     IYZICO_BASE_URL: optional
       .pipe(z.url().optional())
       .transform((value) => value ?? "https://sandbox-api.iyzipay.com"),
+    // İzleme alarmlarının gideceği adres. Boşsa alarmlar yalnızca günlüğe yazılır.
+    OPS_ALERT_EMAIL: optional.pipe(z.email().optional()),
+    // Depodaki özgün sayfa dosyaları bu sınırı aşınca alarm (GB).
+    STORAGE_BUDGET_GB: optional
+      .transform((value) => value ?? "50")
+      .pipe(z.coerce.number<string>().positive()),
     IYZICO_API_KEY: optional,
     IYZICO_SECRET_KEY: optional,
   })

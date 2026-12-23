@@ -30,6 +30,8 @@ export const onRequestError: Instrumentation.onRequestError = async (
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
   const { log } = await import("@/lib/log");
+  const { countEvent } = await import("@/lib/event-counter");
+  void countEvent("request_error");
   log.error("request.failed", {
     method: request.method,
     route: context.routePath,

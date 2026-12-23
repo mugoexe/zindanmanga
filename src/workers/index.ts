@@ -24,6 +24,8 @@ import { flushAllProgress } from "@/server/progress-buffer";
 import { expirePendingOrders } from "@/server/payments";
 import { expirePendingPurchases } from "@/server/token-purchases";
 import { remindPremiumEnding } from "@/server/premium";
+import { countEvent } from "@/lib/event-counter";
+import { runOpsCheck, runUsageCheck } from "@/server/ops-check";
 
 // Web sunucusundan ayrı süreç: `pnpm worker` (geliştirmede `pnpm worker:dev`).
 // Zamanlanan yayınların kaynağı veritabanıdır. Kuyruk yalnızca "şimdi bak" der,
@@ -143,6 +145,14 @@ async function premiumRemindersDue(): Promise<void> {
   await remindPremiumEnding(new Date());
 }
 
+async function opsCheckDue(): Promise<void> {
+  await runOpsCheck(queue);
+}
+
+async function usageDue(): Promise<void> {
+  await runUsageCheck();
+}
+
 async function retentionDue(): Promise<void> {
   const counts = await applyRetention(new Date());
   log.info("retention.applied", counts);
@@ -169,6 +179,8 @@ const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
   "process-pages": { run: processPagesDue, every: QUARTER_MINUTE },
   "purge-files": { run: purgeFilesDue, every: FIVE_MINUTES },
   "expire-orders": { run: expireOrdersDue, every: FIVE_MINUTES },
+  "ops-check": { run: opsCheckDue, every: FIVE_MINUTES },
+  "ops-usage": { run: usageDue, every: DAY },
 };
 
 const queue = new Queue(QUEUE, { connection });
@@ -185,9 +197,10 @@ const worker = new Worker(
 
 queue.on("error", (error) => log.error("queue.failed", { error }));
 worker.on("error", (error) => log.error("worker.failed", { error }));
-worker.on("failed", (job, error) =>
-  log.error("job.failed", { job: job?.name, error }),
-);
+worker.on("failed", (job, error) => {
+  log.error("job.failed", { job: job?.name, error });
+  void countEvent("job_failed");
+});
 
 for (const [name, { every }] of Object.entries(JOBS)) {
   await queue.upsertJobScheduler(

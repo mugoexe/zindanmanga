@@ -278,6 +278,20 @@
     "tokens": {
       "subject": "Jetonların yüklendi: {tokens} jeton",
       "body": "Merhaba,\n\n{tokens} jeton cüzdanına yüklendi. Ödenen tutar: {price}.\n\nSatın alırken jetonların anında teslim edilen dijital içerik olduğunu ve bu yüzden cayma hakkının bulunmadığını onayladın.\n\nCüzdanın: {link}\n\nZindan"
+    },
+    "ops": {
+      "subject": "Zindan alarmı: {count} eşik aşıldı",
+      "healthDown": "Sağlık ucu yanıt vermedi ya da hata döndü.",
+      "lines": {
+        "queueWaiting": "Kuyrukta bekleyen iş: {value} (sınır {limit})",
+        "jobFailures": "Son 5 dakikada başarısız iş: {value} (sınır {limit})",
+        "pagesStuck": "15 dakikadır işlenmeyen sayfa: {value} (sınır {limit})",
+        "diskUsedRatio": "Disk doluluğu: {value} (sınır {limit})",
+        "requestErrors": "Son 5 dakikada sunucu hatası: {value} (sınır {limit})",
+        "healthMs": "Sağlık ucu yanıt süresi: {value} ms (sınır {limit} ms)",
+        "storageBytes": "Depodaki özgün sayfa dosyaları: {value} (bütçe {limit})"
+      },
+      "footer": "Ne yapılacağı: docs/OPERATIONS.md, \"Olay müdahalesi\" bölümü."
     }
   },
   "account": {

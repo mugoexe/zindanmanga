@@ -48,6 +48,7 @@ Neden önemli: nginx istemci IP'sini `CF-Connecting-IP` başlığından alır. S
 | `GOOGLE_*` | Google Cloud Console, OAuth istemcisi. Yönlendirme adresi: `<AUTH_URL>/api/auth/callback/google` |
 | `EMAIL_SMTP_URL`, `EMAIL_FROM` | İşlemsel e-posta servisi (ör. Amazon SES, Postmark, Brevo) |
 | `SENTRY_DSN` | Sentry projesi (isteğe bağlı) |
+| `OPS_ALERT_EMAIL`, `STORAGE_BUDGET_GB` | İzleme alarmlarının adresi ve depolama bütçesi (docs/OPERATIONS.md, İzleme ve alarm) |
 | `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | Alan adının Overview sayfasındaki Zone ID ve yalnızca o alanda "Cache Purge" izni olan API anahtarı (My Profile, API Tokens). Kaldırılan eserin görselleri CDN'den hemen silinir. Boşsa en geç 1 saatte düşer. |
 | `IYZICO_BASE_URL`, `IYZICO_API_KEY`, `IYZICO_SECRET_KEY` | iyzico panelindeki API ve gizli anahtar. Önce sandbox (`https://sandbox-api.iyzipay.com`, hesap: sandbox-merchant.iyzipay.com), gerçek ödemeye şirket ve vergi kurulumu bitince `https://api.iyzipay.com`. Boşsa ödeme kapalı, sepet çalışır. Panelde Ayarlar > Firma Ayarları > Bildirimler kısmına `https://<alan adı>/api/odeme/iyzico/bildirim` yazılır; bildirim imzası (X-IYZ-SIGNATURE-V3) için entegrasyon@iyzico.com'dan açılması istenir. Bildirim gelmese de dönüş ve 5 dakikalık süre aşımı işi sonucu iyzico'ya sorar. |
 | `STAFF_ALLOWED_IPS` | Yönetim ekranlarına girilecek sabit IP'ler (boşsa her yer) |
@@ -104,6 +105,7 @@ Yedek alındıktan sonra ayda bir `db:restore-check` çalıştırılır.
 - [ ] Yönetici iki aşamalı girişi kuruldu, yedek kodlar saklandı.
 - [ ] Gece yedeği çalıştı, başka yere kopyalandı, `db:restore-check` başarılı.
 - [ ] Staging'de k6 okuma testi (docs/OPERATIONS.md) tekrarlandı.
+- [ ] `https://zindan.shvazar.com/api/health` 200 dönüyor; dış uptime denetimi kuruldu, `OPS_ALERT_EMAIL` dolu ve worker günlüğünde `ops.metrics` satırları görünüyor.
 - [ ] Yasal metinlerdeki köşeli parantezli yerler dolduruldu, hukukçu onayı alındı.
 
 ## 8. Gerçek ödeme denemesi (mağaza açılmadan önce bir kez)

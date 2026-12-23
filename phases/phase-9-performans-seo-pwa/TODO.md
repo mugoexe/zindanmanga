@@ -29,14 +29,14 @@
 - [x] Yönetici ve ödeme uçlarında ek denetim
 
 ## Blok F: Operasyon
-- [ ] İzleme alarmları (hata oranı, gecikme, disk, kuyruk uzunluğu)
-- [ ] Yedek tatbikatı tekrarı, olay müdahale notu
-- [ ] Maliyet izleme (depolama, bant genişliği)
+- [x] İzleme alarmları (hata oranı, gecikme, disk, kuyruk uzunluğu)
+- [x] Yedek tatbikatı tekrarı, olay müdahale notu
+- [x] Maliyet izleme (depolama, bant genişliği)
 
 ## Kabul kriterleri
 - [ ] Yük testi hedefi karşılandı (ARCHITECTURE.md bölüm 9)
 - [ ] Lighthouse >= 90 (mobil), WCAG AA denetimi temiz
-- [ ] Alarmlar çalışıyor, yedekten geri dönüş tekrar denendi
+- [ ] Alarmlar çalışıyor, yedekten geri dönüş tekrar denendi (yerelde: alarm testleri ve 23.12.2026 tatbikatı geçti; canlıda dış uptime denetimi ve `OPS_ALERT_EMAIL` proje sahibinde)
 
 ## Başlangıç promptu
 ```

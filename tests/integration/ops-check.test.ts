@@ -1,0 +1,210 @@
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as health } from "@/app/api/health/route";
+import { db } from "@/lib/db";
+import { countEvent, recentEvents } from "@/lib/event-counter";
+import { redis } from "@/lib/redis";
+import {
+  LIMITS,
+  collectMetrics,
+  evaluateAlerts,
+  notifyAlerts,
+  runUsageCheck,
+  type Metrics,
+} from "@/server/ops-check";
+import { createWork } from "@/server/works";
+import { resetDatabase } from "./reset";
+
+const sendMail = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/mail", () => ({ sendMail }));
+vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
+  cacheTag: vi.fn(),
+  revalidateTag: vi.fn(),
+}));
+vi.mock("next/server", () => ({ connection: async () => undefined }));
+const env = vi.hoisted(() => ({
+  OPS_ALERT_EMAIL: "ekip@example.com" as string | undefined,
+  STORAGE_BUDGET_GB: 1,
+}));
+vi.mock("@/lib/env", async (original) => {
+  const actual = await original<typeof import("@/lib/env")>();
+  return {
+    env: new Proxy(actual.env, {
+      get: (t, k) =>
+        k in env ? env[k as keyof typeof env] : t[k as keyof typeof t],
+    }),
+  };
+});
+
+const calm: Metrics = {
+  queueWaiting: 0,
+  jobFailures: 0,
+  pagesStuck: 0,
+  diskUsedRatio: 0.4,
+  requestErrors: 0,
+  healthMs: 120,
+};
+
+async function clearOpsKeys() {
+  const keys = await redis.keys("ops:*");
+  if (keys.length > 0) await redis.del(...keys);
+}
+
+async function pageWith(bytes: number, status: "UPLOADED" | "READY") {
+  const user = await db.user.create({
+    data: {
+      name: "A",
+      email: `${crypto.randomUUID()}@example.com`,
+      username: `u${crypto.randomUUID().slice(0, 8)}`,
+    },
+  });
+  const { workId } = await createWork(user, {
+    title: `Eser ${Math.random()}`,
+    genre: "fantastik",
+    synopsis: "Özet",
+    tags: [],
+    ageRating: "GENERAL",
+    stage: "ONGOING",
+    warnings: [],
+  });
+  if (!workId) throw new Error("Eser oluşmadı.");
+  const chapter = await db.chapter.create({
+    data: { workId, number: 1, title: "Bir" },
+  });
+  return db.chapterPage.create({
+    data: {
+      chapterId: chapter.id,
+      position: 1,
+      sourceKey: `yuklemeler/${user.id}/${crypto.randomUUID()}`,
+      contentType: "image/png",
+      bytes,
+      status,
+    },
+  });
+}
+
+beforeEach(async () => {
+  await resetDatabase();
+  await clearOpsKeys();
+  sendMail.mockReset();
+  env.OPS_ALERT_EMAIL = "ekip@example.com";
+  vi.unstubAllGlobals();
+});
+
+afterAll(async () => {
+  await clearOpsKeys();
+  await db.$disconnect();
+  redis.disconnect();
+});
+
+describe("eşikler", () => {
+  it("sakin ölçümde alarm yok, aşılan her eşik ayrı alarm", () => {
+    expect(evaluateAlerts(calm)).toEqual([]);
+    const alerts = evaluateAlerts({
+      ...calm,
+      queueWaiting: LIMITS.queueWaiting + 1,
+      diskUsedRatio: 0.9,
+      healthMs: null,
+    });
+    expect(alerts.map(({ key }) => key)).toEqual([
+      "queueWaiting",
+      "diskUsedRatio",
+      "healthMs",
+    ]);
+    // Eşiğin kendisi alarm değildir.
+    expect(
+      evaluateAlerts({ ...calm, requestErrors: LIMITS.requestErrors }),
+    ).toEqual([]);
+  });
+});
+
+describe("olay sayacı", () => {
+  it("son dakikaları toplar, eskileri saymaz", async () => {
+    const now = new Date("2026-12-23T10:10:30Z");
+    await countEvent("request_error", now);
+    await countEvent("request_error", new Date(now.getTime() - 3 * 60_000));
+    await countEvent("request_error", new Date(now.getTime() - 9 * 60_000));
+    await countEvent("job_failed", now);
+    expect(await recentEvents("request_error", 5, now)).toBe(2);
+    expect(await recentEvents("job_failed", 5, now)).toBe(1);
+  });
+});
+
+describe("bildirim", () => {
+  it("alarm bir saat içinde bir kez gider, e-posta adresi yoksa yalnızca günlük", async () => {
+    const alert = { key: "diskUsedRatio" as const, value: 0.91, limit: 0.85 };
+    expect(await notifyAlerts([alert])).toHaveLength(1);
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    const mail = sendMail.mock.calls[0]?.[0] as { to: string; text: string };
+    expect(mail.to).toBe("ekip@example.com");
+    expect(mail.text).toContain("%91");
+    expect(await notifyAlerts([alert])).toHaveLength(0);
+    expect(sendMail).toHaveBeenCalledTimes(1);
+
+    env.OPS_ALERT_EMAIL = undefined;
+    const other = { key: "healthMs" as const, value: null, limit: 2000 };
+    expect(await notifyAlerts([other])).toHaveLength(1);
+    expect(sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  it("e-posta gönderilemese de denetim düşmez", async () => {
+    sendMail.mockRejectedValueOnce(new Error("SMTP kapalı"));
+    const alert = { key: "queueWaiting" as const, value: 80, limit: 50 };
+    await expect(notifyAlerts([alert])).resolves.toHaveLength(1);
+  });
+});
+
+describe("ölçüm", () => {
+  it("kuyruk, takılan sayfa, hata sayısı ve sağlık süresini toplar", async () => {
+    const now = new Date();
+    const stuck = await pageWith(100, "UPLOADED");
+    await db.chapterPage.update({
+      where: { id: stuck.id },
+      data: { updatedAt: new Date(now.getTime() - 20 * 60_000) },
+    });
+    await pageWith(100, "UPLOADED");
+    await countEvent("request_error", now);
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 200 }));
+    const queue = { getJobCounts: async () => ({ wait: 7 }) };
+    const metrics = await collectMetrics(queue, now);
+    expect(metrics).toMatchObject({
+      queueWaiting: 7,
+      pagesStuck: 1,
+      requestErrors: 1,
+      jobFailures: 0,
+    });
+    expect(metrics.healthMs).toBeTypeOf("number");
+    expect(metrics.diskUsedRatio).toBeGreaterThan(0);
+    expect(metrics.diskUsedRatio).toBeLessThan(1);
+
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 503 }));
+    expect((await collectMetrics(queue, now)).healthMs).toBeNull();
+  });
+
+  it("depolama bütçesi aşılınca alarm verir", async () => {
+    await pageWith(600_000_000, "READY");
+    expect(await runUsageCheck()).toEqual({
+      pages: 1,
+      sourceBytes: 600_000_000,
+    });
+    expect(sendMail).not.toHaveBeenCalled();
+    await pageWith(600_000_000, "READY");
+    await runUsageCheck();
+    expect(sendMail).toHaveBeenCalledTimes(1);
+    const mail = sendMail.mock.calls[0]?.[0] as { text: string };
+    expect(mail.text).toContain("1.2 GB");
+  });
+});
+
+describe("sağlık ucu", () => {
+  it("veritabanı ve Redis açıkken 200, önbelleklenmez", async () => {
+    const response = await health();
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toEqual({
+      ok: true,
+      database: true,
+      redis: true,
+    });
+  });
+});
