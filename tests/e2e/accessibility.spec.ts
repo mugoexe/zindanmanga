@@ -84,6 +84,9 @@ async function tabThrough(page: Page, steps: number): Promise<string[]> {
     const issue = await page.evaluate(() => {
       const el = document.activeElement;
       if (!el || el === document.body) return null;
+      // Cloudflare Turnstile kendi iframe'inde odak gösterir; içine stil
+      // veremeyiz, yüklenme anına göre boş bir div odak alabiliyor.
+      if (el.closest("[data-third-party]")) return null;
       const style = getComputedStyle(el);
       const outline =
         style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
