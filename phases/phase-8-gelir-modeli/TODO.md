@@ -28,8 +28,8 @@
 - [x] Mutabakat raporu (platform geliri, yazar payı, bekleyen)
 
 ## Blok F: Reklam (isteğe bağlı)
-- [ ] Reklam alanları, +18 içerikte reklam kuralları
-- [ ] Reklamsız (premium) kullanıcıya gösterme
+- [x] Reklam alanları, +18 içerikte reklam kuralları
+- [x] Reklamsız (premium) kullanıcıya gösterme
 
 ## Kabul kriterleri
 - [x] Jeton al, bölüm aç, yazar panelinde kazanç görünür

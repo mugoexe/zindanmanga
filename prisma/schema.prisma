@@ -78,6 +78,7 @@ model User {
   twoFactors           TwoFactor[]
   auditLogs            AuditLog[]
   announcements        Announcement[]
+  promos               Promo[]
   blockedTerms         BlockedTerm[]
   copyrightClaims      CopyrightClaim[]      @relation("Claimant")
   copyrightDecided     CopyrightClaim[]      @relation("ClaimDecider")
@@ -1485,4 +1486,28 @@ model Payout {
   @@unique([authorId], where: raw("(status = ANY (ARRAY['PENDING'::\"PayoutStatus\", 'APPROVED'::\"PayoutStatus\"]))"), map: "Payout_open_per_author")
   @@index([authorId, id])
   @@index([status, id])
+}
+
+enum PromoPlacement {
+  WORK_PAGE
+  CHAPTER_END
+}
+
+/// Ev içi tanıtım kartı (yönetimin kendi duyuru ve tanıtımları). Takip ve
+/// çerez kullanmaz. Premium okura ve +18 esere gösterilmez.
+model Promo {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  title       String         @db.VarChar(80)
+  body        String         @db.VarChar(200)
+  // Site içi yol ("/kesfet") veya https adresi.
+  href        String         @db.VarChar(300)
+  placement   PromoPlacement
+  createdById String         @db.Uuid
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  endedAt     DateTime?      @db.Timestamptz(3)
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([placement, endedAt])
+  @@index([createdById])
 }

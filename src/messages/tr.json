@@ -378,7 +378,8 @@
       "shop": "Mağaza",
       "orders": "Siparişler",
       "payouts": "Ödeme talepleri",
-      "reconciliation": "Mutabakat"
+      "reconciliation": "Mutabakat",
+      "promos": "Tanıtımlar"
     },
     "stats": {
       "users": "kullanıcı",
@@ -480,6 +481,8 @@
       "by": "{name}, {date}"
     },
     "validation": {
+      "promoTitle": "Başlık 1-80 karakter, tek satır olmalı.",
+      "promoBody": "Metin 1-200 karakter, tek satır olmalı.",
       "role": "Bir rol seç.",
       "status": "Bir durum seç.",
       "note": "Neden boş olamaz, en fazla 300 karakter.",
@@ -2406,5 +2409,30 @@
     "open": "Açık taleplerde",
     "owed": "Yazarlara borç (talep edilmemiş)",
     "note": "Tutarlar jeton cinsindendir. TL karşılığı ve vergi hesabı mali müşavirle yapılır."
+  },
+  "promos": {
+    "label": "Tanıtım",
+    "admin": {
+      "new": "Yeni tanıtım kartı",
+      "lead": "Platformun kendi duyuru ve tanıtım kartları. Takip ya da çerez kullanmaz. Premium okurlara ve +18 eserlerde gösterilmez, okuma alanının içine konmaz.",
+      "list": "Tanıtım kartları",
+      "empty": "Henüz tanıtım kartı yok.",
+      "title": "Başlık",
+      "body": "Kısa metin",
+      "href": "Bağlantı",
+      "hrefHint": "Site içi yol (/kesfet) ya da https adresi.",
+      "placement": "Yer",
+      "placements": {
+        "WORK_PAGE": "Eser sayfası",
+        "CHAPTER_END": "Bölüm sonu"
+      },
+      "create": "Kartı yayımla",
+      "created": "Tanıtım kartı yayımlandı",
+      "active": "Yayında",
+      "ended": "Bitti",
+      "by": "{name}, {date}",
+      "end": "Bitir",
+      "endedToast": "Tanıtım kartı kaldırıldı"
+    }
   }
 }

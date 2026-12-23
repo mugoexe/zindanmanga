@@ -8,6 +8,7 @@ import { z } from "zod";
 import { CommentSection } from "@/components/comments/comment-section";
 import { ReportControl } from "@/components/moderation/report-control";
 import { ChapterNav } from "@/components/reader/chapter-nav";
+import { PromoSlot } from "@/components/promos/promo-slot";
 import { Reader } from "@/components/reader/reader";
 import { UnlockChapter } from "@/components/reader/unlock-chapter";
 import { VisualChapter } from "@/components/reader/visual-chapter";
@@ -210,6 +211,16 @@ export default async function ReaderPage(props: Props) {
             path={path}
             className="mt-6 -ml-2.5"
           />
+          {/* Tanıtım yalnızca bölüm sonunda, okuma alanının dışında. */}
+          <Suspense>
+            <div className="mt-10 empty:hidden">
+              <PromoSlot
+                placement="CHAPTER_END"
+                seed={chapter.id}
+                ageRating={work.ageRating}
+              />
+            </div>
+          </Suspense>
           <div id="yorumlar" className="mt-16 scroll-mt-20">
             <Suspense fallback={<Skeleton className="h-64" />}>
               <CommentSection
