@@ -177,8 +177,27 @@ describe("ölçüm", () => {
     expect(metrics.diskUsedRatio).toBeGreaterThan(0);
     expect(metrics.diskUsedRatio).toBeLessThan(1);
 
-    vi.stubGlobal("fetch", async () => new Response("{}", { status: 503 }));
-    expect((await collectMetrics(queue, now)).healthMs).toBeNull();
+    let calls = 0;
+    vi.stubGlobal("fetch", async () => {
+      calls++;
+      return new Response("{}", { status: 503 });
+    });
+    expect((await collectMetrics(queue, now, 0)).healthMs).toBeNull();
+    expect(calls).toBe(3);
+  });
+
+  it("açılışta tek düşen sağlık isteği alarm sayılmaz", async () => {
+    let calls = 0;
+    vi.stubGlobal("fetch", async () => {
+      calls++;
+      if (calls === 1) throw new TypeError("fetch failed");
+      return new Response("{}", { status: 200 });
+    });
+    const queue = { getJobCounts: async () => ({ wait: 0 }) };
+    expect((await collectMetrics(queue, new Date(), 0)).healthMs).toBeTypeOf(
+      "number",
+    );
+    expect(calls).toBe(2);
   });
 
   it("depolama bütçesi aşılınca alarm verir", async () => {

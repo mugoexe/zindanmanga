@@ -17,7 +17,10 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts ./
 COPY prisma ./prisma
-RUN pnpm install --frozen-lockfile
+# Paket deposu derlemeler arasında korunur: migrasyon eklenince bu katman
+# yeniden kurulur ama paketler yeniden indirilmez.
+RUN --mount=type=cache,id=zindan-pnpm,target=/pnpm-store \
+  pnpm install --frozen-lockfile --store-dir /pnpm-store
 
 FROM deps AS build
 COPY . .
