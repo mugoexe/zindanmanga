@@ -1486,6 +1486,7 @@ model Payout {
   @@unique([authorId], where: raw("(status = ANY (ARRAY['PENDING'::\"PayoutStatus\", 'APPROVED'::\"PayoutStatus\"]))"), map: "Payout_open_per_author")
   @@index([authorId, id])
   @@index([status, id])
+  @@index([reviewedById])
 }
 
 enum PromoPlacement {

@@ -4,10 +4,10 @@
 **Önkoşul:** Faz 8 bitti (ya da Faz 6 sonrası, ihtiyaca göre öne çekilebilir).
 
 ## Blok A: Performans
-- [ ] k6 yük testi: okuma, keşfet, arama, ödeme akışı
-- [ ] Yavaş sorgular için `EXPLAIN`, eksik indeksler
-- [ ] Cache stratejisi gözden geçirme (ISR süreleri, Redis raflar, CDN kuralları)
-- [ ] Gerekirse Meilisearch’e arama geçişi
+- [ ] k6 yük testi: okuma, keşfet, arama, ödeme akışı (betik hazır: tests/load/yuk.js; k6 kurulup çalıştırılacak)
+- [x] Yavaş sorgular için `EXPLAIN`, eksik indeksler
+- [x] Cache stratejisi gözden geçirme (ISR süreleri, Redis raflar, CDN kuralları)
+- [x] Gerekirse Meilisearch’e arama geçişi (şimdilik gerekmiyor, ölçütler docs/PERFORMANCE.md)
 
 ## Blok B: PWA ve çevrimdışı
 - [ ] Web uygulaması manifestosu ve kurulabilirlik
