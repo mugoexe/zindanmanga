@@ -42,7 +42,33 @@ const schema = z
       .pipe(z.coerce.number<string>().positive()),
     IYZICO_API_KEY: optional,
     IYZICO_SECRET_KEY: optional,
+    // Sunucu dışı yedek kovası. Tanımlıysa worker yedeğin tazeliğini denetler.
+    BACKUP_S3_ENDPOINT: optional.pipe(z.url().optional()),
+    BACKUP_S3_BUCKET: optional,
+    BACKUP_S3_ACCESS_KEY: optional,
+    BACKUP_S3_SECRET_KEY: optional,
+    BACKUP_S3_PREFIX: optional.transform((value) => value ?? "db/"),
+    // Son yedek bundan eskiyse alarm (saat). Gece yedeği + 2 saat pay.
+    BACKUP_MAX_AGE_HOURS: optional
+      .transform((value) => value ?? "26")
+      .pipe(z.coerce.number<string>().positive()),
   })
+  .refine(
+    (env) => {
+      const set = [
+        env.BACKUP_S3_ENDPOINT,
+        env.BACKUP_S3_BUCKET,
+        env.BACKUP_S3_ACCESS_KEY,
+        env.BACKUP_S3_SECRET_KEY,
+      ].filter(Boolean).length;
+      return set === 0 || set === 4;
+    },
+    {
+      path: ["BACKUP_S3_BUCKET"],
+      error:
+        "BACKUP_S3_ENDPOINT, _BUCKET, _ACCESS_KEY ve _SECRET_KEY birlikte verilmeli",
+    },
+  )
   .refine(
     (env) => Boolean(env.IYZICO_API_KEY) === Boolean(env.IYZICO_SECRET_KEY),
     {

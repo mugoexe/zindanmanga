@@ -24,7 +24,7 @@ CRON_TZ=Europe/Istanbul
 - **Anahtar** (`BACKUP_ENCRYPTION_KEY`, `openssl rand -base64 32`) sunucudan başka bir yerde de saklanır (parola yöneticisi). Sunucuyla birlikte anahtar da kaybolursa yedekler açılamaz.
 - **Kova**: uygulamanın kovasından ayrı (ör. `zindan-yedek`), ayrı hesapta ya da en azından ayrı anahtarla. Anahtar yalnızca bu kovaya yetkili (`BACKUP_S3_*`).
 - **Silinemezlik**: R2'de kovaya kilit kuralı (Bucket lock rules) 35 gün, yaşam döngüsü kuralı 40 günde siler. Sunucu ele geçirilse de kilit süresi dolmadan yedek silinemez ve üzerine yazılamaz. Betik hiçbir şey silmez.
-- **Denetim**: yükleme düşerse betik 1 ile çıkar ve hata `backups/cron.log`'a yazılır. Haftada bir bu günlüğe ve kovaya bakılır (`pnpm db:offsite list`).
+- **Denetim**: worker saatte bir kovadaki en yeni yedeğin yaşına bakar (`ops.backup` günlük satırı). `BACKUP_MAX_AGE_HOURS` (varsayılan 26) saatten eskiyse, kovada yedek yoksa ya da kovaya ulaşılamıyorsa `OPS_ALERT_EMAIL`'e alarm gider. Cron sessizce durursa da yakalanır. Betik hata verdiğinde ayrıntı `backups/cron.log`'dadır.
 - Yönetilen PostgreSQL kullanılırsa sağlayıcının zamanda geri dönüşü (PITR) açılır. Bu betik ikinci, bağımsız kopya olarak kalır.
 
 ### Sunucu dışı yedekten geri dönüş
@@ -200,6 +200,7 @@ Worker durursa alarm da durur. Bu yüzden ikinci, dış bir göz gerekir:
 | Takılan sayfa | `scanner` kapsayıcısı, `page.scan_unavailable` | ClamAV imza indirirken bekletir; 30 dk sürerse yeniden başlat |
 | Sunucu hatası | `request.failed` satırlarındaki `route` | Tek rotaysa son değişikliğe bak; hepsiyse veritabanı bağlantısı |
 | Depolama bütçesi | `ops.usage` | Aşağıdaki maliyet bölümü |
+| Yedek eski ya da yok | `backups/cron.log`, `ops.backup` ve `ops.backup_unreachable` | Cron çalışıyor mu (`crontab -l`), betiği elle çalıştır; kova anahtarı ve R2 durumu |
 
 ### Kişisel veri ihlali
 
