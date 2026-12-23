@@ -92,6 +92,8 @@ model User {
   chapterUnlocks       ChapterUnlock[]
   tipsSent             Tip[]                 @relation("TipSender")
   premiumPurchases     PremiumPurchase[]
+  payouts              Payout[]              @relation("PayoutAuthor")
+  reviewedPayouts      Payout[]              @relation("PayoutReviewer")
   tipsReceived         Tip[]                 @relation("TipAuthor")
   earnings             AuthorEarning[]
   tokenPurchases       TokenPurchase[]
@@ -1452,4 +1454,35 @@ model PremiumPurchase {
   walletTx WalletTx @relation(fields: [walletTxId], references: [id], onDelete: Restrict)
 
   @@index([userId, id])
+}
+
+enum PayoutStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+
+/// Yazarın elle ödeme talebi (jeton cinsinden). Para platform dışında,
+/// elle gönderilir; burada yalnızca talep ve karar izlenir. Silinemez.
+/// Yazar başına en çok bir açık (PENDING ya da APPROVED) talep olur.
+model Payout {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  authorId     String       @db.Uuid
+  amount       Int
+  status       PayoutStatus @default(PENDING)
+  reviewedById String?      @db.Uuid
+  reviewedAt   DateTime?    @db.Timestamptz(3)
+  paidAt       DateTime?    @db.Timestamptz(3)
+  // Ödeme dekontu ya da referansı gibi yönetim notu; yazar görür.
+  reference    String?      @db.VarChar(120)
+  rejectReason String?      @db.VarChar(500)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+
+  author     User  @relation("PayoutAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  reviewedBy User? @relation("PayoutReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@unique([authorId], where: raw("(status = ANY (ARRAY['PENDING'::\"PayoutStatus\", 'APPROVED'::\"PayoutStatus\"]))"), map: "Payout_open_per_author")
+  @@index([authorId, id])
+  @@index([status, id])
 }

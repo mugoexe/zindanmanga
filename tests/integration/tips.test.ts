@@ -226,6 +226,8 @@ describe("yazar kazancı ve platform payı", () => {
       fee: 9,
       net: 56,
       count: 2,
+      unlock: 20,
+      tip: 36,
     });
     // Mutabakat: okurların yazara harcadığı jeton = kazançların brütü.
     const spent = await db.walletTx.aggregate({

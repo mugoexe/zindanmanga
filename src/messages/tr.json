@@ -224,6 +224,10 @@
       "tipSelf": "Kendi eserine bahşiş gönderemezsin.",
       "premiumPriceChanged": "Premium fiyatı değişti. Sayfayı yenileyip yeni fiyatı kontrol et.",
       "premiumLimit": "En fazla 3 yıllık premium süre biriktirebilirsin.",
+      "payoutTooSmall": "Talep tutarı en az 100 jeton olmalı.",
+      "payoutTooMuch": "Talep tutarı ödenebilir bakiyeni aşıyor.",
+      "payoutOpen": "Zaten açık bir ödeme talebin var. Sonuçlanınca yenisini açabilirsin.",
+      "payoutState": "Bu talep başka bir işlemle güncellenmiş. Sayfayı yenile.",
       "unlockPriceChanged": "Yazar fiyatı az önce değiştirdi. Yeni fiyatı gör ve yeniden dene.",
       "notForSale": "Bu bölüm jetonla açılmıyor, açılış tarihini bekle."
     }
@@ -372,7 +376,9 @@
       "announcements": "Duyurular",
       "moderation": "Moderasyon",
       "shop": "Mağaza",
-      "orders": "Siparişler"
+      "orders": "Siparişler",
+      "payouts": "Ödeme talepleri",
+      "reconciliation": "Mutabakat"
     },
     "stats": {
       "users": "kullanıcı",
@@ -2301,7 +2307,13 @@
     "deletedUser": "Silinmiş hesap",
     "split": "{gross} jeton, %{percent} pay: {fee} jeton",
     "reportSender": "Göndereni şikâyet et",
-    "payoutNote": "Kazancın jeton olarak birikir. Ödeme ve çekim sonraki aşamada açılacak."
+    "periodLabel": "Dönem",
+    "periods": {
+      "bu-ay": "Bu ay",
+      "gecen-ay": "Geçen ay",
+      "tumu": "Tümü"
+    },
+    "bySource": "Bu dönemde sana kalan: bölüm açmadan {unlock}, bahşişten {tip}."
   },
   "premium": {
     "tab": "Premium",
@@ -2329,5 +2341,70 @@
     "badge": "Premium",
     "earlyHint": "Premium üyeler bu bölümü açılış tarihini beklemeden okuyabilir.",
     "cta": "Premium'a göz at"
+  },
+  "payouts": {
+    "title": "Ödeme talebi",
+    "lead": "Biriken kazancın için ödeme talebi açabilirsin. Talep incelenir, onaylanınca ödeme elle yapılır ve referansı burada görünür. Ödeme bilgilerin destek ekibiyle e-posta üzerinden alınır, burada istenmez.",
+    "available": "Ödenebilir",
+    "open": "Açık talepte",
+    "paidTotal": "Ödenen",
+    "amount": "Talep tutarı (jeton)",
+    "amountHint": "En az {min}, en çok {max} jeton.",
+    "amountInvalid": "En az 100 jetonluk bir tam sayı gir.",
+    "request": "Ödeme talebi aç",
+    "requested": "Ödeme talebin alındı",
+    "hasOpen": "Açık bir ödeme talebin var. Sonuçlanınca yenisini açabilirsin.",
+    "belowMin": "Ödeme talebi için en az {min} jeton ödenebilir bakiye gerekir.",
+    "referenceShown": "Ödeme referansı: {ref}",
+    "reasonShown": "Gerekçe: {reason}",
+    "referenceInvalid": "Referans en fazla 120 karakter, tek satır olmalı.",
+    "reasonInvalid": "Gerekçe 1-500 karakter, tek satır olmalı.",
+    "status": {
+      "PENDING": "İncelemede",
+      "APPROVED": "Onaylandı, ödeme bekliyor",
+      "PAID": "Ödendi",
+      "REJECTED": "Reddedildi"
+    },
+    "admin": {
+      "title": "Yazar ödeme talepleri",
+      "lead": "Para platform dışında, elle gönderilir. Gönderdikten sonra talebi ödendi olarak işaretle. Her karar denetim kaydına düşer.",
+      "filter": "Duruma göre",
+      "empty": "Bu durumda talep yok.",
+      "older": "Daha eski talepler",
+      "reviewedBy": "İnceleyen: {name}",
+      "approve": "Onayla",
+      "approved": "Talep onaylandı",
+      "reference": "Ödeme referansı (isteğe bağlı)",
+      "referenceHint": "Dekont numarası gibi. Yazar görür.",
+      "markPaid": "Ödendi olarak işaretle",
+      "paid": "Talep ödendi olarak işaretlendi",
+      "reason": "Ret gerekçesi",
+      "reject": "Reddet",
+      "rejected": "Talep reddedildi"
+    }
+  },
+  "reconciliation": {
+    "title": "Jeton mutabakatı",
+    "lead": "Jeton defterinin kendi içinde ve yazar kazançlarıyla tutup tutmadığı. Uyuşmazlık varsa kayıp ya da çift kayıt olabilir, incele.",
+    "checks": "Denetimler",
+    "ok": "Tutuyor",
+    "bad": "Uyuşmuyor",
+    "walletsOk": "Her cüzdanın bakiyesi hareket toplamına eşit.",
+    "walletsBad": "{count} cüzdanın bakiyesi hareket toplamıyla uyuşmuyor.",
+    "spendOk": "Okur harcaması, yazar kazancı brütü ile premium alımlarının toplamına eşit.",
+    "spendBad": "Okur harcaması, yazar kazancı ve premium toplamıyla uyuşmuyor.",
+    "purchased": "Satın alınan jeton",
+    "refunded": "İade edilen jeton",
+    "adjusted": "Elle düzeltme",
+    "spent": "Okur harcaması",
+    "balances": "Cüzdanlardaki bakiye",
+    "earningsGross": "Bölüm açma ve bahşiş (brüt)",
+    "premium": "Premium alımları",
+    "platformRevenue": "Platform geliri (pay ve premium)",
+    "authorShare": "Yazar payı (net)",
+    "paid": "Yazarlara ödenen",
+    "open": "Açık taleplerde",
+    "owed": "Yazarlara borç (talep edilmemiş)",
+    "note": "Tutarlar jeton cinsindendir. TL karşılığı ve vergi hesabı mali müşavirle yapılır."
   }
 }

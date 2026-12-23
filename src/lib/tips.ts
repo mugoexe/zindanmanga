@@ -18,3 +18,6 @@ export function splitEarning(
   const fee = Math.floor((gross * feePercent) / 100);
   return { fee, net: gross - fee };
 }
+
+/** Ödeme talebinin en küçük tutarı (jeton). Varsayım; iş kararıyla değişir. */
+export const PAYOUT_MIN = 100;
