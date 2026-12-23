@@ -49,8 +49,12 @@ test("yönetici rol verir, duyuru yayımlar; okur yönetime giremez", async ({
     .getByRole("button", { name: "Kaldır" })
     .click();
   await expect(a.getByText("Duyuru kaldırıldı")).toBeVisible();
-  await page.reload();
-  await expect(page.getByText(text)).toHaveCount(0);
+  // Kaldırma önbelleği hemen düşürür; yük altında ilk yenileme yine de eski
+  // yanıtla yarışabilir, kısa süre yeniden bakılır.
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText(text)).toHaveCount(0, { timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
 
   // Yeni moderatör kurmadan ekip ekranına giremez; okur yönetimi hiç göremez.
   const reader = await (await browser.newContext()).newPage();

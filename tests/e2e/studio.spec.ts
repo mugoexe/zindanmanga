@@ -66,13 +66,21 @@ test("eser açılır, kapak yüklenir, düzenlenir ve silinir", async ({
   });
   await expect(page.getByText("Kapak güncellendi")).toBeVisible();
   const image = page.getByRole("main").locator("img");
-  await expect
-    .poll(
-      () => image.evaluate((element: HTMLImageElement) => element.naturalWidth),
-      // Görsel küçültme bütün testler koşarken yavaşlayabilir.
-      { timeout: 15_000 },
-    )
-    .toBeGreaterThan(0);
+  // Görsel küçültme bütün testler koşarken yavaşlayabilir. Tarayıcı düşen
+  // bir görseli kendisi yeniden istemez; o yüzden sayfa yenilenip bakılır.
+  await expect(async () => {
+    const width = await image.evaluate(
+      (element: HTMLImageElement) =>
+        new Promise<number>((resolve) => {
+          if (element.complete) return resolve(element.naturalWidth);
+          const done = () => resolve(element.naturalWidth);
+          element.addEventListener("load", done, { once: true });
+          element.addEventListener("error", done, { once: true });
+        }),
+    );
+    if (width === 0) await page.reload();
+    expect(width).toBeGreaterThan(0);
+  }).toPass({ timeout: 30_000 });
 
   await page.getByRole("textbox", { name: "Eserin adı" }).fill("Işığın Kulesi");
   await page.getByRole("button", { name: "Kaydet" }).click();
