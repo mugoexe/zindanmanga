@@ -9,6 +9,9 @@ import { CommentSection } from "@/components/comments/comment-section";
 import { ReportControl } from "@/components/moderation/report-control";
 import { ChapterNav } from "@/components/reader/chapter-nav";
 import { SaveOffline } from "@/components/offline/save-offline";
+import { JsonLd } from "@/components/seo/json-ld";
+import { env } from "@/lib/env";
+import { chapterJsonLd } from "@/lib/structured-data";
 import { PromoSlot } from "@/components/promos/promo-slot";
 import { Reader } from "@/components/reader/reader";
 import { UnlockChapter } from "@/components/reader/unlock-chapter";
@@ -201,6 +204,9 @@ export default async function ReaderPage(props: Props) {
       }
       footer={
         <>
+          {work.ageRating !== "AGE_18" && (
+            <JsonLd data={chapterJsonLd(env.AUTH_URL, chapter, work, !lock)} />
+          )}
           {chapter.authorNote && (
             <aside className="mt-14 rounded-lg bg-card p-5 text-card-foreground">
               <h2 className="font-semibold">{t.note}</h2>

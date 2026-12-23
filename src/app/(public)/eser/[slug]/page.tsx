@@ -27,6 +27,9 @@ import { WorkCover } from "@/components/work/work-cover";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentUser } from "@/lib/session";
 import tr from "@/messages/tr.json";
+import { JsonLd } from "@/components/seo/json-ld";
+import { env } from "@/lib/env";
+import { workJsonLd } from "@/lib/structured-data";
 import { listPublicChapters } from "@/server/public-works";
 import { getContinueChapter, openWork } from "@/server/reading";
 
@@ -113,6 +116,10 @@ export default async function WorkPage(props: Props) {
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      {/* +18 eser arama motoruna tanıtılmaz (noindex, site haritasında yok). */}
+      {work.ageRating !== "AGE_18" && (
+        <JsonLd data={workJsonLd(env.AUTH_URL, work)} />
+      )}
       <header className="grid gap-8 sm:grid-cols-[12rem_1fr] lg:grid-cols-[17rem_1fr] lg:gap-12">
         <WorkCover
           title={work.title}

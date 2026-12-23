@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { VariantPicker } from "@/components/shop/variant-picker";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
+import { env } from "@/lib/env";
+import { productJsonLd } from "@/lib/structured-data";
 import { CATEGORY_SLUGS } from "@/lib/shop";
 import tr from "@/messages/tr.json";
 import { getPublicProduct } from "@/server/shop";
@@ -57,6 +60,7 @@ export default async function ProductPage(props: Props) {
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <JsonLd data={productJsonLd(env.AUTH_URL, product)} />
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,35rem)_1fr] lg:gap-14">
         <ProductGallery images={product.images} name={product.name} />
         <div className="min-w-0">
