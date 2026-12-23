@@ -26,7 +26,8 @@ export interface Metrics {
   healthMs: number | null;
 }
 
-export type AlertKey = keyof Metrics | "storageBytes" | "backupAgeHours";
+export type AlertKey =
+  keyof Metrics | "storageBytes" | "backupAgeHours" | "restoreDrillDays";
 
 export interface Alert {
   key: AlertKey;
@@ -132,6 +133,7 @@ export async function collectMetrics(
 function describe({ key, value, limit }: Alert): string {
   if (key === "healthMs" && value === null) return t.healthDown;
   if (key === "backupAgeHours" && value === null) return t.backupMissing;
+  if (key === "restoreDrillDays" && value === null) return t.restoreDrillFailed;
   const show = (n: number) =>
     key === "diskUsedRatio"
       ? `%${Math.round(n * 100)}`
@@ -263,4 +265,84 @@ export async function runBackupCheck(
     await notifyAlerts([{ key: "backupAgeHours", value: ageHours, limit }]);
   }
   return ageHours;
+}
+
+// Aylık geri yükleme tatbikatının (scripts/db-restore-drill-offsite.sh) sonucu.
+export const RESTORE_DRILL_KEY = "ops.restoreDrill";
+/** Aylık tatbikat + birkaç gün pay. */
+export const RESTORE_DRILL_MAX_DAYS = 35;
+
+interface RestoreDrill {
+  at: string;
+  ok: boolean;
+  detail: string;
+}
+
+function parseDrill(value: unknown): RestoreDrill | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { at, ok, detail } = value as Record<string, unknown>;
+  if (typeof at !== "string" || typeof ok !== "boolean") return null;
+  return { at, ok, detail: typeof detail === "string" ? detail : "" };
+}
+
+/**
+ * Tatbikat sonucunu yazar. Başarılıysa son başarılı tatbikatın zamanı
+ * güncellenir; başarısızsa önceki başarılı zaman korunur ve alarm gider.
+ */
+export async function recordRestoreDrill(
+  ok: boolean,
+  detail: string,
+  now = new Date(),
+): Promise<void> {
+  const previous = await db.siteSetting.findUnique({
+    where: { key: RESTORE_DRILL_KEY },
+  });
+  const lastOk = parseDrill(previous?.value);
+  const value = {
+    at: ok ? now.toISOString() : lastOk?.ok ? lastOk.at : "",
+    ok,
+    detail: detail.slice(0, 500),
+    triedAt: now.toISOString(),
+  };
+  await db.siteSetting.upsert({
+    where: { key: RESTORE_DRILL_KEY },
+    create: { key: RESTORE_DRILL_KEY, value },
+    update: { value },
+  });
+  log[ok ? "info" : "error"]("ops.restore_drill", { ok, detail: value.detail });
+  if (!ok) {
+    await notifyAlerts([
+      { key: "restoreDrillDays", value: null, limit: RESTORE_DRILL_MAX_DAYS },
+    ]);
+  }
+}
+
+/**
+ * Günde bir: son başarılı tatbikat 35 günden eskiyse, son tatbikat
+ * başarısızsa ya da hiç yapılmadıysa alarm. Sunucu dışı yedek tanımlı değilse
+ * kapalı. Döner: son başarılı tatbikatın yaşı (gün), yoksa null.
+ */
+export async function runRestoreDrillCheck(
+  now = new Date(),
+): Promise<number | null | undefined> {
+  if (!env.BACKUP_S3_BUCKET) return undefined;
+  const row = await db.siteSetting.findUnique({
+    where: { key: RESTORE_DRILL_KEY },
+  });
+  const drill = parseDrill(row?.value);
+  const at = drill?.at ? new Date(drill.at) : null;
+  const days =
+    at && !Number.isNaN(at.getTime())
+      ? Math.floor((now.getTime() - at.getTime()) / 86_400_000)
+      : null;
+  if (!drill?.ok || days === null) {
+    await notifyAlerts([
+      { key: "restoreDrillDays", value: null, limit: RESTORE_DRILL_MAX_DAYS },
+    ]);
+  } else if (days > RESTORE_DRILL_MAX_DAYS) {
+    await notifyAlerts([
+      { key: "restoreDrillDays", value: days, limit: RESTORE_DRILL_MAX_DAYS },
+    ]);
+  }
+  return days;
 }

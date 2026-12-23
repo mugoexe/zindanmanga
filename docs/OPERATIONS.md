@@ -18,6 +18,7 @@ Her gece 03:30'da (Europe/Istanbul) yedek alınır, şifrelenir ve sunucu dış�
 ```cron
 CRON_TZ=Europe/Istanbul
 30 3 * * * cd /srv/zindan && bash scripts/db-backup-offsite.sh >> backups/cron.log 2>&1
+0 5 1 * * cd /srv/zindan && bash scripts/db-restore-drill-offsite.sh >> backups/cron.log 2>&1
 ```
 
 - **Şifreleme**: AES-256-GCM (`src/lib/backup-crypto.ts`). Kovaya yalnızca `.dump.enc` ve `.dump.counts.enc` gider; anahtar olmadan okunamaz, değiştirilmiş dosya açılmaz.
@@ -25,6 +26,7 @@ CRON_TZ=Europe/Istanbul
 - **Kova**: uygulamanın kovasından ayrı (ör. `zindan-yedek`), ayrı hesapta ya da en azından ayrı anahtarla. Anahtar yalnızca bu kovaya yetkili (`BACKUP_S3_*`).
 - **Silinemezlik**: R2'de kovaya kilit kuralı (Bucket lock rules) 35 gün, yaşam döngüsü kuralı 40 günde siler. Sunucu ele geçirilse de kilit süresi dolmadan yedek silinemez ve üzerine yazılamaz. Betik hiçbir şey silmez.
 - **Denetim**: worker saatte bir kovadaki en yeni yedeğin yaşına bakar (`ops.backup` günlük satırı). `BACKUP_MAX_AGE_HOURS` (varsayılan 26) saatten eskiyse, kovada yedek yoksa ya da kovaya ulaşılamıyorsa `OPS_ALERT_EMAIL`'e alarm gider. Cron sessizce durursa da yakalanır. Betik hata verdiğinde ayrıntı `backups/cron.log`'dadır.
+- **Aylık tatbikat** (`scripts/db-restore-drill-offsite.sh`, her ayın 1'i 05:00): kovadaki en yeni yedeği indirir, çözer, PostgreSQL kapsayıcısında geçici veritabanına yükler, satır sayılarını yedek anındakilerle karşılaştırır, çözülmüş dosyayı siler. Sonuç `SiteSetting` tablosuna (`ops.restoreDrill`) yazılır; başarısızsa hemen, son başarılı tatbikat 35 günden eskiyse ya da hiç yapılmadıysa worker'ın günlük denetiminde alarm gider. Bunun için kova anahtarının okuma yetkisi de olmalı (R2: Object Read & Write); silmeye karşı koruma kova kilidindedir. Kurulumdan sonra bir kez elle çalıştırılır.
 - Yönetilen PostgreSQL kullanılırsa sağlayıcının zamanda geri dönüşü (PITR) açılır. Bu betik ikinci, bağımsız kopya olarak kalır.
 
 ### Sunucu dışı yedekten geri dönüş
@@ -218,6 +220,7 @@ Worker durursa alarm da durur. Bu yüzden ikinci, dış bir göz gerekir:
 | Takılan sayfa | `scanner` kapsayıcısı, `page.scan_unavailable` | ClamAV imza indirirken bekletir; 30 dk sürerse yeniden başlat |
 | Sunucu hatası | `request.failed` satırlarındaki `route` | Tek rotaysa son değişikliğe bak; hepsiyse veritabanı bağlantısı |
 | Depolama bütçesi | `ops.usage` | Aşağıdaki maliyet bölümü |
+| Geri yükleme tatbikatı başarısız ya da eski | `backups/cron.log`, `ops.restore_drill` | Hata satırına göre: anahtar yanlışsa `BACKUP_ENCRYPTION_KEY`'i parola yöneticisindekiyle karşılaştır; satır sayısı farklıysa yedek bozuk, son birkaç yedeği kendi bilgisayarında `db:restore-check` ile dene; sonra betiği elle çalıştır |
 | Yedek eski ya da yok | `backups/cron.log`, `ops.backup` ve `ops.backup_unreachable` | Cron çalışıyor mu (`crontab -l`), betiği elle çalıştır; kova anahtarı ve R2 durumu |
 
 ### Kişisel veri ihlali

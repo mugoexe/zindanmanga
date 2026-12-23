@@ -25,7 +25,12 @@ import { expirePendingOrders } from "@/server/payments";
 import { expirePendingPurchases } from "@/server/token-purchases";
 import { remindPremiumEnding } from "@/server/premium";
 import { countEvent } from "@/lib/event-counter";
-import { runBackupCheck, runOpsCheck, runUsageCheck } from "@/server/ops-check";
+import {
+  runBackupCheck,
+  runOpsCheck,
+  runRestoreDrillCheck,
+  runUsageCheck,
+} from "@/server/ops-check";
 
 // Web sunucusundan ayrı süreç: `pnpm worker` (geliştirmede `pnpm worker:dev`).
 // Zamanlanan yayınların kaynağı veritabanıdır. Kuyruk yalnızca "şimdi bak" der,
@@ -157,6 +162,10 @@ async function backupCheckDue(): Promise<void> {
   await runBackupCheck();
 }
 
+async function restoreDrillDue(): Promise<void> {
+  await runRestoreDrillCheck();
+}
+
 async function retentionDue(): Promise<void> {
   const counts = await applyRetention(new Date());
   log.info("retention.applied", counts);
@@ -186,6 +195,7 @@ const JOBS: Record<string, { run: () => Promise<void>; every: number }> = {
   "ops-check": { run: opsCheckDue, every: FIVE_MINUTES },
   "ops-usage": { run: usageDue, every: DAY },
   "ops-backup": { run: backupCheckDue, every: HOUR },
+  "ops-restore-drill": { run: restoreDrillDue, every: DAY },
 };
 
 const queue = new Queue(QUEUE, { connection });

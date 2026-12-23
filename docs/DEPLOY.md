@@ -116,7 +116,7 @@ cd /srv/zindan && git pull && bash deploy/deploy.sh
 
 ## 6. Yedek
 
-docs/OPERATIONS.md, "Canlıda" bölümündeki cron satırı sunucuya eklenir (`scripts/db-backup-offsite.sh`: yedek, şifreleme, sunucu dışı kovaya yükleme). Önce bir kez elle çalıştırılır ve `pnpm db:offsite list` ile kovada görülür. Yalnızca yerel yedek için aynı betik kapsayıcıdaki `pg_dump` ile çalışır: `PG_CONTAINER=zindan-prod-postgres-1 DATABASE_URL=postgresql://zindan:...@localhost:5432/zindan bash scripts/db-backup.sh`. Kapsayıcı adı `docker compose -f compose.prod.yml ps` çıktısında görünür (podman'da `zindan-prod_postgres_1`).
+docs/OPERATIONS.md, "Canlıda" bölümündeki cron satırı sunucuya eklenir (`scripts/db-backup-offsite.sh`: yedek, şifreleme, sunucu dışı kovaya yükleme). Önce bir kez elle çalıştırılır ve `pnpm db:offsite list` ile kovada görülür; ardından aylık tatbikat betiği (`scripts/db-restore-drill-offsite.sh`) de bir kez elle çalıştırılır, yoksa worker "tatbikat hiç yapılmadı" alarmı verir. Yalnızca yerel yedek için aynı betik kapsayıcıdaki `pg_dump` ile çalışır: `PG_CONTAINER=zindan-prod-postgres-1 DATABASE_URL=postgresql://zindan:...@localhost:5432/zindan bash scripts/db-backup.sh`. Kapsayıcı adı `docker compose -f compose.prod.yml ps` çıktısında görünür (podman'da `zindan-prod_postgres_1`).
 
 Her güncellemeden önce, özellikle yeni migrasyon varsa, elle bir yedek alınır; migrasyon geri alınamaz, geri dönüş yedekten olur.
 
