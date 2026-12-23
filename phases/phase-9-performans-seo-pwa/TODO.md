@@ -24,9 +24,9 @@
 - [x] Klavye ile tam kullanım, hareket azaltma tercihi
 
 ## Blok E: Güvenlik turu 2
-- [ ] Sızma testi kontrol listesi, bağımlılık güncellemeleri
-- [ ] Gizli anahtar döndürme prosedürü
-- [ ] Yönetici ve ödeme uçlarında ek denetim
+- [x] Sızma testi kontrol listesi, bağımlılık güncellemeleri (büyük sürümler karar bekliyor: nodemailer 11, TypeScript 7, Prisma 8, @types/node 26)
+- [x] Gizli anahtar döndürme prosedürü
+- [x] Yönetici ve ödeme uçlarında ek denetim
 
 ## Blok F: Operasyon
 - [ ] İzleme alarmları (hata oranı, gecikme, disk, kuyruk uzunluğu)

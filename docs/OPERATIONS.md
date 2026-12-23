@@ -1,4 +1,4 @@
-# İşletim: yedek, geri yükleme, yük testi
+# İşletim: yedek, geri yükleme, yük testi, anahtar döndürme
 
 ## Veritabanı yedeği
 
@@ -86,3 +86,46 @@ Hedef 10 bin eşzamanlı okur. Bu, saniyede ~45 bölüm sayfası ve ~45 görünt
 - Ters vekilde (Cloudflare veya nginx) bağlantı ve kuyruk sınırı konmalı, kısa zaman aşımı verilmeli. Kuyruk büyümek yerine hızlı 503 dönsün.
 - Görseller (kapak, avatar, sayfa) CDN'den sunulur, bu teste girmedi.
 - Tek makinede k6 ve veritabanı da işlemciyi paylaştığından gerçek sunucuda değerler biraz daha iyi olabilir. Yine de canlıya çıkmadan staging'de aynı test tekrar edilmeli (Blok G).
+
+## Gizli anahtar döndürme
+
+Sırlar yalnızca sunucudaki `.env.production` dosyasında durur. Her döndürmede aynı sıra izlenir:
+
+1. Yeni değeri sağlayıcıda üret (aşağıdaki tablo). Eskisini henüz iptal etme.
+2. `.env.production` içinde değiştir.
+3. Uygulamayı ve worker'ı birlikte yeniden başlat:
+   `podman compose -f compose.prod.yml --env-file .env.production up -d --no-build --force-recreate app1 app2 worker`
+4. Duman testi: giriş, bir bölüm açma, görsel yükleme, sandbox ödemesi (iyzico değiştiyse).
+5. Çalıştığını gördükten sonra eski değeri sağlayıcıda iptal et.
+6. Döndürme tarihini ve nedenini aşağıdaki kayda yaz (değeri değil).
+
+Sızıntı şüphesinde 5. adım beklenmez: eski değer hemen iptal edilir, kısa kesinti kabul edilir.
+
+| Anahtar | Nereden üretilir | Değişince ne olur |
+| --- | --- | --- |
+| `AUTH_SECRET` | `openssl rand -base64 48` | Aşağıya bakın. |
+| `POSTGRES_PASSWORD` ve `DATABASE_URL` | `openssl rand -base64 48`; veritabanında `ALTER ROLE` ile parola değiştirilir, sonra iki değişken aynı anda güncellenir. | Kesinti yalnızca yeniden başlatma süresi. Yedek betikleri aynı dosyayı okur. |
+| `IYZICO_API_KEY`, `IYZICO_SECRET_KEY` | iyzico üye işyeri paneli | Açık ödeme formu süresi dolana kadar eski anahtarla dönen ödemeler doğrulanamaz; worker süresi dolan siparişleri yeni anahtarla sorgular. Yoğun olmayan saatte yapın. |
+| `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | Cloudflare R2, API token | Yüklemeler ve görsel sunumu yeniden başlatmadan sonra yeni anahtarla çalışır. |
+| `EMAIL_SMTP_URL` | E-posta sağlayıcısı | Kuyruktaki e-postalar yeniden denenir. |
+| `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile | Kayıt formu yeni anahtarla doğrulanır. |
+| `GOOGLE_CLIENT_SECRET` | Google Cloud Console, OAuth istemcisi | Google ile giriş yeni sırla çalışır, oturumlar etkilenmez. |
+| `CLOUDFLARE_PURGE_TOKEN` | Cloudflare, API token (yalnızca Cache Purge izni) | Önbellek temizleme yeni tokenla çalışır. |
+
+### `AUTH_SECRET`
+
+Bu sır birden çok yerde kullanılır; değiştirmek yalnızca oturumları etkilemez:
+
+- Tüm oturumlar düşer, herkes yeniden giriş yapar.
+- İki aşamalı giriş sırları ve yedek kodlar bu sırla şifrelidir. Yalnızca `AUTH_SECRET` değiştirilirse ekip üyeleri iki aşamalı girişi yeniden kurmak zorunda kalır.
+- Gönderilmiş e-postalardaki "bülteni kapat" bağlantıları çalışmaz; okur hesabından kapatabilir.
+- Bölüm sayfa görsellerinin imzalı adresleri ve görüntülenme sayımının tekrar engeli yenilenir (kısa ömürlüdür, okur fark etmez).
+- Worker ile site aynı sırla iç çağrı yapar: ikisi birlikte yeniden başlatılmalıdır (3. adım bunu yapar).
+
+Better Auth sürümlü sır listesini destekler (`BETTER_AUTH_SECRETS="2:yeni,1:eski"` biçimi; eski değer yalnızca çözmek için tutulur). İki aşamalı girişi bozmadan döndürmek için bu yol kullanılabilir, ancak canlıda kullanmadan önce staging'de denenmelidir: bir ekip hesabıyla iki aşamalı giriş kurup döndürme sonrası girişin sürdüğünü doğrulayın. Uygulamanın kendi imzaları (bülten bağlantısı, iç çağrı, sayfa adresleri) `AUTH_SECRET`'ı doğrudan kullanır; bunlar yine yukarıdaki gibi yenilenir.
+
+### Döndürme kaydı
+
+| Tarih | Anahtar | Neden | Yapan |
+| --- | --- | --- | --- |
+| | | | |

@@ -176,8 +176,12 @@ describe("ortak raflar", () => {
     expect(titles((await getShelves()).picks)).toEqual(["A", "B"]);
     await setEditorPick(readerId, a.id, false);
     expect(titles((await getShelves()).picks)).toEqual(["B"]);
-    // Seçen hesap silinse de seçim kalır.
-    await db.user.delete({ where: { id: readerId } });
+    // Seçen hesap kapansa da seçim kalır. Hesap kapatma kaydı silmez
+    // (denetim kaydı seçeni gösterir), işaretler.
+    await db.user.update({
+      where: { id: readerId },
+      data: { deletedAt: new Date() },
+    });
     expect(titles((await getShelves()).picks)).toEqual(["B"]);
   });
 
