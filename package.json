@@ -30,6 +30,7 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "mail:preview": "tsx scripts/mail-preview.mts",
+    "legal:export": "tsx scripts/legal-export.mts",
     "db:backup": "bash scripts/db-backup.sh",
     "db:restore-check": "bash scripts/db-restore-check.sh",
     "db:sanitize": "bash scripts/db-sanitize.sh",

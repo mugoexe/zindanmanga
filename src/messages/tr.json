@@ -1643,7 +1643,7 @@
   "legal": {
     "nav": "Yasal metinler",
     "draft": "Bu metin taslaktır; yayından önce hukukçu tarafından gözden geçirilecektir.",
-    "updated": "Son güncelleme: 19 Aralık 2026",
+    "updated": "Son güncelleme: 23 Aralık 2026",
     "contact": "Sorular ve başvurular için: [başvuru e-posta adresi yayından önce eklenecek]",
     "pages": {
       "aydinlatma": {
@@ -1706,7 +1706,7 @@
           {
             "title": "Temel ilkeler",
             "items": [
-              "Gereğinden fazla veri istemeyiz: doğum tarihi, telefon numarası veya adres sormayız.",
+              "Gereğinden fazla veri istemeyiz: doğum tarihi sormayız (yaş kapısında yalnızca 18 yaşını doldurup doldurmadığın saklanır); teslimat adresi ve telefonu yalnızca mağazadan sipariş verirken isteriz.",
               "Şifreler geri çözülemeyecek şekilde (argon2) saklanır. Kart bilgisi hiçbir zaman sunucularımıza gelmez.",
               "Profilinde yalnızca senin herkese açık olarak girdiğin bilgiler görünür. E-posta adresin başka kullanıcılara gösterilmez.",
               "Personel yalnızca görevi için gereken verilere erişir; moderasyon ve yönetim işlemleri silinemez kayıtlarla izlenir."
@@ -1818,7 +1818,7 @@
           {
             "title": "İmha yöntemi",
             "items": [
-              "Silme, veritabanından kalıcı kaldırma; dosyalar için depolamadan silme şeklinde yapılır. Yedeklerdeki kopyalar yedek saklama süresi dolunca (en fazla 30 gün) silinir.",
+              "Silme, veritabanından kalıcı kaldırma; dosyalar için depolamadan silme şeklinde yapılır. Yedeklerdeki kopyalar yedek saklama süresi dolunca silinir: sunucudaki yedekler 14 gün, sunucu dışındaki şifreli yedekler en fazla 40 gün tutulur.",
               "Anonimleştirmede kişiyi tanımlayan alanlar (ad, kullanıcı adı, e-posta, fotoğraf) kalıcı olarak değiştirilir.",
               "Süreler, her gün çalışan otomatik bir işle uygulanır."
             ]

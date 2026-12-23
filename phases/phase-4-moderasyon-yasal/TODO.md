@@ -47,7 +47,7 @@
 
 ## Kabul kriterleri
 - [x] Rapor → karar → kaldırma akışı uçtan uca çalışıyor (tests/e2e/moderation.spec.ts: yorum ve eser; ret, kaldırma, bildirim, itiraz, geri getirme)
-- [ ] Yasal sayfalar yayında ve hukukçu onaylı
+- [ ] Yasal sayfalar yayında ve hukukçu onaylı (hukukçu paketi hazır: docs/LEGAL.md ve `pnpm legal:export`; boşluklar ve hukukçu onayı proje sahibinde)
 - [x] Yedekten geri dönüş denendi ve belgelendi
 - [ ] Güvenlik kontrol listesi tamam, yük testi hedefi karşılandı (kontrol listesi 23.12.2026'da yeniden denetlendi, docs/SECURITY.md; kalan: canlıda Authenticated Origin Pulls ve güvenlik duvarı, staging'de k6 hedefi)
 
