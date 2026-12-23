@@ -20,6 +20,7 @@ Proje sahibinin yapacakları, sırayla. Her adımın ayrıntısı ilgili bölüm
    - E-posta servisi, gönderen alan adının SPF/DKIM/DMARC kayıtları.
    - iyzico yalnızca sandbox anahtarıyla; staging'de gerçek ödeme yapılmaz.
    - `OPS_ALERT_EMAIL`: alarmların gideceği adres.
+   - Yedek kovası (`zindan-yedek`, kilit kuralı) ve `BACKUP_ENCRYPTION_KEY`; anahtarın kopyası parola yöneticisine.
 4. **Kurulum** (§4): `.env.production` doldurulur, `chmod 600`, `bash deploy/deploy.sh`. `AUTH_URL` `https://staging.` ile başladığında site arama motorlarına kendiliğinden kapanır.
 5. **Otomatik kontrol** (§7): kendi bilgisayarından (sunucudan değil) `pnpm staging:check https://staging.zindan.shvazar.com`. `ORIGIN_IP` ile doğrudan bağlantının kapalı olduğu da denenir.
 6. **Elle kontrol** (§7): kayıt ve e-posta, Google girişi, kapak ve görsel bölüm yükleme, iki aşamalı yönetici girişi, yedek ve geri yükleme, k6 testi.
@@ -70,6 +71,7 @@ Neden önemli: nginx istemci IP'sini `CF-Connecting-IP` başlığından alır. S
 | `OPS_ALERT_EMAIL`, `STORAGE_BUDGET_GB` | İzleme alarmlarının adresi ve depolama bütçesi (docs/OPERATIONS.md, İzleme ve alarm) |
 | `CLOUDFLARE_ZONE_ID`, `CLOUDFLARE_PURGE_TOKEN` | Alan adının Overview sayfasındaki Zone ID ve yalnızca o alanda "Cache Purge" izni olan API anahtarı (My Profile, API Tokens). Kaldırılan eserin görselleri CDN'den hemen silinir. Boşsa en geç 1 saatte düşer. |
 | `IYZICO_BASE_URL`, `IYZICO_API_KEY`, `IYZICO_SECRET_KEY` | iyzico panelindeki API ve gizli anahtar. Önce sandbox (`https://sandbox-api.iyzipay.com`, hesap: sandbox-merchant.iyzipay.com), gerçek ödemeye şirket ve vergi kurulumu bitince `https://api.iyzipay.com`. Boşsa ödeme kapalı, sepet çalışır. Panelde Ayarlar > Firma Ayarları > Bildirimler kısmına `https://<alan adı>/api/odeme/iyzico/bildirim` yazılır; bildirim imzası (X-IYZ-SIGNATURE-V3) için entegrasyon@iyzico.com'dan açılması istenir. Bildirim gelmese de dönüş ve 5 dakikalık süre aşımı işi sonucu iyzico'ya sorar. |
+| `BACKUP_S3_*`, `BACKUP_ENCRYPTION_KEY` | Sunucu dışı yedek: ayrı R2 kovası (kilit kuralı 35 gün), yalnızca ona yetkili anahtar, `openssl rand -base64 32` ile şifreleme anahtarı. Anahtarın bir kopyası parola yöneticisinde durur (docs/OPERATIONS.md). |
 | `STAFF_ALLOWED_IPS` | Yönetim ekranlarına girilecek sabit IP'ler (boşsa her yer) |
 
 E-posta gönderen alan adı için SPF, DKIM ve DMARC kayıtları Cloudflare DNS'e eklenir. E-posta servisi bunları verir. Bunlar olmadan doğrulama e-postaları spam'e düşer.
@@ -114,7 +116,7 @@ cd /srv/zindan && git pull && bash deploy/deploy.sh
 
 ## 6. Yedek
 
-docs/OPERATIONS.md, "Canlıda" bölümündeki cron satırı sunucuya eklenir. Sunucuda `pnpm` yoksa aynı betik kapsayıcıdaki `pg_dump` ile çalışır: `PG_CONTAINER=zindan-prod-postgres-1 DATABASE_URL=postgresql://zindan:...@localhost:5432/zindan bash scripts/db-backup.sh`. Kapsayıcı adı `docker compose -f compose.prod.yml ps` çıktısında görünür (podman'da `zindan-prod_postgres_1`).
+docs/OPERATIONS.md, "Canlıda" bölümündeki cron satırı sunucuya eklenir (`scripts/db-backup-offsite.sh`: yedek, şifreleme, sunucu dışı kovaya yükleme). Önce bir kez elle çalıştırılır ve `pnpm db:offsite list` ile kovada görülür. Yalnızca yerel yedek için aynı betik kapsayıcıdaki `pg_dump` ile çalışır: `PG_CONTAINER=zindan-prod-postgres-1 DATABASE_URL=postgresql://zindan:...@localhost:5432/zindan bash scripts/db-backup.sh`. Kapsayıcı adı `docker compose -f compose.prod.yml ps` çıktısında görünür (podman'da `zindan-prod_postgres_1`).
 
 Her güncellemeden önce, özellikle yeni migrasyon varsa, elle bir yedek alınır; migrasyon geri alınamaz, geri dönüş yedekten olur.
 
@@ -139,7 +141,7 @@ Kalanlar elle:
 - [ ] Stüdyoda görsel bölüm sayfası yükleniyor (tarayıcı konsolunda CORS hatası yok).
 - [ ] Görsel bölüm okunuyor; sayfa görseli adresi `?e=…&s=…` olmadan açılınca 403 dönüyor.
 - [ ] Yönetici iki aşamalı girişi kuruldu, yedek kodlar saklandı.
-- [ ] Gece yedeği çalıştı, başka yere kopyalandı, `db:restore-check` başarılı.
+- [ ] Gece yedeği çalıştı, kovada `.dump.enc` var; kendi bilgisayarından `pnpm db:offsite fetch son` ve `db:restore-check` başarılı.
 - [ ] Staging'de k6 okuma testi (docs/OPERATIONS.md) tekrarlandı.
 - [ ] `https://zindan.shvazar.com/api/health` 200 dönüyor; dış uptime denetimi kuruldu, `OPS_ALERT_EMAIL` dolu ve worker günlüğünde `ops.metrics` satırları görünüyor.
 - [ ] Yasal metinlerdeki köşeli parantezli yerler dolduruldu, hukukçu onayı alındı.
