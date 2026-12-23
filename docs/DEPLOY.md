@@ -7,6 +7,25 @@ Staging ve canlı aynı dosyalarla kurulur. Ayrı sunucuda olurlar ya da aynı s
 
 Hesap açmak, ödeme yapmak ve anahtar girmek proje sahibinin işidir. Bu belge adımları anlatır.
 
+## Sıra: önce staging, sonra canlı
+
+Proje sahibinin yapacakları, sırayla. Her adımın ayrıntısı ilgili bölümde.
+
+1. **Sunucu** (§1): VPS kiralanır, SSH anahtarı eklenir, Docker kurulur. Staging aynı sunucuda ayrı klasörde de durabilir.
+2. **Alan adı** (§2): shvazar.com Cloudflare'e taşınır; `staging.zindan` A kaydı, SSL Full (strict), origin sertifikası, Authenticated Origin Pulls, güvenlik duvarı.
+3. **Staging hizmetleri** (§3), canlıdan ayrı:
+   - R2'de `zindan-staging` kovası, yalnızca ona yetkili anahtar ve CORS kuralı (aşağıda).
+   - Turnstile'da `staging.zindan.shvazar.com` için site anahtarı.
+   - Google OAuth istemcisine staging yönlendirme adresi.
+   - E-posta servisi, gönderen alan adının SPF/DKIM/DMARC kayıtları.
+   - iyzico yalnızca sandbox anahtarıyla; staging'de gerçek ödeme yapılmaz.
+   - `OPS_ALERT_EMAIL`: alarmların gideceği adres.
+4. **Kurulum** (§4): `.env.production` doldurulur, `chmod 600`, `bash deploy/deploy.sh`. `AUTH_URL` `https://staging.` ile başladığında site arama motorlarına kendiliğinden kapanır.
+5. **Otomatik kontrol** (§7): kendi bilgisayarından (sunucudan değil) `pnpm staging:check https://staging.zindan.shvazar.com`. `ORIGIN_IP` ile doğrudan bağlantının kapalı olduğu da denenir.
+6. **Elle kontrol** (§7): kayıt ve e-posta, Google girişi, kapak ve görsel bölüm yükleme, iki aşamalı yönetici girişi, yedek ve geri yükleme, k6 testi.
+7. **Dış uptime denetimi**: `https://staging.zindan.shvazar.com/api/health` (ör. UptimeRobot, 1-5 dk), yanıtta `"ok":true` aranır.
+8. Staging bir hafta sorunsuz çalışınca aynı adımlar canlı için tekrarlanır (canlı kovası, anahtarlar, `zindan` A kaydı).
+
 ## 1. Sunucu
 
 - Başlangıç için 4 vCPU, 8 GB RAM, 80 GB SSD, Ubuntu 24.04 LTS. Türkiye'ye yakın bir veri merkezi seçilir (ör. Frankfurt veya İstanbul).
@@ -102,6 +121,15 @@ Her güncellemeden önce, özellikle yeni migrasyon varsa, elle bir yedek alın�
 Yedek alındıktan sonra ayda bir `db:restore-check` çalıştırılır.
 
 ## 7. Yayına çıkmadan önce kontrol
+
+Önce otomatik kısım kendi bilgisayarından çalıştırılır (sunucunun içinden IP denemesi her zaman bağlanır); sağlık, sayfalar, http yönlendirmesi, güvenlik başlıkları, arama motoru ayarı (staging kapalı, canlı açık), hotlink reddi ve sunucu IP'sine doğrudan bağlantı denenir. Hata varsa 1 ile çıkar:
+
+```bash
+ORIGIN_IP=<sunucu IP'si> PAGE_URL='<okuyucudan kopyalanan /api/pages/... adresi>' \
+  pnpm staging:check https://staging.zindan.shvazar.com
+```
+
+Kalanlar elle:
 
 - [ ] `https://zindan.shvazar.com` açılıyor, http https'e yönleniyor, sertifika Cloudflare'in.
 - [ ] Sunucu IP'sine doğrudan bağlanınca yanıt gelmiyor (güvenlik duvarı).

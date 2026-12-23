@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { securityHeaders } from "./src/lib/security/headers";
+import { isStagingUrl } from "./src/lib/site-env";
 
 const sentryDsn = process.env.SENTRY_DSN;
 
@@ -14,6 +15,7 @@ const nextConfig: NextConfig = {
         dev: process.env.NODE_ENV === "development",
         sentryDsn,
         storageEndpoint: process.env.STORAGE_ENDPOINT,
+        noindex: isStagingUrl(process.env.AUTH_URL),
       }),
     },
   ],
