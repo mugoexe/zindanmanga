@@ -15,9 +15,9 @@
 - [ ] Web push bildirimleri (yeni bölüm) (paket kararı bekliyor: web-push)
 
 ## Blok C: SEO
-- [ ] Sitemap, robots, kanonik bağlantılar
-- [ ] JSON-LD (kitap/eser şeması), Open Graph ve Twitter kartları
-- [ ] Sayfa başlıkları ve açıklamaları, 404/yönlendirme temizliği
+- [x] Sitemap, robots, kanonik bağlantılar
+- [x] JSON-LD (kitap/eser şeması), Open Graph ve Twitter kartları
+- [x] Sayfa başlıkları ve açıklamaları, 404/yönlendirme temizliği
 
 ## Blok D: Erişilebilirlik
 - [ ] WCAG AA denetimi (kontrast, odak, ekran okuyucu etiketleri)

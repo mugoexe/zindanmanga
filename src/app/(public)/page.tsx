@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Tower } from "@/components/brand/tower";
 import { Shelf } from "@/components/home/shelf";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -8,6 +9,9 @@ import tr from "@/messages/tr.json";
 import { getContinueShelf, getShelves } from "@/server/shelves";
 
 const t = tr.home.shelves;
+
+// Başlık ve açıklama kök yerleşimden gelir.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // Raflar önbellekten gelir, "devam et" rafı kişiye özeldir.
 export const instant = false;

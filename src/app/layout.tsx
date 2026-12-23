@@ -25,6 +25,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(env.AUTH_URL),
   title: { default: tr.site.name, template: `%s | ${tr.site.name}` },
   description: tr.site.description,
+  // Sayfa kendi kartını vermezse bunlar ve opengraph-image.tsx kullanılır.
+  openGraph: {
+    type: "website",
+    siteName: tr.site.name,
+    locale: "tr_TR",
+    title: tr.site.name,
+    description: tr.site.description,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
