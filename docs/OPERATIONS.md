@@ -1,4 +1,4 @@
-# İşletim: yedek, geri yükleme, yük testi, anahtar döndürme
+# İşletim: yedek, geri yükleme, yük testi, anahtar döndürme, izleme, olay müdahalesi, maliyet
 
 ## Veritabanı yedeği
 
@@ -37,6 +37,7 @@ Ayda bir çalıştırılır ve sonuç aşağıya eklenir. Gerçek bir geri dön�
 | Tarih | Yedek | Sonuç |
 | --- | --- | --- |
 | 20.12.2026 | yerel geliştirme veritabanı, 108 KB | ✅ 34 tablo, 117 satır, sayılar aynı, 1 sn; son migrasyon `20261219142731_hesap_silme`. Bozuk dosya ve tutmayan sayıyla da denendi: ikisi de hata kodu verdi, geçici veritabanı silindi. |
+| 23.12.2026 | yerel geliştirme veritabanı, 196 KB | ✅ 59 tablo, 143 satır, sayılar aynı, 1 sn; son migrasyon `20261225090000_performans`. |
 
 ## Yük testi (k6)
 
@@ -129,3 +130,91 @@ Better Auth sürümlü sır listesini destekler (`BETTER_AUTH_SECRETS="2:yeni,1:
 | Tarih | Anahtar | Neden | Yapan |
 | --- | --- | --- | --- |
 | | | | |
+
+## İzleme ve alarm
+
+Worker beş dakikada bir ölçer (`src/server/ops-check.ts`, iş adı `ops-check`), eşiği aşanı bildirir:
+
+| Ölçüm | Eşik | Kaynak |
+| --- | --- | --- |
+| Kuyrukta bekleyen iş | 50 | BullMQ `wait` sayısı |
+| Başarısız iş, son 5 dk | 10 | worker `failed` olayı (Redis sayacı) |
+| 15 dakikadır işlenmeyen sayfa | 30 | `ChapterPage` UPLOADED/PROCESSING |
+| Disk doluluğu | %85 | worker kapsayıcısında `/` (sunucu diski) |
+| Sunucu hatası, son 5 dk | 25 | `onRequestError` (Redis sayacı) |
+| Sağlık ucu yanıt süresi | 2000 ms, yanıt yoksa hemen | `AUTH_URL/api/health`, dışarıdan dolaşarak |
+| Depodaki özgün sayfa dosyaları | `STORAGE_BUDGET_GB` (varsayılan 50) | günde bir, iş adı `ops-usage` |
+
+- Alarm `ops.alert` olarak günlüğe yazılır. `OPS_ALERT_EMAIL` doluysa e-postayla da gider.
+- Aynı alarm bir saat içinde tekrar gönderilmez. Sorun sürüyorsa saatte bir hatırlatır.
+- Her ölçüm `ops.metrics` satırı olarak günlüğe düşer. Eşikleri değiştirmeden önce birkaç günlük değerlere bakılır.
+- `/api/health`: veritabanı ve Redis açıksa 200, değilse 503. Kimlik istemez, hata ayrıntısı vermez.
+
+Worker durursa alarm da durur. Bu yüzden ikinci, dış bir göz gerekir:
+1. Ücretsiz bir uptime hizmetinde (UptimeRobot, Better Stack vb.) `https://<alan adı>/api/health` için dakikalık denetim aç. 503 veya 10 sn yanıtsızlıkta e-posta ve telefon bildirimi.
+2. Sentry'de (DSN tanımlıysa) "yeni sorun" ve "saatte 50 olay" kuralları.
+3. Haftada bir `podman logs zindan-prod_worker_1 --since 168h | grep ops.metrics | tail -1` ile worker'ın ölçtüğü doğrulanır.
+
+## Olay müdahalesi
+
+### Önem
+
+| Düzey | Örnek | Hedef |
+| --- | --- | --- |
+| 1 | Site açılmıyor, ödeme yanlış tutarla geçiyor, veri sızıntısı şüphesi | Hemen; 15 dk içinde ilk adım |
+| 2 | Görsel işleme duruyor, e-postalar gitmiyor, hata oranı yüksek | 2 saat içinde |
+| 3 | Tek sayfada hata, yavaş liste | Sonraki iş günü |
+
+### İlk 15 dakika
+
+1. Sağlık ucunu ve kapsayıcıları denetle: `curl -s https://<alan adı>/api/health`, `podman compose -f compose.prod.yml ps`.
+2. Son hatalara bak: `podman logs --since 30m zindan-prod_app1_1 2>&1 | grep '"level":"error"' | tail -20` (app2 ve worker için de).
+3. Son dağıtımdan sonra başladıysa önceki sürüme dön: `git checkout <önceki commit> && bash deploy/deploy.sh` (derleme birkaç dakika sürer, eski kapsayıcılar o sırada çalışır). Veritabanı migrasyonu geri alınmaz; bu yüzden migrasyonlar bir önceki sürümle de çalışacak biçimde yazılır.
+4. Ödeme hatasında iyzico panelinden mağazayı geçici kapatmak yerine `IYZICO_API_KEY` boşaltılıp uygulama yeniden başlatılır: sepet çalışır, ödeme düğmesi kapanır.
+5. Ne yaptığını saatiyle not al.
+
+### Alarma göre
+
+| Alarm | Bak | Yap |
+| --- | --- | --- |
+| Sağlık ucu yanıtsız | `ps`, postgres ve redis günlükleri | Düşen kapsayıcıyı yeniden başlat; disk doluysa önce yer aç |
+| Disk %85 | `df -h`, `podman system df`, `backups/` boyutu | Eski imajları sil (`podman image prune`), yedek saklama süresini kısalt, disk büyüt |
+| Kuyruk birikiyor | worker günlüğü, `job.failed` | Worker'ı yeniden başlat; tek iş takılıyorsa günlükteki iş adından nedenine in |
+| Başarısız iş | `job.failed` satırlarındaki iş adı ve hata | Dış hizmet (SMTP, R2, ClamAV) kapalı mı bak |
+| Takılan sayfa | `scanner` kapsayıcısı, `page.scan_unavailable` | ClamAV imza indirirken bekletir; 30 dk sürerse yeniden başlat |
+| Sunucu hatası | `request.failed` satırlarındaki `route` | Tek rotaysa son değişikliğe bak; hepsiyse veritabanı bağlantısı |
+| Depolama bütçesi | `ops.usage` | Aşağıdaki maliyet bölümü |
+
+### Kişisel veri ihlali
+
+Sızıntı şüphesi 1. düzeydir.
+1. İlgili anahtarları hemen döndür (yukarıdaki "Gizli anahtar döndürme").
+2. Etkilenen kayıtları ve zaman aralığını belirle; günlükleri ve yedekleri koru, silme.
+3. KVKK: ihlal öğrenildikten sonra en geç 72 saat içinde Kişisel Verileri Koruma Kurulu'na bildirim ve etkilenen kişilere bilgi. Metni avukat onaylar.
+
+### Sonrası
+
+Her 1. ve 2. düzey olaydan sonra bir hafta içinde kısa not: ne oldu, ne zaman fark edildi, ne yapıldı, bir daha olmaması için ne değişecek. Notlar aşağıdaki tabloya bağlanır.
+
+| Tarih | Düzey | Özet | Not |
+| --- | --- | --- | --- |
+
+## Maliyet izleme
+
+Worker günde bir `ops.usage` yazar: sayfa sayısı ve yazarların yüklediği özgün dosyaların toplam boyutu. İşlenmiş kopyalar (WebP/AVIF parçaları) yaklaşık özgün boyut kadar daha tutar; toplam depo için özgün boyutun iki katı alınır. Kapak, avatar ve ürün görselleri bu sayıya girmez; azdırlar.
+
+| Kalem | Nereden bakılır | Not |
+| --- | --- | --- |
+| R2 depolama | Cloudflare paneli, R2, kova ölçümleri | GB-ay ücretli; ilk 10 GB ücretsiz |
+| R2 işlemleri | aynı yer, A ve B sınıfı işlem | Yükleme A, okuma B sınıfı; okuma çoğunlukla CDN önbelleğinden döner |
+| R2 çıkış trafiği | yok | R2 dışarı trafik ücreti almaz |
+| Sunucu trafiği | VPS paneli, aylık trafik | Görseller CDN'den gittiği için düşük kalmalı; artarsa önbellek başlıklarına bak |
+| Cloudflare önbellek oranı | Cloudflare paneli, Caching | %80'in altına düşerse görsel adresleri önbelleği kırıyor olabilir |
+| Yedek kovası | R2/S3 paneli | 35 günlük saklama; veritabanı büyüdükçe artar |
+
+- Fiyatlar değişir: güncel birim fiyat sağlayıcının sayfasından alınır, buraya yazılmaz.
+- Ayın ilk günü yukarıdaki değerler aşağıdaki tabloya eklenir. İki ay üst üste %30'dan fazla artış varsa nedenine bakılır.
+- `STORAGE_BUDGET_GB` aylık bütçeye göre ayarlanır; aşılınca alarm gelir.
+
+| Ay | Özgün sayfa (GB) | R2 toplam (GB) | Sunucu trafiği (GB) | Önbellek oranı | Tutar |
+| --- | --- | --- | --- | --- | --- |

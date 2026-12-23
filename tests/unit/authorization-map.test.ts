@@ -104,6 +104,8 @@ const RAW_ROUTES: Record<string, RegExp> = {
   "api/products/[file]/route.ts": /serveImage\("products"/,
   // Bölüm sayfası görseli: bölümün okura açık ve kilidinin açık olması.
   "api/pages/[page]/[file]/route.ts": /visible/,
+  // Sağlık ucu: herkese açık, yalnızca açık/kapalı bilgisi döner.
+  "api/health/route.ts": /checkHealth\(\)/,
 };
 
 describe("API uçları", () => {
