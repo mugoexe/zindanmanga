@@ -5,10 +5,12 @@ import type { Instrumentation } from "next";
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
-  // Node bir adrese bağlanmak için yalnızca 250 ms bekler. Yavaş ağda bot
-  // koruması doğrulaması düşüyor, kullanıcı kayıt olamıyordu.
-  const { setDefaultAutoSelectFamilyAttemptTimeout } = await import("node:net");
-  setDefaultAutoSelectFamilyAttemptTimeout(2000);
+  // Node'a özgü modül ayrı dosyada: koşul eşitlik biçiminde yazılınca Edge
+  // derlemesi bu dalı atar, "node:net" uyarısı çıkmaz.
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { tuneNetwork } = await import("@/lib/node-network");
+    tuneNetwork();
+  }
 
   const { env } = await import("@/lib/env");
   if (env.NODE_ENV === "production") {
