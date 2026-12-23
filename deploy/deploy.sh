@@ -17,10 +17,13 @@ echo "2/4 Migrasyon"
 "${COMPOSE[@]}" --profile migrate build migrate
 "${COMPOSE[@]}" --profile migrate run --rm migrate
 
-echo "3/4 Uygulama imajı"
+echo "3/4 Uygulama ve worker imajları"
 # Derleme sayfa kabuklarını veritabanından çizer; bu yüzden veritabanı ağına bağlanır.
-"$RUNTIME" build --network "${BUILD_NETWORK:-${PROJECT}_default}" \
-  --secret id=env,src="${BUILD_ENV_FILE:-.env.production}" -t zindan:latest .
+# İkinci komut aynı derleme katmanlarını önbellekten kullanır, yeniden derlemez.
+build=("$RUNTIME" build --network "${BUILD_NETWORK:-${PROJECT}_default}"
+  --secret id=env,src="${BUILD_ENV_FILE:-.env.production}")
+"${build[@]}" -t zindan:latest .
+"${build[@]}" --target worker -t zindan-worker:latest .
 
 echo "4/4 Uygulama, worker, virüs tarayıcı, nginx"
 # scanner hiçbir hizmetin bağımlılığı değil (ilk açılışta imzaları indirirken

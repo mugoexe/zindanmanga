@@ -64,7 +64,7 @@ services:
 
   worker:
     <<: *app
-    command: ["node_modules/.bin/tsx", "src/workers/index.ts"]
+    image: zindan-worker:latest
 
   # Sayfa görsellerini tarar. Hazır olana dek worker sayfaları bekletir.
   scanner:

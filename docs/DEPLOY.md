@@ -87,7 +87,7 @@ bash deploy/deploy.sh
 `deploy/deploy.sh` şu sırayla çalışır:
 1. PostgreSQL ve Redis'i açar.
 2. Migrasyonları uygular.
-3. Uygulama imajını derler.
+3. Uygulama (`zindan`) ve worker (`zindan-worker`) imajlarını derler. İkisi aynı derlemeden çıkar; ikinci komut önbellekten gelir.
 4. `app1`, `app2`, `worker`, `scanner` (ClamAV) ve `nginx`'i başlatır. ClamAV ilk açılışta imzaları indirir; birkaç dakika hazır olmaz, o sırada yüklenen sayfalar sırada bekler.
 
 Next.js sayfa kabuklarını derleme sırasında veritabanından önceden çizdiği için imaj, veritabanı ağına bağlanarak derlenir. Bu yüzden önce veritabanı açılır.
@@ -191,7 +191,7 @@ Provada bulunup düzeltilenler:
 
 Provada denenemeyenler: ClamAV (imza indirmesi yüzlerce MB), gerçek R2, e-posta, Cloudflare önbelleği ve Turnstile. Bunlar staging'de §7 listesiyle denenir.
 
-İmaj 1,6 GB: worker TypeScript'i doğrudan çalıştırdığı için tüm bağımlılıklar içinde. İleride worker derlenip `next build` çıktısı standalone yapılarak küçültülebilir.
+İmajlar (23.12.2026): web `zindan` 318 MB (Next.js standalone çıktısı; yalnızca kodun kullandığı dosyalar), worker `zindan-worker` 1,25 GB (yalnızca üretim paketleri ve kaynak kod, `tsx` ile çalışır), migrasyon `zindan-migrate` 1,4 GB (Prisma CLI için tüm paketler). Önceden web ve worker aynı 1,6 GB imajı kullanıyordu. Provada bellek: uygulama işlemi 216-267 MB, worker 279 MB. Worker'ın büyük kısmı `next` (sunucu modüllerini kullanıyor) ve Prisma'nın eş bağımlılıkları; tek dosyaya paketlenirse küçülür ama kırılgan olur, şimdilik gerek görülmedi.
 
 ## R2 CORS kuralı
 
