@@ -36,6 +36,8 @@
     "db:restore-check": "bash scripts/db-restore-check.sh",
     "db:sanitize": "bash scripts/db-sanitize.sh",
     "db:offsite": "tsx --env-file-if-exists=.env src/ops/offsite-backup.ts",
+    "demo:kur": "tsx demo/setup.ts",
+    "demo": "tsx demo/run.ts",
     "staging:check": "bash scripts/staging-check.sh",
     "postinstall": "prisma generate"
   },

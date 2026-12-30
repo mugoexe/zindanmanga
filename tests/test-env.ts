@@ -2,6 +2,14 @@ import { existsSync } from "node:fs";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
+/** Yalnızca test ve yerel demo için üretilmiş VAPID çifti; canlıda kullanılmaz. */
+export const TEST_VAPID = {
+  VAPID_PUBLIC_KEY:
+    "BD7Km6BfAGVqR7AQeT6Ahz51TdiiyjpOr2rQP1QrzmB43zupKLq5ALVdKmyTbQbNyozUnu2rDdTS4fM-nP76I3k",
+  VAPID_PRIVATE_KEY: "Gu9nOlN9rqoDaK9-dVk5cM8YWh18-wXHw70a0Xggnkw",
+  VAPID_SUBJECT: "mailto:destek@example.com",
+};
+
 /** Testlerin ortamı. Geliştirme verisine dokunmamak için ayrı veritabanları ister. */
 export function testEnv(baseUrl: string, smtpPort: number, iyzicoPort = 3127) {
   const database = process.env.TEST_DATABASE_URL;
@@ -33,11 +41,7 @@ export function testEnv(baseUrl: string, smtpPort: number, iyzicoPort = 3127) {
     // Cloudflare'in her zaman geçen resmî test anahtarları.
     TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
     TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
-    // Yalnızca test için üretilmiş VAPID çifti; hiçbir yerde kullanılmaz.
-    VAPID_PUBLIC_KEY:
-      "BD7Km6BfAGVqR7AQeT6Ahz51TdiiyjpOr2rQP1QrzmB43zupKLq5ALVdKmyTbQbNyozUnu2rDdTS4fM-nP76I3k",
-    VAPID_PRIVATE_KEY: "Gu9nOlN9rqoDaK9-dVk5cM8YWh18-wXHw70a0Xggnkw",
-    VAPID_SUBJECT: "mailto:destek@example.com",
+    ...TEST_VAPID,
     // Uçtan uca testlerin sahte iyzico'su (tests/fake-iyzico.ts).
     IYZICO_BASE_URL: `http://localhost:${iyzicoPort}`,
     IYZICO_API_KEY: "sahte-api",

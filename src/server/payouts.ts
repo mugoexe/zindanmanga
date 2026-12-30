@@ -204,7 +204,8 @@ export async function getReconciliation() {
 
   return {
     purchased: kind(WalletTxKind.PURCHASE),
-    refunded: -kind(WalletTxKind.REFUND),
+    // İade yokken "-0" yazılmasın diye çıkarma.
+    refunded: 0 - kind(WalletTxKind.REFUND),
     adjusted: kind(WalletTxKind.ADJUSTMENT),
     spent,
     balances,
