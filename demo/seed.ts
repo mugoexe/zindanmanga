@@ -929,7 +929,7 @@ async function seedShop(): Promise<void> {
         category: sample.category,
         workId: linked?.id,
         status: sample.draft ? "DRAFT" : "PUBLISHED",
-        publishedAt: sample.draft ? null : ago(40 - index * 5),
+        publishedAt: sample.draft ? null : ago(40 - index * 3),
         // Esere bağlı ürün, yazarın onayı kayıtlı olmadan satışa çıkamaz.
         ...(linked &&
           !sample.draft && {

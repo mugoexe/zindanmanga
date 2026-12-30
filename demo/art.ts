@@ -197,7 +197,17 @@ export function comicPage(
 }
 
 export type ProductShape =
-  "poster" | "sticker" | "bag" | "book" | "keychain" | "bookmark";
+  | "poster"
+  | "sticker"
+  | "bag"
+  | "book"
+  | "keychain"
+  | "bookmark"
+  | "fishKeychain"
+  | "catKeychain"
+  | "catFigures"
+  | "stationFigure"
+  | "towerFigure";
 
 export function productPhoto(
   shape: ProductShape,
@@ -209,7 +219,15 @@ export function productPhoto(
     `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 800 ${(800 * h) / w}" preserveAspectRatio="xMidYMid slice">${draw(scene, 800, (800 * h) / w, shot)}</svg>`;
   const text = (x: number, y: number, size: number, fill = "#fff") =>
     `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="${fill}" stroke="#000" stroke-opacity=".35" stroke-width="5" paint-order="stroke">${escape(label)}</text>`;
+  const ring = `<circle cx="600" cy="230" r="92" fill="none" stroke="#9aa3ad" stroke-width="22"/><rect x="586" y="316" width="28" height="110" fill="#9aa3ad"/>`;
+  const stand = (width: number) =>
+    `<ellipse cx="600" cy="1010" rx="${width}" ry="${width * 0.16}" fill="#2b2b33"/><ellipse cx="600" cy="988" rx="${width}" ry="${width * 0.16}" fill="#4a4a57"/>`;
   const shapes: Record<ProductShape, string> = {
+    fishKeychain: `${ring}<rect x="586" y="420" width="28" height="110" fill="#9aa3ad"/><path d="M250 660q300-300 560 0q-260 300-560 0z" fill="#4cc9f0" stroke="#fff" stroke-width="18"/><path d="M790 660l170-150v300z" fill="#4895ef" stroke="#fff" stroke-width="18" stroke-linejoin="round"/><path d="M520 550q70 110 0 220M620 530q80 130 0 260" fill="none" stroke="#fff" stroke-width="12" opacity=".65"/><circle cx="390" cy="620" r="30" fill="#fff"/><circle cx="384" cy="620" r="15" fill="#0d0221"/>`,
+    catKeychain: `${ring}<circle cx="600" cy="690" r="270" fill="#fff"/><circle cx="600" cy="690" r="244" fill="#ffb26b"/>${cat(590, 850, 3.6, "#22223b", "#ffd166")}`,
+    catFigures: `${stand(400)}${cat(400, 985, 5.6, "#22223b", "#ffd166")}${cat(745, 990, 4.4, "#f2a65a", "#20301f")}`,
+    stationFigure: `${stand(300)}<rect x="588" y="640" width="24" height="350" fill="#9aa3ad"/><g transform="translate(600 500) rotate(-16)"><ellipse rx="400" ry="118" fill="none" stroke="#b8c4d6" stroke-width="44"/><ellipse rx="400" ry="118" fill="none" stroke="#c96f3b" stroke-width="12" stroke-dasharray="58 84"/><rect x="-62" y="-190" width="124" height="380" rx="50" fill="#dfe7f2"/><rect x="-28" y="-110" width="56" height="38" rx="6" fill="#6fd3ff"/><rect x="-28" y="-40" width="56" height="38" rx="6" fill="#ffd166"/></g>`,
+    towerFigure: `${stand(330)}<path d="M450 390h300l50 590H400z" fill="#8d8da0"/><path d="M600 390h150l50 590H600z" fill="#77778c"/><path d="M410 250h80v60h70v-60h80v60h70v-60h80v150H410z" fill="#a3a3b5"/>${[480, 570, 660, 750, 840].map((y, i) => `<path d="M${444 - i * 7} ${y}h${312 + i * 14}" stroke="#5d5d70" stroke-width="8"/>`).join("")}<path d="M535 985V850q0-65 65-65t65 65v135z" fill="#3b3bd6"/><rect x="580" y="530" width="40" height="80" rx="20" fill="#ffd166"/>`,
     poster: `<rect x="300" y="150" width="600" height="900" fill="#fff"/>${art(325, 175, 550, 850)}${text(600, 270, 50)}`,
     sticker: [0, 1, 2, 3, 4]
       .map((i) => {
