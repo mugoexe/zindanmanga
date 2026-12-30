@@ -21,6 +21,9 @@ tests/load/targets.json
 # e-posta önizlemesi (pnpm mail:preview)
 mail-preview/
 
+# canlı gösterimde yüklenecek dosyalar (pnpm demo:kur üretir)
+demo/dosyalar/
+
 # veritabanı yedekleri (kişisel veri içerir)
 backups/
 
