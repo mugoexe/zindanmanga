@@ -32,7 +32,7 @@ services:
 
   # S3 uyumlu yerel depolama. Canlıda R2/S3 kullanılır.
   storage:
-    image: docker.io/chrislusf/seaweedfs:4.58
+    image: docker.io/chrislusf/seaweedfs:4.59
     command: mini -dir=/data -bucket=${STORAGE_BUCKET} -admin.ui=false -webdav=false -mq.broker=false
     environment:
       AWS_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY}
